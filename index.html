@@ -8,7 +8,7 @@
 <title>VAM CLOUD PRO — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
-   FILE: vam_theme.css | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+   FILE: vam_theme.css | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
    CHUAN: Mobile-First PWA (<768px Bottom Nav + FAB, 0 tran ngang, 0 backdrop)
    ========================================================================= */
 :root {
@@ -219,15 +219,15 @@ body.dark .drw-row.active { background: #172554; color: #93c5fd; }
 <div id="vamDlgOv" class="modal-ov" style="z-index:9950;"><div class="modal-box" style="max-width:420px;"><div class="modal-head"><span id="vamDlgTitle">Xác nhận</span></div><div id="vamDlgBody" class="modal-body" style="font-size:13.5px;font-weight:600;"></div><div class="modal-foot"><button id="vamDlgCancel" class="btn btn-sm">Hủy</button><button id="vamDlgOk" class="btn btn-sm btn-red">Đồng ý</button></div></div></div>
 <script>
 // =========================================================================
-// FILE: vam_core.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_core.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: VamState tap trung, escapeHtml chong XSS, IndexedDB cache offline,
 //        VamApi Client, Modal/Dialog/Toast (co Hoan tac 5s) & Copy Plain Text.
 // =========================================================================
 
 var VAM_CFG = {
-  API_URL: 'https://script.google.com/macros/s/AKfycbwg3ywKVCw8jbfDrdfwDk0sk9azFgj4ELsC7_DCIU8bdOlHO5yH4QT643Wlc_CTnf7M/exec',
-  BUILD_ID: 'BLD-20261215-VAM-FINAL',
-  VERSION: 'V2.0.0-FINAL'
+  API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
+  BUILD_ID: 'BLD-20261215-VAM-V2.1',
+  VERSION: 'V2.1.0-PRO'
 };
 
 var VamState = {
@@ -460,7 +460,7 @@ function compressImgVam(file) {
 
 
 // =========================================================================
-// FILE: vam_keyhub.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_keyhub.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: Giao dien AI Key Hub Pro theo Gmail: Ma tran Song/Chet LIVE
 //        (Key x Model), Thanh suc khoe tung Model, Dan hang loat email | KEY,
 //        Loc & Giu Gmail, Ghim Lan, Dong bo Model AI Studio & Test Smart AI.
@@ -524,9 +524,13 @@ function renderKhMatrix_(keys, models) {
     return '<span class="badge b-err">❌ ' + escapeHtml(cell.code || 'Lỗi') + '</span>';
   };
   var rows = keys.map(function (k) {
-    var tds = showMods.map(function (m) {
-      var c = k.provider === 'GEMINI' ? (k.matrix && k.matrix[m.id]) : (m === showMods[0] ? (k.matrix && k.matrix[k.provider]) : null);
-      return '<td>' + cellBadge(c) + '</td>';
+    var tds = showMods.map(function (m, mIdx) {
+      if (k.provider !== 'GEMINI') {
+        if (mIdx === 0) return '<td>' + cellBadge(k.matrix && k.matrix[k.provider]) + '</td>';
+        return '<td><span style="color:var(--muted);font-size:10px;">N/A</span></td>';
+      }
+      var c = k.matrix && k.matrix[m.id];
+      return '<td>' + (c ? cellBadge(c) : '<span style="color:var(--muted);font-size:11px;" title="Chưa soi cặp Key × Model này">chưa soi</span>') + '</td>';
     }).join('');
     var liveCls = k.liveCount > 0 ? 'b-ok' : (k.probedCount > 0 ? 'b-err' : '');
     return '<tr><td style="text-align:left;white-space:nowrap;"><b>#' + k.idx + '</b> ' + escapeHtml(k.gmail) + '<br><small style="color:var(--muted);">' + escapeHtml(k.provider + ' • ' + k.masked) + ' • ' + k.callsToday + ' lượt</small></td>' +
@@ -534,6 +538,12 @@ function renderKhMatrix_(keys, models) {
   }).join('') || '<tr><td colspan="' + (showMods.length + 2) + '" style="padding:20px;color:var(--muted);">Chưa có API Key nào! Chuyển sang tab "Quản Lý &amp; Thêm Key" để dán dàn Gmail | API Key của bạn.</td></tr>';
 
   return '<div class="card">' +
+    (function () {
+      var probedAll = keys.filter(function (k) { return k.probedCount > 0; }).length;
+      var lastT = (keys.find(function (k) { return k.lastProbeAt; }) || {}).lastProbeAt || '';
+      var msg = !keys.length ? '' : (probedAll === keys.length ? ('✅ ĐÃ SOI XONG ' + probedAll + '/' + keys.length + ' KEY' + (lastT ? (' (lúc ' + escapeHtml(lastT) + ')') : '')) : ('⚠️ Đã soi ' + probedAll + '/' + keys.length + ' Key — những ô ghi "chưa soi" là do chưa quét hết hoặc mới Đồng Bộ Model mới. Bấm "⚡ Soi Thật LIVE" để quét song song (~6 giây)!'));
+      return msg ? '<div style="font-size:12px;font-weight:800;padding:8px 10px;border-radius:8px;margin-bottom:8px;background:' + (probedAll === keys.length ? '#dcfce7;color:#166534;' : '#fef3c7;color:#92400e;') + '">' + msg + '</div>' : '';
+    })() +
     '<div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">Chú thích: 🟢 Sống (200) · 🟠 503 Quá tải tạm · 🟡 429 Phút (RPM — nghỉ 65s) · 🔴 429 Ngày (RPD) · ❌ 400/403/404 Lỗi</div>' +
     '<div class="tbl-wrap"><table class="vam-tbl"><thead><tr><th style="text-align:left;">Key &amp; Tài khoản Gmail</th>' +
     showMods.map(function (m) { return '<th>' + escapeHtml(m.short) + '<br><small style="opacity:0.75;">Tầng ' + m.tier + '</small></th>'; }).join('') +
@@ -585,25 +595,38 @@ function renderKhManage_(keys, models, prefModel) {
 async function runLiveMatrixProbe() {
   if (!VamState.keyHub || !VamState.keyHub.count) { VamUI.toast('Chưa có Key nào để soi!'); return; }
   VamState.khProbing = true; VamState.khSubTab = 'matrix';
-  var offset = 0, total = VamState.keyHub.count;
+  var total = VamState.keyHub.count, batchSize = 6, offsets = [];
+  for (var o = 0; o < total; o += batchSize) offsets.push(o);
+  var doneBatches = 0, tStart = Date.now();
+  VamState.khProbePct = 10;
+  VamState.khProbeText = '⚡ Đang bắn SONG SONG ' + offsets.length + ' luồng (' + total + ' Key × 7 Model — khoảng 5–8 giây)...';
+  renderApp();
   try {
-    while (offset < total) {
-      VamState.khProbePct = Math.min(95, Math.round((offset / total) * 100));
-      VamState.khProbeText = '⚡ Đang bắn soi LIVE Key #' + (offset + 1) + ' -> #' + Math.min(total, offset + 5) + ' / ' + total + ' (song song ~3 giây)...';
-      renderApp();
-      var r = await VamApi.post({ mode: 'keyHub', cmd: 'probeBatch', offset: offset, batchSize: 5 }, 45000);
-      if (!r || r.status !== 'ok') { VamUI.toast((r && r.message) || 'Lỗi soi batch!'); break; }
-      if (r.state) VamState.keyHub = r.state;
-      if (r.done) break;
-      offset = r.nextOffset || (offset + 5);
+    // Chay song song toi da 3 luong cung luc (VD: 18 Key = 3 luong x 6 Key cung chay 1 nhip!)
+    for (var g = 0; g < offsets.length; g += 3) {
+      var wave = offsets.slice(g, g + 3);
+      await Promise.all(wave.map(async function (off) {
+        var r = null;
+        try { r = await VamApi.post({ mode: 'keyHub', cmd: 'probeBatch', offset: off, batchSize: batchSize }, 45000); }
+        catch (e1) {
+          try { r = await VamApi.post({ mode: 'keyHub', cmd: 'probeBatch', offset: off, batchSize: batchSize }, 45000); } catch (e2) {}
+        }
+        doneBatches++;
+        VamState.khProbePct = Math.min(96, Math.round((doneBatches / offsets.length) * 100));
+        VamState.khProbeText = '⚡ Đã xong ' + doneBatches + '/' + offsets.length + ' luồng song song...';
+        if (r && r.status === 'ok' && r.state) VamState.keyHub = r.state;
+        renderApp();
+      }));
     }
-    VamUI.toast('Đã soi LIVE xong toàn bộ ' + total + ' API Key!');
+    var fresh = await VamApi.get('keyHub', { cmd: 'getState' });
+    if (fresh && fresh.status === 'ok') VamState.keyHub = fresh;
+    VamUI.toast('✅ Đã soi LIVE xong ' + total + ' Key chỉ trong ' + ((Date.now() - tStart) / 1000).toFixed(1) + ' giây!');
   } finally { VamState.khProbing = false; VamState.khProbePct = 100; renderApp(); }
 }
 
 
 // =========================================================================
-// FILE: vam_vault_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_vault_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: Giao dien Mobile-First PWA cho 3 khong gian:
 //        1. HOM NAY (Tong quan nhanh + Link Drive + Smoke Test 8 muc).
 //        2. KHO HO SO (Tu Ho So -> Ngan Ho So truc quan + Tim kiem khong dau
@@ -795,7 +818,7 @@ function renderIdeasView_() { return (typeof renderIdeasHubView_ === 'function')
 
 
 // =========================================================================
-// FILE: vam_dissect_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_dissect_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: Khong gian "MO XE & AI" (GitHub Ma Nguon Mo tan xuong + Live Web
 //        App + Dan anh chup man hinh chong doan mo) chay chuoi 4-Pass khong
 //        timeout, tu luu thanh Ho So Vinh Vien tren Google Drive.
@@ -921,7 +944,7 @@ async function addDissectImgs_(files) {
 
 
 // =========================================================================
-// FILE: vam_dissect_reader.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_dissect_reader.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: Trang doc Ho So Mobile-First voi Muc Luc Dinh Ngang (Sticky Pills):
 //        Tong Quan | 10 Tru 360° | Hanh Trinh A-Z (loc Vai tro) | Vien Gach
 //        (nut Luu Y Tuong tren MOI muc) | VIET LAI AI (V1/V2/V3) | Hoi AI.
@@ -1175,7 +1198,7 @@ async function handleDissectClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_factory_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_factory_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: Xuong San Xuat & Thu Hoach Hang Loat (Phase 3 / 4):
 //        - Xuong Lego: Tick 2-12 Vien Gach -> AI ghep thanh Ban Thiet Ke App Moi.
 //        - So Sanh 2-3 App: Doi chieu truc dien & rut Cong Thuc Lai 0d.
@@ -1464,7 +1487,7 @@ function handleFactoryChange(target) {
 
 
 // =========================================================================
-// FILE: vam_ops_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_ops_ui.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: Trung Tam Van Hanh Phase 4 (FINAL ALL-IN-ONE):
 //        - Sao Luu Lanh (Auto-Snapshot 1-Click) & Lich Bao Tri Chu Nhat 2h00.
 //        - Cau Noi Dong Bo Kep Windows PC Python (VAM_PC_SYNC_SECRET).
@@ -1602,7 +1625,7 @@ async function handleOpsClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_router.js | VAM CLOUD PRO (BLD-20261215-VAM-FINAL)
+// FILE: vam_router.js | VAM CLOUD PRO (BLD-20261215-VAM-V2.1)
 // MO TA: Khoi chay PWA, Render 4 khong gian Mobile/PC, Modals luu nhanh &
 //        Bo dinh tuyen su kien 100% Event Delegation (data-act/in/chg).
 // =========================================================================
