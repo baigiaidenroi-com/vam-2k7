@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v3.3 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v3.3.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V3.3)
@@ -379,7 +379,7 @@ body.dark .focus-row { background: #0f172a; border-color: #475569; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamUpdateBar" class="update-bar hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM PRO</span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v3.3</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM PRO</span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v3.3.1</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -388,7 +388,7 @@ body.dark .focus-row { background: #0f172a; border-color: #475569; }
 <div id="vamDlgOv" class="modal-ov" style="z-index:9950;"><div class="modal-box" style="max-width:420px;"><div class="modal-head"><span id="vamDlgTitle">Xác nhận</span></div><div id="vamDlgBody" class="modal-body" style="font-size:13.5px;font-weight:600;"></div><div class="modal-foot"><button id="vamDlgCancel" class="btn btn-sm">Hủy</button><button id="vamDlgOk" class="btn btn-sm btn-red">Đồng ý</button></div></div></div>
 <script>
 // =========================================================================
-// FILE: vam_core.js | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V3.3)
+// FILE: vam_core.js | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V3.3.1)
 // MO TA: Cau hinh phien ban v3.3, VamState tap trung, Dong co Tu Dong Phat
 //        Hien & Tu Cap Nhat khi dang xai (VamUpdater + SW), VamPWA Mobile,
 //        IndexedDB Offline, VamApi & VamUI (0 alert/confirm goc).
@@ -396,11 +396,13 @@ body.dark .focus-row { background: #0f172a; border-color: #475569; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261215-VAM-V3.3',
-  VERSION: 'v3.3',
+  BUILD_ID: 'BLD-20261215-VAM-V3.3.1.1',
+  VERSION: 'v3.3.1',
   RELEASE_DATE: '15/12/2026',
-  PHASE_LABEL: 'v3.3 FULL — Social Radar FB, Video Radar (Phát Tại Chỗ) & Super Brain 10 Tính Năng',
+  PHASE_LABEL: 'v3.3.1 — Khóa Chống Lùi/Lặp Phiên Bản & Bộ Nạp Chuẩn 100% Schema VAM Backup',
   WHATS_NEW: [
+    '🛡️ Chốt chặn chống lùi phiên bản & chống lặp tải trang trong bộ Auto-Update: chỉ nâng cấp khi phiên bản trên máy chủ MỚI HƠN bản đang chạy (hết vĩnh viễn lỗi nhảy lặp nếu quên tải version.json).',
+    '📦 Bộ nạp dữ liệu VAM Backup v2.0 đọc chuẩn xác 100% 6 bảng dữ liệu gốc (knowledge_cards, quarantine_items, ai_app_vault, video_vault, repo_radar_pool, super_brain_atoms) + tự dọn sạch các lô MIG_* phân loại nhầm trước khi nạp lại.',
     '📘 Social Radar (FB) nằm gọn ngay trong 🟩 Bước 1: xem ALL bài Facebook đã thu, lọc theo Nguồn/Tag (repo, vibecode, ai app...), lọc Bài hay / Công cụ / Video / Tin rác, tự bóc tách mọi link GitHub/App/Drive trên từng thẻ để bấm 1 chạm Mổ AI.',
     '🎬 Video Radar Đa Nền Tảng nằm gọn ngay trong 🟩 Bước 1: có Hộp Chờ Video tự gom từ bài FB (1 chạm nạp hết), Trình phát YouTube 16:9 ngay trong app (▶️ Phát Tại Đây), lọc YouTube/TikTok/FB/Chưa bóc & nút 🤖 AI Bóc Tri Thức Video.',
     '🧠 SUPER BRAIN ĐẦY ĐỦ 10 TÍNH NĂNG nằm gọn dạng lưới Khối 2×5 trong 🟧 Bước 4 (và 1 chạm ngay từ Trang Chủ): 1.Tag Cloud, 2.Flashcard 3D AI + Anki CSV, 3.Quiz 4 Đáp Án AI, 4.Feynman + Lịch SRS 1-3-7-30, 5.Kho Vũ Khí (Prompts/Tools), 6.Phòng AI Đa Vai, 7.Kho Link Toàn Kho, 8.Lọc AI Triage, 9.Xưởng Content MMO, 10.Xuất Học Sâu.',
@@ -714,14 +716,23 @@ var VamUpdater = (function () {
       var resp = await fetch('./version.json?_t=' + Date.now(), { cache: 'no-store' });
       if (!resp.ok) { if (manual) VamUI.toast('Không kiểm tra được version.json (HTTP ' + resp.status + ')'); return; }
       var info = await resp.json();
-      if (info && info.buildId && info.buildId !== VAM_CFG.BUILD_ID) {
+      var toVerNums = function (v) { return String(v || '0').replace(/^v/i, '').split('.').map(function (n) { return parseInt(n, 10) || 0; }); };
+      var isStrictlyNewer = function (rv, lv) {
+        var a = toVerNums(rv), b = toVerNums(lv), len = Math.max(a.length, b.length);
+        for (var i = 0; i < len; i++) { var x = a[i] || 0, y = b[i] || 0; if (x !== y) return x > y; }
+        return false;
+      };
+      var lastGuard = parseInt(sessionStorage.getItem('vam_upd_guard_ts') || '0', 10) || 0;
+      var cooledDown = (Date.now() - lastGuard) > 25000;
+      if (info && info.buildId && info.buildId !== VAM_CFG.BUILD_ID && isStrictlyNewer(info.version, VAM_CFG.VERSION)) {
         VamState.updateAvail = info;
         renderApp();
-        if (!isBusy_()) {
+        if (!isBusy_() && cooledDown) {
+          try { sessionStorage.setItem('vam_upd_guard_ts', String(Date.now())); } catch (eG) {}
           VamUI.toast('🚀 Phát hiện bản mới ' + (info.version || '') + ' — Tự động cập nhật sau 2 giây!');
           setTimeout(applyHardUpdate, 2200);
         } else {
-          VamUI.toast('🚀 Có bản mới ' + (info.version || '') + '! Đang chờ bạn xong thao tác để tự nâng cấp.');
+          VamUI.toast('🚀 Có bản mới ' + (info.version || '') + '! Bấm nút "Cập Nhật Ngay" khi sẵn sàng.');
         }
       } else if (manual) {
         VamUI.toast('✅ Bạn đang ở phiên bản mới nhất (' + VAM_CFG.VERSION + ')!');
