@@ -1,0 +1,8 @@
+{
+  "name": "VAM Cloud Pro — Kho Hồ Sơ & Mổ Xẻ AI",
+  "short_name": "VAM Cloud",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#2563eb"
+}
