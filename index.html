@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v3.7 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v3.8 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -422,7 +422,7 @@ body.dark .summary-callout { background: #064e3b; border-color: #10b981; color: 
 body.dark .src-origin-pill { background: #312e81; color: #e0e7ff; }
 
 /* =========================================================================
-   FILE: vam_extra.css | VAM CLOUD PRO v3.7 (BLD-20261215-VAM-V3.7)
+   FILE: vam_extra.css | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
    MO TA: Rich Text, Tier Model Badges (S+/S/A/B), Live Busy Bar, Side-by-Side
           Compare 2 Ver, Source Wrap Tabs, Direct Drive Download & Compact Mobile.
    ========================================================================= */
@@ -548,7 +548,7 @@ body.dark .cmp-pane.new-pane { background: #052e16; border-color: #22c55e; }
   .cmp-pane { max-height: 320px; }
   .sticky-pills { top: 45px; padding: 4px 0; }
 }
-/* v3.7: MULTITASK DOCK & PER-TAB LIVE BADGES */
+/* v3.8: MULTITASK DOCK & PER-TAB LIVE BADGES */
 .task-dock {
   background: #0f172a; color: #f8fafc; border-bottom: 2.5px solid #7c3aed;
   padding: 7px 12px; display: flex; flex-direction: column; gap: 5px;
@@ -573,13 +573,15 @@ body.dark .mt-running-box { background: #2e1065; color: #ede9fe; border-color: #
 .tab-st-done { background: #22c55e; color: #fff; padding: 1px 5px; border-radius: 99px; font-size: 10px; font-weight: 900; }
 .tab-st-ok   { background: #dcfce7; color: #166534; padding: 1px 5px; border-radius: 99px; font-size: 10px; font-weight: 900; }
 .tab-st-err  { background: #fee2e2; color: #b91c1c; padding: 1px 5px; border-radius: 99px; font-size: 10px; font-weight: 900; }
+.radar-bridge-bar { background: #ecfdf5; border: 2px solid #059669; border-radius: 12px; padding: 9px 11px; margin-bottom: 10px; }
+body.dark .radar-bridge-bar { background: #064e3b; border-color: #10b981; }
 
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamUpdateBar" class="update-bar hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v3.7</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v3.8</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -588,7 +590,7 @@ body.dark .mt-running-box { background: #2e1065; color: #ede9fe; border-color: #
 <div id="vamDlgOv" class="modal-ov" style="z-index:9950;"><div class="modal-box" style="max-width:420px;"><div class="modal-head"><span id="vamDlgTitle">Xác nhận</span></div><div id="vamDlgBody" class="modal-body" style="font-size:13.5px;font-weight:600;"></div><div class="modal-foot"><button id="vamDlgCancel" class="btn btn-sm">Hủy</button><button id="vamDlgOk" class="btn btn-sm btn-red">Đồng ý</button></div></div></div>
 <script>
 // =========================================================================
-// FILE: vam_core.js | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V3.7)
+// FILE: vam_core.js | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V3.8)
 // MO TA: Cau hinh phien ban v3.3, VamState tap trung, Dong co Tu Dong Phat
 //        Hien & Tu Cap Nhat khi dang xai (VamUpdater + SW), VamPWA Mobile,
 //        IndexedDB Offline, VamApi & VamUI (0 alert/confirm goc).
@@ -596,15 +598,15 @@ body.dark .mt-running-box { background: #2e1065; color: #ede9fe; border-color: #
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261215-VAM-V3.7',
-  VERSION: 'v3.7',
+  BUILD_ID: 'BLD-20261215-VAM-V3.8',
+  VERSION: 'v3.8',
   RELEASE_DATE: '15/12/2026',
-  PHASE_LABEL: 'v3.7 MULTITASK — 6 Tab AI Độc Lập Chạy Song Song Nhiều Luồng & Thanh Multitask Dock',
+  PHASE_LABEL: 'v3.8 LIVE RADAR BRIDGE — Tự Hút Bài Mới Từ VAM Social Radar (ai LM / Collections Mới) Real-Time PC & Mobile',
   WHATS_NEW: [
-    '⚡ Tách hẳn 6 chức năng AI thành 6 TAB ĐỘC LẬP ngay đầu Trang Đọc (tự xuống dòng, không bao giờ bị khuất): 🔬 10 Trụ 360° | 🗺️ Vét cạn A–Z | 🧱 +20 Viên Gạch | 📐 SPEC Vibe | 📘 Bài FB + Vid 60s | 📄 Plain Text MS Word.',
-    '🚀 Chạy Song Song Multitask Toàn Tập: bấm chạy Tab này rồi lập tức bấm sang Tab khác (hoặc chuyển sang App khác) bấm chạy tiếp — tất cả chạy song song độc lập, mỗi luồng tự lấy 1 Gmail API Key khác nhau (0 xung đột 429) và có Model + Lệnh + Lịch sử riêng!',
-    '🧭 Thanh Multitask Dock nổi ngay dưới Topbar: hiện toàn bộ các luồng AI đang chạy (đếm giây live) và các bản đã xong chờ duyệt (⚖️ Xong! Duyệt) — chạm 1 cái nhảy thẳng về đúng App & đúng Tab để so sánh 2 bản và lưu lên App + Drive.',
-    '⚡ Nút 1 chạm "🚀 Chạy Song Song" phóng đồng loạt tất cả các Tab AI chưa tạo của hồ sơ đang xem.'
+    '📡 Cầu Nối Live VAM Social Radar (09_Vam_Radar_Bridge.gs): tự động tìm & kết nối Google Sheet của Extension VAM Social Radar v4.9.7 (Master_IT_Vibe_Agent_MMO_V1) — bấm 1 chạm "🔄 Hút Bài Mới Từ Radar Ngay" kéo sạch toàn bộ 93+ bài `FB Saved: ai LM` (100% toàn văn, 0 trùng lặp) lên cả PC & Điện thoại!',
+    '⚡ Tự Động Hút Ngầm Real-Time 24/7: bật nút "⚡ Auto Cloud 1 Phút" để Google Cloud tự kéo bài mới mỗi 1 phút + PC & Mobile tự kiểm tra mỗi 35 giây (và ngay khi mở lại app) — cào tới đâu hiện tới đó không cần F5 hay backup tay!',
+    '📋 Nút "📋 Dán JSON (Copy JSON)" + Cổng Webhook trực tiếp: hỗ trợ dán thẳng JSON từ nút Copy JSON của Extension, hoặc gắn trực tiếp link /exec của VAM Cloud vào mục Cài đặt của Extension.',
+    '🔖 Tự nhận diện mọi Collection FB Saved mới (ai LM, BABY HOC, ai app, repo, vibecode...) hiện ngay dưới Mục Đã Lưu FB.'
   ]
 };
 
@@ -682,7 +684,7 @@ var VamState = {
   b1Sub: 'fb',
   radFbKind: 'ALL', radFbSrc: 'ALL', radDetailRec: null,
   customFbSources: JSON.parse(localStorage.getItem('vam_custom_fb_srcs') || '[]'),
-  radFbFilt: 'ALL', radFbSearch: '', radFbLimit: 20,
+  radarBridge: null, radarPulling: false, autoRadarPoll: true, radFbFilt: 'ALL', radFbSearch: '', radFbLimit: 20,
   b2Sub: 'apps', appCat: 'ALL', appSearch: '', repoSearch: '', repoInbSearch: '',
   labAppRec: null, labRepoRec: null,
   dismissedInbox: JSON.parse(localStorage.getItem('vam_dismiss_inb') || '[]'),
@@ -2991,7 +2993,7 @@ async function handleOpsClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_manual_ui.js | VAM CLOUD PRO v3.7 (BLD-20261215-VAM-V3.7)
+// FILE: vam_manual_ui.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
 // MO TA: Cam Nang Huong Dan Su Dung Full A-Z cat gon trong ⚙️ Ky Thuat:
 //        - Tu dong doc VAM_CFG.VERSION & VAM_CFG.WHATS_NEW de lam NOI BAT
 //          nhung tinh nang MOI NHAT ngay tren dau moi khi app co ban update!
@@ -3000,13 +3002,13 @@ async function handleOpsClick(act, el) {
 
 var VAM_MANUAL_SECTIONS = [
   {
-    id: 'm0', isNew: true, ver: 'v3.7',
-    title: '0. Quy Trình 4 Khối Màu, Huy Hiệu [v3.7] & Tự Động Cập Nhật',
+    id: 'm0', isNew: true, ver: 'v3.8',
+    title: '0. Quy Trình 4 Khối Màu, Huy Hiệu [v3.8] & Tự Động Cập Nhật',
     intro: 'App chia rõ 4 Bước màu riêng biệt theo đúng dây chuyền dùng hàng ngày, cất toàn bộ đồ kỹ thuật vào nút ⚙️ góc trên phải.',
     items: [
-      ['Huy hiệu [v3.7] & Khối 🎯 Focus Hôm Nay (Mới v3.7)', 'Góc trên trái luôn hiện [v3.7]. Trên Trang Chủ có thêm khối vàng 🎯 FOCUS HÔM NAY cho phép ghim tối đa 3 Hồ Sơ + 3 Ý Tưởng cần xử lý dứt điểm trong ngày (bấm ✓ Xong để gỡ).'],
+      ['Huy hiệu [v3.8] & Khối 🎯 Focus Hôm Nay (Mới v3.8)', 'Góc trên trái luôn hiện [v3.8]. Trên Trang Chủ có thêm khối vàng 🎯 FOCUS HÔM NAY cho phép ghim tối đa 3 Hồ Sơ + 3 Ý Tưởng cần xử lý dứt điểm trong ngày (bấm ✓ Xong để gỡ).'],
       ['Tự động cập nhật khi đang xài', 'Mỗi 45 giây (hoặc khi bạn mở lại app từ nền), app tự hỏi version.json. Có bản mới: nếu rảnh tự nâng cấp sau 2 giây; nếu đang chạy AI thì đợi xong việc rồi mới tự tải lại để không mất dữ liệu!'],
-      ['🐞 Nút Log Lỗi trên thanh đỉnh (Mới v3.7)', 'Tự ghi lại mọi lỗi hiển thị & lỗi ngầm (API, Timeout, 429, JS). Bấm vào để xem, Copy, tải file .TXT hoặc lưu thẳng lên Drive gửi AI sửa lỗi!'],
+      ['🐞 Nút Log Lỗi trên thanh đỉnh (Mới v3.8)', 'Tự ghi lại mọi lỗi hiển thị & lỗi ngầm (API, Timeout, 429, JS). Bấm vào để xem, Copy, tải file .TXT hoặc lưu thẳng lên Drive gửi AI sửa lỗi!'],
       ['Nút 🔍 (Tìm toàn cầu)', 'Gõ tiếng Việt không dấu (VD: "hanh trinh", "flashcard") để tìm xuyên qua cả Kho Hồ Sơ lẫn Kho Ý Tưởng trong 1 giây.'],
       ['Nút ⚙️ + Chấm đèn 🟢/🔴', 'Cất toàn bộ đồ ít xài (Cẩm nang, AI Key Hub, Sao lưu, PC Bridge, Link API, Smoke Test). Chấm xanh 🟢N báo có N Key đang sống; chấm đỏ 🔴0 báo cần vào bấm Soi LIVE hoặc thêm Key.'],
       ['Nút ▾ MỞ RỘNG trong từng bước', 'Ẩn gọn các tính năng nâng cao (Nhập lô .txt, Ảnh màn hình, Xưởng Lego, So sánh App, NotebookLM) — bình thường màn hình cực thoáng, cần dùng chạm 1 cái là bung ra.']
@@ -3016,7 +3018,7 @@ var VAM_MANUAL_SECTIONS = [
   {
     id: 'm1', isNew: false, ver: 'v3.0',
     title: '1. Cài App Ra Màn Hình Chính Điện Thoại (Chạy Nhanh Như App Thật)',
-    intro: 'Bản v3.7 tích hợp sẵn bộ Icon sắc nét & Service Worker (sw.js) giúp chạm icon là giao diện bật lên trong 0,3 giây, không còn thanh địa chỉ trình duyệt.',
+    intro: 'Bản v3.8 tích hợp sẵn bộ Icon sắc nét & Service Worker (sw.js) giúp chạm icon là giao diện bật lên trong 0,3 giây, không còn thanh địa chỉ trình duyệt.',
     items: [
       ['Mở đúng trình duyệt gốc', 'Tuyệt đối mở bằng Safari (iPhone/iPad) hoặc Chrome (Android). Nếu lỡ mở từ Zalo/Facebook, bấm dấu 3 chấm chọn "Mở bằng trình duyệt ngoài".'],
       ['Trên Android (Chrome)', 'Bấm nút "📲 Cài App Ngay" ở Trang Chủ (hoặc dấu 3 chấm -> Cài đặt ứng dụng).'],
@@ -3025,29 +3027,30 @@ var VAM_MANUAL_SECTIONS = [
     example: 'Ví dụ: Ra quán cà phê tắt hẳn PC ở nhà, chạm biểu tượng VAM Pro ngoài màn hình iPhone -> mở trong 0,3 giây -> đọc lại các bài mổ xẻ đã lưu kể cả khi 4G chập chờn.'
   },
   {
-    id: 'm2', isNew: true, ver: 'v3.7',
-    title: '2. 🟩 BƯỚC 1 — Thu Hoạch Nhanh, Social Radar FB & Video Radar (Mới v3.7)',
+    id: 'm2', isNew: true, ver: 'v3.8',
+    title: '2. 🟩 BƯỚC 1 — Thu Hoạch Nhanh, Social Radar FB & Video Radar (Mới v3.8)',
     intro: 'Cổng nạp mọi loại dữ liệu từ Facebook, YouTube/TikTok, GitHub, AI App hoặc ghi chú cá nhân vào đúng Ngăn trên Google Drive.',
     items: [
-      ['Ô Thu Hoạch Đa Năng (Mới v3.7)', 'Dán 1 link -> tự gợi ý Ngăn tức thì (không mất con trỏ khi đang gõ). Dán >= 2 link hoặc nhiều bài cách nhau bằng === -> tự bật thanh Nhập Hàng Loạt 1 chạm! Lưu xong tự hiện thanh nối bước sang B2 hoặc B3.'],
+      ['Ô Thu Hoạch Đa Năng (Mới v3.8)', 'Dán 1 link -> tự gợi ý Ngăn tức thì (không mất con trỏ khi đang gõ). Dán >= 2 link hoặc nhiều bài cách nhau bằng === -> tự bật thanh Nhập Hàng Loạt 1 chạm! Lưu xong tự hiện thanh nối bước sang B2 hoặc B3.'],
       ['Nút 💾 LƯU NHANH VÀO DRIVE', 'Cất ngay 1 file .md + 1 file .json lên đúng thư mục Drive trong 2 giây (dùng khi đang bận, tối mới mổ).'],
       ['Nút 🔬 LƯU & SANG B2 MỔ AI LUÔN', 'Vừa lưu gốc lên Drive vừa chuyển thẳng link sang Bước 2 để AI mổ sâu 4-Pass ngay lập tức.'],
-      ['📡 Social Radar FB Master-Detail 5 Nhóm Nguồn (Mới v3.7)', 'Cột trái chia rành mạch 5 Nhóm Nguồn (Group FB · Fanpage · Profile · FB Saved · Threads) kèm số đếm từng nguồn (Code Web Không Khó, repo, vibecode, ai app...). Bấm vào nguồn nào chỉ hiện đúng danh sách bài nguồn đó; bấm từng bài xem chi tiết ngay tại chỗ không mất vị trí!'],
-      ['🎬 Video Radar & Phát Tại Chỗ (Mới v3.7)', 'Tự động gom Hộp Chờ Video từ bài FB (1 chạm nạp hết), phát YouTube 16:9 ngay trong app (▶️ Phát Tại Đây), lọc YouTube/TikTok/FB/Chưa bóc & bấm 🤖 AI Bóc Tri Thức lưu thẳng Drive!']
+      ['📡 Cầu Nối Live VAM Social Radar Real-Time (Mới v3.8)', 'Tự động kết nối tới Google Sheet của Extension VAM Social Radar (Master_IT_Vibe_Agent_MMO_V1). Bấm "🔄 Hút Bài Mới Từ Radar Ngay" để kéo ngay toàn bộ bài mới (như FB Saved: ai LM), hoặc bật "⚡ Auto Cloud 1 Phút" để bài tự nhảy về cả PC & Điện thoại theo thời gian thực!'],
+      ['📡 Social Radar FB Master-Detail 5 Nhóm Nguồn', 'Cột trái chia rành mạch 5 Nhóm Nguồn (Group FB · Fanpage · Profile · FB Saved · Threads) kèm số đếm từng nguồn (Code Web Không Khó, repo, vibecode, ai app...). Bấm vào nguồn nào chỉ hiện đúng danh sách bài nguồn đó; bấm từng bài xem chi tiết ngay tại chỗ không mất vị trí!'],
+      ['🎬 Video Radar & Phát Tại Chỗ (Mới v3.8)', 'Tự động gom Hộp Chờ Video từ bài FB (1 chạm nạp hết), phát YouTube 16:9 ngay trong app (▶️ Phát Tại Đây), lọc YouTube/TikTok/FB/Chưa bóc & bấm 🤖 AI Bóc Tri Thức lưu thẳng Drive!']
     ],
     example: 'Ví dụ: Vừa lướt Facebook thấy 1 bài hướng dẫn Vibe Code cực hay -> Copy link -> Mở 🟩 B1 -> dán link + dán nội dung -> bấm "Lưu Nhanh". Hoặc cuối tuần nạp luôn file FB_Group_20bai.txt ở mục Mở Rộng để cất sạch 20 bài trong 15 giây.'
   },
   {
-    id: 'm3', isNew: true, ver: 'v3.7',
-    title: '3. 🟪 BƯỚC 2 — Kho AI App Lab, Phòng GitHub Repo & Mổ 4-Pass (Mới v3.7)',
+    id: 'm3', isNew: true, ver: 'v3.8',
+    title: '3. 🟪 BƯỚC 2 — Kho AI App Lab, Phòng GitHub Repo & Mổ 4-Pass (Mới v3.8)',
     intro: 'Mổ tận xương kho GitHub mã nguồn mở (đọc cây thư mục + README + 12 tệp code lõi) hoặc Web App thực tế bằng chuỗi 4 lượt AI chống timeout.',
     items: [
-      ['📱 Kho AI App Lab & 🐙 Phòng GitHub Repo Master-Detail (Mới v3.7)', 'Tách riêng 2 phòng chuyên biệt: (1) Kho AI App có lọc 6 lĩnh vực + Hộp Chờ App tự gom từ FB ghi rõ nguồn + xem 2 cột PC; (2) Phòng GitHub Repo có Hộp Chờ GitHub tự gom từ FB & Video ghi rõ tên Fanpage/FB Saved + nút 1 chạm + Lưu Kho / 🔬 Mổ Ngay!'],
+      ['📱 Kho AI App Lab & 🐙 Phòng GitHub Repo Master-Detail (Mới v3.8)', 'Tách riêng 2 phòng chuyên biệt: (1) Kho AI App có lọc 6 lĩnh vực + Hộp Chờ App tự gom từ FB ghi rõ nguồn + xem 2 cột PC; (2) Phòng GitHub Repo có Hộp Chờ GitHub tự gom từ FB & Video ghi rõ tên Fanpage/FB Saved + nút 1 chạm + Lưu Kho / 🔬 Mổ Ngay!'],
       ['Hàng Đợi Chờ Mổ & Thanh 5 Đốt Sáng', 'Tự lọc sẵn mọi bài/link mới thu ở B1 & 1.179 hồ sơ từ VAM Backup chưa mổ AI: bấm 1 chạm "🔬 Mổ Ngay" để chạy 4-Pass (hiển thị 5 đốt tiến độ sáng xanh lần lượt), hoặc bấm "🔬 Nâng Cấp Mổ Sâu 4-Pass" ngay trong Trang Đọc.'],
       ['▾ MỞ RỘNG: Ảnh Ctrl+V & Chọn Model', 'Nếu app có đăng nhập (như App Trả Bài), chụp 2–6 ảnh màn hình bên trong dán bằng Ctrl+V (hoặc chọn từ điện thoại) để AI đọc đúng 100% không đoán mò.'],
-      ['⚡ 6 Tab AI Độc Lập Chạy Song Song Multitask (Mới v3.7)', 'Mỗi công cụ (10 Trụ 360°, Vét cạn A–Z, +20 Viên Gạch, SPEC Vibe, FB+Video 60s, Plain Text Word) là 1 Tab riêng biệt có Model riêng, lịch sử riêng & khung So Sánh 2 Bản riêng. Bạn bấm chạy nhiều Tab hoặc nhiều App cùng lúc — thanh Multitask Dock trên đỉnh hiện trực tiếp mọi luồng đang chạy & chờ duyệt!'],
+      ['⚡ 6 Tab AI Độc Lập Chạy Song Song Multitask (Mới v3.8)', 'Mỗi công cụ (10 Trụ 360°, Vét cạn A–Z, +20 Viên Gạch, SPEC Vibe, FB+Video 60s, Plain Text Word) là 1 Tab riêng biệt có Model riêng, lịch sử riêng & khung So Sánh 2 Bản riêng. Bạn bấm chạy nhiều Tab hoặc nhiều App cùng lúc — thanh Multitask Dock trên đỉnh hiện trực tiếp mọi luồng đang chạy & chờ duyệt!'],
       ['✨ VIẾT LẠI AI (trong trang đọc)', 'Thay nút Copy Prompt cũ. Chọn 1 trong 6 mẫu (Đào sâu 360°, Vét cạn A–Z, Tách thêm 20 Viên gạch, Viết SPEC Vibe, Bài Facebook + Video 60s, Plain Text MS Word) hoặc gõ lệnh riêng -> tự lưu lịch sử V1, V2, V3.'],
-      ['💬 Hỏi AI, Thanh Đáy Trang Đọc & Copy Từng Phần (Mới v3.7)', 'Trong Trang Đọc có thanh đáy cố định (A-/A+ đổi cỡ chữ, 📋 Copy Word, 📂 Drive, 🎯 Focus, ↑ Đầu trang), tự nhớ chính xác vị trí đang cuộn dở khi quay lại, và nút 📋 Copy Plain Text riêng trên từng Trụ cột / Chặng A–Z / Viên gạch!']
+      ['💬 Hỏi AI, Thanh Đáy Trang Đọc & Copy Từng Phần (Mới v3.8)', 'Trong Trang Đọc có thanh đáy cố định (A-/A+ đổi cỡ chữ, 📋 Copy Word, 📂 Drive, 🎯 Focus, ↑ Đầu trang), tự nhớ chính xác vị trí đang cuộn dở khi quay lại, và nút 📋 Copy Plain Text riêng trên từng Trụ cột / Chặng A–Z / Viên gạch!']
     ],
     example: 'Ví dụ: Dán link https://github.com/owner/app-tieng-anh -> bấm Mổ Xẻ 4-Pass -> AI đọc code thật tách ra 32 viên gạch -> sang tab "Viên Gạch" bấm "💾 Lưu Ý Tưởng" trên 5 cơ chế đắt giá nhất -> sang "✨ Viết Lại AI" chọn "Bài Facebook + Video 60s" để lấy bài đăng ngay.'
   },
@@ -3056,7 +3059,7 @@ var VAM_MANUAL_SECTIONS = [
     title: '4. 🟦 BƯỚC 3 — Kho Hồ Sơ Vĩnh Viễn 4 Tủ / 13 Ngăn & NotebookLM (Xanh Dương)',
     intro: 'Toàn bộ dữ liệu lưu 2 lớp (Bảng chỉ mục nhẹ + tệp .md/.json trên Google Drive) khớp 1-1 với thư mục VAM_KHO_HO_SO_VINH_VIEN.',
     items: [
-      ['Smart Views 1 Chạm & Lọc Trạng Thái Xử Lý (Mới v3.7)', 'Lọc nhanh 1 chạm theo ⚡ App chưa mổ, ⭐ Điểm >= 8, 🔬 Đã mổ 4-Pass, 📦 Từ VAM cũ, ✅ Đã áp dụng; và lọc/chuyển trạng thái Mới thu -> Đã mổ AI -> Đã lấy ý tưởng -> Đã áp dụng.'],
+      ['Smart Views 1 Chạm & Lọc Trạng Thái Xử Lý (Mới v3.8)', 'Lọc nhanh 1 chạm theo ⚡ App chưa mổ, ⭐ Điểm >= 8, 🔬 Đã mổ 4-Pass, 📦 Từ VAM cũ, ✅ Đã áp dụng; và lọc/chuyển trạng thái Mới thu -> Đã mổ AI -> Đã lấy ý tưởng -> Đã áp dụng.'],
       ['4 Khối Tủ, Phân Trang 25 Thẻ & Mở 0ms', 'Hiển thị 25 hồ sơ/lần + nút Xem thêm chống lag cho kho 1.179+ bài. Hồ sơ đã mở 1 lần tự lưu vào IndexedDB để lần sau mở trong 0ms (kể cả khi mất mạng), kèm khối Tóm Tắt 3 Giây 3 ô màu & Lưu Ý Tưởng 1 chạm đổi nhanh Dự án.'],
       ['Nút ••• trên mỗi Thẻ Hồ Sơ', 'Mở khay thao tác nhanh: Mở đọc, Mở nguồn gốc, Mở file trên Drive, Ghim lên đầu, Chuyển sang Ngăn khác, hoặc Xóa vào Thùng Rác 30 ngày (có nút HOÀN TÁC 5 giây).'],
       ['Thao tác Vuốt trên Điện thoại', 'Vuốt thẻ sang TRÁI -> Xóa tạm kèm nút Hoàn tác; vuốt sang PHẢI -> Ghim/Bỏ Ghim.'],
@@ -3066,13 +3069,13 @@ var VAM_MANUAL_SECTIONS = [
   },
   {
     id: 'm5', isNew: false, ver: 'v3.3',
-    title: '5. 🟧 BƯỚC 4 — Kho Ý Tưởng & SUPER BRAIN 10 Tính Năng (Mới v3.7)',
+    title: '5. 🟧 BƯỚC 4 — Kho Ý Tưởng & SUPER BRAIN 10 Tính Năng (Mới v3.8)',
     intro: 'Nơi tích lũy mọi ý tưởng hay tách từ các app/bài viết, quản lý theo từng Dự Án Mục Tiêu và ghép lại thành sản phẩm mới.',
     items: [
-      ['⚙️ Quản Lý Dự Án Tùy Biến, 🔗 Backlink & 📄 Xuất Kế Hoạch (Mới v3.7)', 'Bấm ⚙️ Dự Án để tự tạo/đổi tên/xóa Dự Án Mục Tiêu tùy ý (VD: App Trả Bài HK2, Tool IPA). Bấm 🔗 Mở Hồ Sơ Gốc trên thẻ Ý tưởng để nhảy ngược về đúng bài gốc ở B3. Bấm 📄 Xuất Kế Hoạch để gom tất cả ý tưởng 1 dự án ra Plain Text chuẩn MS Word hoặc lưu thẳng lên Drive!'],
+      ['⚙️ Quản Lý Dự Án Tùy Biến, 🔗 Backlink & 📄 Xuất Kế Hoạch (Mới v3.8)', 'Bấm ⚙️ Dự Án để tự tạo/đổi tên/xóa Dự Án Mục Tiêu tùy ý (VD: App Trả Bài HK2, Tool IPA). Bấm 🔗 Mở Hồ Sơ Gốc trên thẻ Ý tưởng để nhảy ngược về đúng bài gốc ở B3. Bấm 📄 Xuất Kế Hoạch để gom tất cả ý tưởng 1 dự án ra Plain Text chuẩn MS Word hoặc lưu thẳng lên Drive!'],
       ['▾ MỞ RỘNG: 🧩 Xưởng Lego Ghép App Mới', 'Tick chọn ô vuông trên 2 đến 12 Viên Gạch Ý Tưởng bất kỳ -> đặt tên dự án mới -> bấm "AI Ghép Thành App Mới" để sinh 1 Bản Thiết Kế hoàn chỉnh lưu vào Ngăn Blueprint.'],
       ['▾ MỞ RỘNG: ⚖️ So Sánh 2–3 App', 'Chọn 2–3 App đã mổ -> AI đối chiếu 8 tiêu chí thực chiến & rút ra Công Thức Lai 0đ tối ưu nhất.'],
-      ['🧠 SUPER BRAIN — Đủ 10 Tính Năng (Mới v3.7)', 'Gọn trong 1 lưới 2×5 (chạm từ Trang Chủ hoặc tab 🧠 Super Brain trong B4): (1) Tag Cloud, (2) Flashcard 3D AI + Anki CSV, (3) Luyện Thi Quiz AI, (4) Feynman + Lịch SRS 1-3-7-30, (5) Kho Vũ Khí Prompts/Tools, (6) Phòng AI Đa Vai, (7) Kho Link Toàn Kho, (8) Lọc Bài Hay/Rác, (9) Xưởng Content MMO, (10) Xuất Học Sâu NotebookLM/Anki/Word.']
+      ['🧠 SUPER BRAIN — Đủ 10 Tính Năng (Mới v3.8)', 'Gọn trong 1 lưới 2×5 (chạm từ Trang Chủ hoặc tab 🧠 Super Brain trong B4): (1) Tag Cloud, (2) Flashcard 3D AI + Anki CSV, (3) Luyện Thi Quiz AI, (4) Feynman + Lịch SRS 1-3-7-30, (5) Kho Vũ Khí Prompts/Tools, (6) Phòng AI Đa Vai, (7) Kho Link Toàn Kho, (8) Lọc Bài Hay/Rác, (9) Xưởng Content MMO, (10) Xuất Học Sâu NotebookLM/Anki/Word.']
     ],
     example: 'Ví dụ: Tick chọn 3 viên gạch (Bể xoay vòng Key của VAM + AI Chấm Viết Tay của App Trả Bài + Giao diện 4 Khối màu) -> Mở Xưởng Lego -> AI ghép thành Blueprint cho 1 App EdTech mới tinh.'
   },
@@ -3476,7 +3479,164 @@ window.addEventListener('scroll', function () {
 
 
 // =========================================================================
-// FILE: vam_radar_ui.js | VAM CLOUD PRO v3.6 (BLD-20261215-VAM-V3.6)
+// FILE: vam_radar_sync.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
+// MO TA: Cau Noi Live Real-Time giua Extension `VAM Social Radar v4.9.7`
+//        (Google Sheet Master_IT_Vibe_Agent_MMO_V1) <-> VAM Cloud Pro (PC & Mobile):
+//        - 1-Click Hut Toan Bo Bai Moi (auto-loop 60 bai/luot -> hut sach 93+ bai `ai LM`!)
+//        - Tu dong hut ngam moi 35 giay + khi quay lai app tren PC & Mobile!
+//        - Dan JSON truc tiep tu nut `Copy JSON` cua Extension.
+//        - Bat/Tat lich tu dong hut moi 1 phut 24/7 tren Google Cloud!
+// =========================================================================
+
+var VamLiveRadar = (function () {
+  var pollTid = null, lastPullMs = 0, busy = false;
+
+  async function loadStatus() {
+    if (!getVamApiUrl() || (VamState.authRequired && !VamState.token)) return;
+    try {
+      var r = await VamApi.get('radarBridge', { cmd: 'getStatus' }, 20000);
+      if (r && r.status === 'ok') { VamState.radarBridge = r; renderApp(); }
+    } catch (e) {}
+  }
+
+  async function pullAllNew(manual) {
+    if (busy || !getVamApiUrl() || (VamState.authRequired && !VamState.token)) return;
+    if (!manual && (Date.now() - lastPullMs < 25000)) return;
+    busy = true; lastPullMs = Date.now();
+    VamState.radarPulling = true;
+    if (manual) { renderApp(); VamBusy.start('📡 Đang hút bài FB mới từ Google Sheet Radar...', 6); }
+    var totalIns = 0, allCols = [], loops = 0, lastMsg = '';
+    try {
+      while (loops < 6) {
+        loops++;
+        var r = await VamApi.post({ mode: 'radarBridge', cmd: 'pullNew', maxBatch: 60 }, 55000);
+        if (!r || r.status !== 'ok') {
+          lastMsg = (r && r.message) || 'Chưa cập nhật file 09_Vam_Radar_Bridge trên Apps Script!';
+          if (manual) { VamBusy.fail(lastMsg); VamUI.toast(lastMsg); }
+          break;
+        }
+        VamState.radarBridge = Object.assign({}, VamState.radarBridge || {}, {
+          connected: true, sheetName: r.sheetName, sheetUrl: r.sheetUrl, sheetId: r.sheetId,
+          lastSync: { at: r.lastSyncAt, inserted: r.inserted, cols: r.collections }
+        });
+        totalIns += (r.inserted || 0);
+        if (Array.isArray(r.collections)) allCols = allCols.concat(r.collections);
+        lastMsg = r.message;
+        if (!r.remaining || r.remaining <= 0 || !r.inserted) break;
+        if (manual) VamBusy.start('📡 Đã hút +' + totalIns + ' bài, còn ' + r.remaining + ' bài nữa...', 5);
+      }
+      if (totalIns > 0) {
+        var msgOk = '🎉 Đã hút +' + totalIns + ' bài FB mới (' + allCols.slice(0, 4).join(', ') + ') lên App & Drive!';
+        if (manual) VamBusy.done(msgOk);
+        VamUI.toast(msgOk);
+        await refreshAllData(false);
+      } else if (manual && lastMsg) {
+        VamBusy.done(lastMsg);
+        await refreshAllData(false);
+      }
+    } catch (err) {
+      if (manual) { VamBusy.fail(err.message); VamUI.toast('Lỗi hút Radar: ' + err.message); }
+    } finally {
+      busy = false; VamState.radarPulling = false; renderApp();
+    }
+  }
+
+  function start() {
+    setTimeout(function () {
+      loadStatus();
+      if (VamState.autoRadarPoll) pullAllNew(false);
+    }, 4500);
+    if (!pollTid) {
+      pollTid = setInterval(function () {
+        if (document.hidden || !VamState.autoRadarPoll) return;
+        if (VamState.tab === 'step1' || VamState.tab === 'home') pullAllNew(false);
+      }, 35000);
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && VamState.autoRadarPoll) pullAllNew(false);
+    });
+  }
+
+  return { loadStatus: loadStatus, pullAllNew: pullAllNew, start: start };
+})();
+
+function renderRadarLiveBar_() {
+  var rb = VamState.radarBridge || {};
+  var isPull = !!VamState.radarPulling;
+  var cronOn = !!rb.cronActive;
+  var sheetInfo = rb.sheetName ? ('🟢 Đang nối: ' + rb.sheetName) : '🟡 Tự tìm Sheet Radar (Master_IT_Vibe_Agent_MMO_V1)';
+  var lastAt = (rb.lastSync && rb.lastSync.at) ? (' · Hút gần nhất: ' + rb.lastSync.at) : '';
+  return '<div class="radar-bridge-bar">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+      '<span style="font-size:12px;font-weight:900;color:#065f46;">📡 CẦU NỐI LIVE VAM SOCIAL RADAR</span>' +
+      '<span style="font-size:11px;font-weight:700;color:var(--muted);">' + escapeHtml(sheetInfo + lastAt) + '</span>' +
+    '</div>' +
+    '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+      '<button class="btn btn-sm btn-green" ' + (isPull ? 'disabled' : '') + ' data-act="radPullNow">' + (isPull ? '⏳ Đang hút bài mới...' : '🔄 Hút Bài Mới Từ Radar Ngay') + '</button>' +
+      '<button class="btn btn-sm btn-primary" data-act="radOpenPasteJson">📋 Dán JSON (Copy JSON)</button>' +
+      '<button class="btn btn-sm ' + (cronOn ? 'btn-amber' : '') + '" data-act="radToggleCron">' + (cronOn ? '⚡ Auto Cloud 1p: BẬT' : '⚡ Bật Auto Cloud 1 Phút') + '</button>' +
+      '<button class="btn btn-sm" data-act="radOpenSheetCfg">⚙️ Đổi Sheet / Webhook</button>' +
+    '</div></div>';
+}
+
+function openRadarPasteJsonModal_() {
+  var html = '<p style="margin-top:0;font-size:12.5px;color:var(--muted);">Bấm nút <b>Copy JSON</b> trên hộp <b>VAM Social Radar v4.9.7</b> ở Facebook rồi bấm <b>Ctrl + V</b> dán vào ô dưới — app sẽ nạp toàn bộ bài mới (như <code>FB Saved: ai LM</code>) lên cả PC &amp; Mobile trong 3 giây (0 trùng lặp)!</p>' +
+    '<textarea id="radJsonInp" class="inp" style="height:170px;font-family:Consolas,monospace;font-size:12px;" placeholder="Dán chuỗi JSON từ VAM Social Radar v4.9.7 vào đây..."></textarea>';
+  VamUI.openModal('📋 NẠP NHANH TỪ EXTENSION (COPY JSON)', html, '<button class="btn btn-green" style="width:100%;" data-act="radDoPasteJson">📥 Nạp Toàn Bộ Bài Mới Vào Social Radar FB</button>');
+}
+
+function openRadarSheetCfgModal_() {
+  var rb = VamState.radarBridge || {}, curExec = getVamApiUrl();
+  var html = '<div style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;">' +
+    '<div class="sc-box" style="margin:0;"><b>Cách 1 (Khuyên dùng — 0 cần sửa Extension):</b> VAM Cloud tự đọc trực tiếp từ Google Sheet mà Extension <code>VAM Social Radar v4.9.7</code> đang lưu bài vào (mặc định tự tìm <b>Master_IT_Vibe_Agent_MMO_V1</b>):' +
+      '<input id="radSheetInp" class="inp" style="margin-top:7px;" value="' + escapeHtml(rb.sheetUrl || rb.sheetId || '') + '" placeholder="Dán Link Google Sheet của VAM Social Radar (bỏ trống để tự tìm)...">' +
+      '<div style="display:flex;gap:6px;margin-top:7px;"><button class="btn btn-sm btn-green" data-act="radSaveSheet">💾 Lưu Link Sheet &amp; Hút Ngay</button>' +
+      (rb.sheetUrl ? '<a href="' + escapeHtml(rb.sheetUrl) + '" target="_blank" class="btn btn-sm">📂 Mở Sheet Radar</a>' : '') + '</div></div>' +
+    '<div class="sc-box" style="margin:0;"><b>Cách 2 (Bắn trực tiếp từ Extension vào VAM Cloud):</b> Mở nút <b>Cài đặt</b> trên Extension <code>VAM Social Radar v4.9.7</code> và dán đường link Webhook dưới đây:<br>' +
+      '<div style="margin-top:6px;display:flex;gap:6px;align-items:center;"><input class="inp" readonly value="' + escapeHtml(curExec) + '" style="font-size:11.5px;min-height:34px;"><button class="btn btn-sm btn-primary" data-act="radCopyWebhook">Copy</button></div></div></div>';
+  VamUI.openModal('⚙️ CẤU HÌNH CẦU NỐI LIVE VAM SOCIAL RADAR', html, '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+}
+
+async function handleRadarSyncClick(act, el) {
+  if (act === 'radPullNow') { await VamLiveRadar.pullAllNew(true); return true; }
+  if (act === 'radOpenPasteJson') { openRadarPasteJsonModal_(); return true; }
+  if (act === 'radOpenSheetCfg') { openRadarSheetCfgModal_(); return true; }
+  if (act === 'radCopyWebhook') { copyPlainText(getVamApiUrl(), 'Đã copy Link Webhook VAM Cloud!'); return true; }
+  if (act === 'radSaveSheet') {
+    var val = String((document.getElementById('radSheetInp') || {}).value || '').trim();
+    if (!val) { VamUI.closeModal(); await VamLiveRadar.pullAllNew(true); return true; }
+    VamBusy.start('🔗 Đang kiểm tra & kết nối Google Sheet Radar...', 4);
+    var r = await VamApi.post({ mode: 'radarBridge', cmd: 'setSheet', sheetUrl: val }, 25000);
+    if (r && r.status === 'ok') {
+      VamUI.closeModal(); VamBusy.done(r.message); await VamLiveRadar.loadStatus(); await VamLiveRadar.pullAllNew(true);
+    } else { VamBusy.fail((r && r.message) || 'Lỗi kết nối Sheet!'); }
+    return true;
+  }
+  if (act === 'radToggleCron') {
+    var want = !(VamState.radarBridge && VamState.radarBridge.cronActive);
+    VamBusy.start(want ? '⚡ Đang bật lịch Auto-Hút mỗi 1 phút trên Google Cloud...' : 'Đang tắt lịch Auto-Hút...', 4);
+    var rC = await VamApi.post({ mode: 'radarBridge', cmd: 'toggleCron', enable: want }, 25000);
+    if (rC && rC.status === 'ok') {
+      VamState.radarBridge = Object.assign({}, VamState.radarBridge || {}, { cronActive: rC.cronActive });
+      VamBusy.done(rC.message); VamUI.toast(rC.message); renderApp();
+    } else { VamBusy.fail((rC && rC.message) || 'Cần tạo thêm file 09_Vam_Radar_Bridge trên Apps Script!'); }
+    return true;
+  }
+  if (act === 'radDoPasteJson') {
+    var raw = String((document.getElementById('radJsonInp') || {}).value || '').trim();
+    if (!raw) { VamUI.toast('Hãy dán chuỗi JSON trước!'); return true; }
+    VamUI.closeModal(); VamBusy.start('📥 Đang nạp toàn bộ bài viết từ JSON Extension...', 6);
+    var rJ = await VamApi.post({ mode: 'radarBridge', cmd: 'pasteJson', rawJson: raw }, 65000);
+    if (rJ && rJ.status === 'ok') { VamBusy.done(rJ.message); VamUI.toast(rJ.message); await refreshAllData(false); }
+    else { VamBusy.fail((rJ && rJ.message) || 'Lỗi đọc JSON!'); }
+    return true;
+  }
+  return false;
+}
+
+
+// =========================================================================
+// FILE: vam_radar_ui.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
 // MO TA: 1. Social Radar FB kieu Master-Detail Khoa Hoc (y nhu VAM cu + gon dep):
 //           - Cot Trai: 5 Nhom Nguon (Group FB | Fanpage | Profile | FB Saved | Threads)
 //             -> bam tung Nguon (VD: Code Web Khong Kho, repo, vibecode, ai app)
@@ -3719,7 +3879,7 @@ function renderSocialRadarView_() {
           return '<button class="pill ' + (fMode === p[0] ? 'active' : '') + '" data-act="radFbFilt" data-val="' + p[0] + '">' + p[1] + '</button>';
         }).join('') + '</div></div>' + cards + moreBtn + '</div>';
 
-  return '<div class="guide-strip"><span class="guide-step">1️⃣ Bấm chọn Nguồn FB bên trái</span><span>→</span><span class="guide-step">2️⃣ Lọc Bài hay / Có Link</span><span>→</span><span class="guide-step">3️⃣ Bấm từng bài xem chi tiết hoặc đẩy link sang B2 Mổ AI</span></div>' +
+  return (typeof renderRadarLiveBar_ === 'function' ? renderRadarLiveBar_() : '') + '<div class="guide-strip"><span class="guide-step">1️⃣ Bấm chọn Nguồn FB bên trái</span><span>→</span><span class="guide-step">2️⃣ Lọc Bài hay / Có Link</span><span>→</span><span class="guide-step">3️⃣ Bấm từng bài xem chi tiết hoặc đẩy link sang B2 Mổ AI</span></div>' +
     '<div class="md-split">' + leftCol + rightCol + '</div>';
 }
 
@@ -4504,7 +4664,7 @@ async function handleBrainClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_router.js | VAM CLOUD PRO v3.7 (BLD-20261215-VAM-V3.7)
+// FILE: vam_router.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
 // MO TA: Render 4 Buoc Mau & Ngan Keo Ky Thuat ⚙️, Huy hieu Version Top-Trai,
 //        Tim kiem toan cau 🔍, Khay tac vu •••, PWA Install & Event Delegation.
 // =========================================================================
@@ -4578,6 +4738,7 @@ async function bootVamCloud() {
       VamState.connected = true; VamState.authRequired = !!pg.authRequired;
       if (VamState.authRequired && !VamState.token) { openLoginModal(); return; }
       await refreshAllData();
+      if (typeof VamLiveRadar !== 'undefined') VamLiveRadar.start();
     }
   } catch (e) { VamUI.toast('Đang chạy chế độ Offline Cache (' + e.message + ')'); }
 }
@@ -4697,6 +4858,7 @@ async function saveStep1Record_(goDissect) {
         VamState.b1LastSaved = { id: rA.recordId, title: title, url: url, body: body };
         VamState.b1Url = ''; VamState.b1Title = ''; VamState.b1Body = ''; VamState.b1Tags = '';
         await refreshAllData();
+      if (typeof VamLiveRadar !== 'undefined') VamLiveRadar.start();
       }
     } else VamUI.toast((rA && rA.message) || 'Lỗi lưu!');
   } finally { VamState.b1Saving = false; renderApp(); VamUpdater.checkPendingAfterTask(); }
@@ -4708,6 +4870,7 @@ document.addEventListener('click', async function (ev) {
   if (el.closest('[data-stop]')) ev.stopPropagation();
   var act = el.getAttribute('data-act');
   try {
+    if (typeof handleRadarSyncClick === 'function' && (await handleRadarSyncClick(act, el))) return;
     if (typeof handleLabsClick === 'function' && (await handleLabsClick(act, el))) return;
     if (typeof handleRadarClick === 'function' && (await handleRadarClick(act, el))) return;
     if (typeof handleBrainClick === 'function' && (await handleBrainClick(act, el))) return;
