@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v3.8 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v3.9 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -581,7 +581,7 @@ body.dark .radar-bridge-bar { background: #064e3b; border-color: #10b981; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamUpdateBar" class="update-bar hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v3.8</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v3.9</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -590,7 +590,7 @@ body.dark .radar-bridge-bar { background: #064e3b; border-color: #10b981; }
 <div id="vamDlgOv" class="modal-ov" style="z-index:9950;"><div class="modal-box" style="max-width:420px;"><div class="modal-head"><span id="vamDlgTitle">Xác nhận</span></div><div id="vamDlgBody" class="modal-body" style="font-size:13.5px;font-weight:600;"></div><div class="modal-foot"><button id="vamDlgCancel" class="btn btn-sm">Hủy</button><button id="vamDlgOk" class="btn btn-sm btn-red">Đồng ý</button></div></div></div>
 <script>
 // =========================================================================
-// FILE: vam_core.js | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V3.8)
+// FILE: vam_core.js | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V3.9)
 // MO TA: Cau hinh phien ban v3.3, VamState tap trung, Dong co Tu Dong Phat
 //        Hien & Tu Cap Nhat khi dang xai (VamUpdater + SW), VamPWA Mobile,
 //        IndexedDB Offline, VamApi & VamUI (0 alert/confirm goc).
@@ -598,15 +598,16 @@ body.dark .radar-bridge-bar { background: #064e3b; border-color: #10b981; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261215-VAM-V3.8',
-  VERSION: 'v3.8',
+  BUILD_ID: 'BLD-20261215-VAM-V3.9',
+  VERSION: 'v3.9',
   RELEASE_DATE: '15/12/2026',
-  PHASE_LABEL: 'v3.8 LIVE RADAR BRIDGE — Tự Hút Bài Mới Từ VAM Social Radar (ai LM / Collections Mới) Real-Time PC & Mobile',
+  PHASE_LABEL: 'v3.9 PRO — Hộp Chờ AI App & Repo Scale-Up (Full) + Tab AI Thông Minh Theo Loại Nội Dung + Auto Cloud 24/7 An Toàn Quota',
   WHATS_NEW: [
-    '📡 Cầu Nối Live VAM Social Radar (09_Vam_Radar_Bridge.gs): tự động tìm & kết nối Google Sheet của Extension VAM Social Radar v4.9.7 (Master_IT_Vibe_Agent_MMO_V1) — bấm 1 chạm "🔄 Hút Bài Mới Từ Radar Ngay" kéo sạch toàn bộ 93+ bài `FB Saved: ai LM` (100% toàn văn, 0 trùng lặp) lên cả PC & Điện thoại!',
-    '⚡ Tự Động Hút Ngầm Real-Time 24/7: bật nút "⚡ Auto Cloud 1 Phút" để Google Cloud tự kéo bài mới mỗi 1 phút + PC & Mobile tự kiểm tra mỗi 35 giây (và ngay khi mở lại app) — cào tới đâu hiện tới đó không cần F5 hay backup tay!',
-    '📋 Nút "📋 Dán JSON (Copy JSON)" + Cổng Webhook trực tiếp: hỗ trợ dán thẳng JSON từ nút Copy JSON của Extension, hoặc gắn trực tiếp link /exec của VAM Cloud vào mục Cài đặt của Extension.',
-    '🔖 Tự nhận diện mọi Collection FB Saved mới (ai LM, BABY HOC, ai app, repo, vibecode...) hiện ngay dưới Mục Đã Lưu FB.'
+    '📥 Tách riêng 2 Tab [📦 Đã Lưu Kho] & [📥 Chờ Duyệt FB (FULL)] trong cả Kho AI App lẫn Phòng GitHub Repo: thấy ĐẦY ĐỦ 100% link chờ (phân trang +25/+100, không còn bị ẩn hay cắt ở 18 mục), ưu tiên đẩy ⚡ App Vibe-Code (Vercel/Netlify/Lovable...) lên đầu, lọc theo Nguồn FB/Loại, tìm không dấu & bấm 📖 Bài Gốc xem ngay bài FB chứa link!',
+    '🧹 Xử lý đến đâu biến mất tức thì đến đó (đồng bộ PC ↔ Mobile): Mổ / Lưu / Bỏ qua / 🚫 Chặn tên miền rác / Dọn nhanh 20 mục + nút ♻️ Khôi phục link đã ẩn.',
+    '🎯 Tab AI Thông Minh Theo Đúng Loại Nội Dung: 6 Tab AI Mổ Sâu App/Repo CHỈ hiện cho AI App & GitHub; Bài Facebook tự hiện 3 Tab riêng (📝 Tóm Tắt & Ý Lõi, 📘 Tạo Content, 📄 Plain Word) + tự tách link App/Repo; Video hiện 3 Tab Video + trình phát 16:9!',
+    '⚡ Tối ưu Auto Cloud 24/7 an toàn hạn mức 90 phút/ngày của Google Apps Script (chạy mỗi 5 phút kèm Pre-Check <0,3s khi không có bài mới + PC/Mobile tự hút mỗi 35 giây).',
+    '🛡️ Sửa lỗi đỏ ảo trên nút 🐞 Log từ các tác vụ đồng bộ ngầm & sửa thanh chuyển tab B2 tự xuống dòng không bị cắt chữ trên Mobile.'
   ]
 };
 
@@ -685,9 +686,12 @@ var VamState = {
   radFbKind: 'ALL', radFbSrc: 'ALL', radDetailRec: null,
   customFbSources: JSON.parse(localStorage.getItem('vam_custom_fb_srcs') || '[]'),
   radarBridge: null, radarPulling: false, autoRadarPoll: true, radFbFilt: 'ALL', radFbSearch: '', radFbLimit: 20,
-  b2Sub: 'apps', appCat: 'ALL', appSearch: '', repoSearch: '', repoInbSearch: '',
+  b2Sub: 'apps', appView: 'saved', repoView: 'saved', appCat: 'ALL', appSearch: '', repoSearch: '',
+  appInbSearch: '', appInbSrc: 'ALL', appInbType: 'ALL', appInbLimit: 25,
+  repoInbSearch: '', repoInbSrc: 'ALL', repoInbType: 'ALL', repoInbLimit: 25,
   labAppRec: null, labRepoRec: null,
   dismissedInbox: JSON.parse(localStorage.getItem('vam_dismiss_inb') || '[]'),
+  blockedDomains: JSON.parse(localStorage.getItem('vam_blocked_doms') || '[]'),
   radVidFilt: 'ALL', radVidSearch: '', radVidLimit: 20, radPlayVidId: '', radAiVidId: '',
   brainTool: 'menu', brainRecId: '', brainBusy: false, brainTagSel: '',
   brainFc: null, brainFcIdx: 0, brainFcFlip: false,
@@ -800,7 +804,7 @@ function getVamApiUrl() {
 }
 
 var VamApi = (function () {
-  async function get(mode, params, timeoutMs) {
+  async function get(mode, params, timeoutMs, silent) {
     var url = getVamApiUrl();
     if (!url) throw new Error('Chưa gắn Link GAS Web App (/exec)! Mở ⚙️ Kỹ Thuật -> Hệ Thống để dán link.');
     var p = Object.assign({ mode: mode, token: VamState.token || '', _t: Date.now() }, params || {});
@@ -814,7 +818,7 @@ var VamApi = (function () {
     } catch (e) {
       clearTimeout(tid);
       var msg = (e && e.name === 'AbortError') ? ('Hết thời gian chờ (' + Math.round((timeoutMs || 25000) / 1000) + 's) khi gọi ' + mode + ' — hãy thử lại!') : ((e && e.message) || String(e));
-      if (typeof VamLogger !== 'undefined') VamLogger.add('ERR', 'API_GET:' + mode, msg, '');
+      if (typeof VamLogger !== 'undefined') VamLogger.add(silent ? 'INFO' : 'ERR', 'API_GET:' + mode, msg, '');
       throw new Error(msg);
     }
   }
@@ -1181,7 +1185,7 @@ function buildLiveModelChipsHtml_(selectedId, targetKey) {
 
 
 // =========================================================================
-// FILE: vam_sync_ui.js | VAM CLOUD PRO v3.6 (BLD-20261215-VAM-V3.6)
+// FILE: vam_sync_ui.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: 1. VamBusy — Thanh tien do truc quan (dem giay thuc + thanh chay +
 //           chuyen XANH LA "✅ DA XONG!" khi hoan tat de khong bao gio mo ho).
 //        2. VamCheckpoint — Dong bo tien trinh PC <-> Mobile qua Google Drive
@@ -1242,7 +1246,8 @@ var VamCheckpoint = (function () {
       recentIds: (VamState.recentIds || []).slice(0, 6),
       customProjects: VamState.customProjects || [],
       customFbSources: VamState.customFbSources || [],
-      dismissedInbox: (VamState.dismissedInbox || []).slice(-200),
+      dismissedInbox: (VamState.dismissedInbox || []).slice(-500),
+      blockedDomains: (VamState.blockedDomains || []).slice(-150),
       localStatusMap: VamState.localStatusMap || {},
       srsMap: VamState.srsMap || {},
       scrollMap: scrollMap
@@ -1257,6 +1262,7 @@ var VamCheckpoint = (function () {
     if (Array.isArray(ck.customProjects)) { VamState.customProjects = ck.customProjects; localStorage.setItem('vam_custom_projs', JSON.stringify(ck.customProjects)); }
     if (Array.isArray(ck.customFbSources)) { VamState.customFbSources = ck.customFbSources; localStorage.setItem('vam_custom_fb_srcs', JSON.stringify(ck.customFbSources)); }
     if (Array.isArray(ck.dismissedInbox)) { VamState.dismissedInbox = ck.dismissedInbox; localStorage.setItem('vam_dismiss_inb', JSON.stringify(ck.dismissedInbox)); }
+    if (Array.isArray(ck.blockedDomains)) { VamState.blockedDomains = ck.blockedDomains; localStorage.setItem('vam_blocked_doms', JSON.stringify(ck.blockedDomains)); }
     if (ck.localStatusMap && typeof ck.localStatusMap === 'object') {
       VamState.localStatusMap = Object.assign({}, VamState.localStatusMap || {}, ck.localStatusMap);
       localStorage.setItem('vam_rec_status_map', JSON.stringify(VamState.localStatusMap));
@@ -1273,7 +1279,7 @@ var VamCheckpoint = (function () {
   async function pull() {
     if (!getVamApiUrl() || (VamState.authRequired && !VamState.token)) return;
     try {
-      var r = await VamApi.get('ops', { cmd: 'getCheckpoint' }, 20000);
+      var r = await VamApi.get('ops', { cmd: 'getCheckpoint' }, 20000, true);
       if (r && r.status === 'ok' && r.checkpoint) {
         var localTs = parseInt(localStorage.getItem(LS_TS) || '0', 10) || 0;
         if ((r.checkpoint.updatedAtMs || 0) >= localTs) {
@@ -1818,7 +1824,7 @@ function renderIdeasVaultList_() {
 
 
 // =========================================================================
-// FILE: vam_dissect_ui.js | VAM CLOUD PRO v3.6 (BLD-20261215-VAM-V3.6)
+// FILE: vam_dissect_ui.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: Buoc 2 — Mo Xe Sau 4-Pass (Tim Hoang Gia #7c3aed):
 //        - Thanh Tien Do 5 Dot Sang (1 Quet -> 2 10 Tru -> 3 A-Z -> 4 Gach -> 5 Luu)
 //        - Hang Doi "Cho Mo Xe" tu loc bai/link chua mo AI (tu B1 & VAM Backup)
@@ -1859,10 +1865,10 @@ function renderDissectLabView_() {
 
   // Hang doi CHO MO XE (loc cac muc NEW chua mo AI tu B1 & VAM Backup!)
   var qAll = VamState.records.filter(function (r) {
-    return r.status === 'NEW' && (VamState.b2QueueFilter === 'ALL' || r.srcType === VamState.b2QueueFilter);
+    return r.status === 'NEW' && (r.srcType === 'AI_APP' || r.srcType === 'GITHUB') && (VamState.b2QueueFilter === 'ALL' || r.srcType === VamState.b2QueueFilter);
   });
   var qShown = qAll.slice(0, VamState.b2QueueLimit || 12);
-  var qFilters = [['ALL', 'Tất cả'], ['AI_APP', '📱 AI App'], ['GITHUB', '🐙 GitHub'], ['FACEBOOK', '📘 FB'], ['VIDEO', '🎬 Video']];
+  var qFilters = [['ALL', 'Tất cả App & Repo'], ['AI_APP', '📱 AI App'], ['GITHUB', '🐙 GitHub']];
   var qCards = qShown.map(function (r) {
     var isThisRun = VamState.disRunning && VamState.disUpgradeId === r.id;
     var rowStyle = isThisRun ? 'align-items:center;flex-wrap:wrap;cursor:default;border-color:var(--c-b2);background:var(--c-b2-soft);' : 'align-items:center;flex-wrap:wrap;cursor:default;';
@@ -1976,7 +1982,7 @@ async function addDissectImgs_(files) {
 
 
 // =========================================================================
-// FILE: vam_multitask.js | VAM CLOUD PRO v3.7 (BLD-20261215-VAM-V3.7)
+// FILE: vam_multitask.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: Dong co Multitask Song Song (VamAiJobs) cho 6 Tab AI doc lap:
 //        - Moi (recordId :: presetKey) co trang thai, model, lenh, tien do
 //          va ban so sanh rieng biet -> bam chay 3-6 Tab / nhieu App CUNG LUC!
@@ -1985,13 +1991,39 @@ async function addDissectImgs_(files) {
 // =========================================================================
 
 var AI_TAB_DEFS = [
-  { k: 'deep360',     tab: 'ai_deep360',     short: '🔬 10 Trụ 360°',  n: '🔬 Đào sâu lại 10 Trụ 360°',    c: '#7c3aed', d: 'Đào sâu 10 trụ cột với ví dụ thực chiến, cơ chế giữ chân & phương án làm lại 0đ.' },
-  { k: 'journey_az',  tab: 'ai_journey_az',  short: '🗺️ A–Z',          n: '🗺️ Vét cạn Hành Trình A–Z',     c: '#2563eb', d: 'Liệt kê đầy đủ mọi kịch bản hành động của từng vai trò trên 7 chặng (rớt mạng, lỗi, gian lận).' },
-  { k: 'bricks_more', tab: 'ai_bricks_more', short: '🧱 +20 Viên Gạch', n: '🧱 Tách thêm 20+ Viên Gạch ẩn', c: '#ea580c', d: 'Khai quật thêm >= 20 viên gạch ý tưởng ẩn sâu (UX, dữ liệu, viral) để lắp vào app của bạn.' },
-  { k: 'prd_vibe',    tab: 'ai_prd_vibe',    short: '📐 SPEC Vibe',    n: '📐 Đặc Tả Vibe Code (SPEC)',     c: '#059669', d: 'Xuất trọn bộ Hiến pháp GEMINI.md, Schema Drive/Sheets, cây file <= 420 dòng & lộ trình 4 Phase.' },
-  { k: 'fb_content',  tab: 'ai_fb_content',  short: '📘 FB + Vid 60s', n: '📘 Bài Facebook + Video 60s',    c: '#0284c7', d: 'Biến hồ sơ thành bài đăng Facebook có Hook 3 giây mạnh + kịch bản Video ngắn 60 giây.' },
-  { k: 'plain_word',  tab: 'ai_plain_word',  short: '📄 Plain Word',   n: '📄 Plain Text dán MS Word',      c: '#475569', d: 'Rút gọn thành văn bản thuần 100% không dấu **, *, # — chỉ dùng mũi tên => dán sạch vào Word.' }
+  // 6 Tab chuyen biet cho AI App & GitHub Repo
+  { k: 'deep360',       tab: 'ai_deep360',       short: '🔬 10 Trụ 360°',   n: '🔬 Đào sâu lại 10 Trụ 360°',    c: '#7c3aed', d: 'Đào sâu 10 trụ cột với ví dụ thực chiến, cơ chế giữ chân & phương án làm lại 0đ.' },
+  { k: 'journey_az',    tab: 'ai_journey_az',    short: '🗺️ A–Z',           n: '🗺️ Vét cạn Hành Trình A–Z',     c: '#2563eb', d: 'Liệt kê đầy đủ mọi kịch bản hành động của từng vai trò trên 7 chặng (rớt mạng, lỗi, gian lận).' },
+  { k: 'bricks_more',   tab: 'ai_bricks_more',   short: '🧱 +20 Viên Gạch', n: '🧱 Tách thêm 20+ Viên Gạch ẩn', c: '#ea580c', d: 'Khai quật thêm >= 20 viên gạch ý tưởng ẩn sâu (UX, dữ liệu, viral) để lắp vào app của bạn.' },
+  { k: 'prd_vibe',      tab: 'ai_prd_vibe',      short: '📐 SPEC Vibe',     n: '📐 Đặc Tả Vibe Code (SPEC)',     c: '#059669', d: 'Xuất trọn bộ Hiến pháp GEMINI.md, Schema Drive/Sheets, cây file <= 420 dòng & lộ trình 4 Phase.' },
+  { k: 'fb_content',    tab: 'ai_fb_content',    short: '📘 FB + Vid 60s',  n: '📘 Bài Facebook + Video 60s',    c: '#0284c7', d: 'Biến hồ sơ thành bài đăng Facebook có Hook 3 giây mạnh + kịch bản Video ngắn 60 giây.' },
+  { k: 'plain_word',    tab: 'ai_plain_word',    short: '📄 Plain Word',    n: '📄 Plain Text dán MS Word',      c: '#475569', d: 'Rút gọn thành văn bản thuần 100% không dấu **, *, # — chỉ dùng mũi tên => dán sạch vào Word.' },
+  // 3 Tab chuyen biet cho Bai FB / Video / Ghi chu (KHONG hien 10 Tru / A-Z / SPEC App!)
+  { k: 'fb_summary',    tab: 'ai_fb_summary',    short: '📝 Tóm Tắt FB',    n: '📝 Tóm Tắt & Rút Ý Lõi',         c: '#059669', d: 'Tóm tắt bài Facebook đọc trong 30 giây, rút 5 mẹo đắt giá, link/công cụ & 3 hành động áp dụng ngay.' },
+  { k: 'video_extract', tab: 'ai_video_extract', short: '🎬 Bóc Video',     n: '🎬 Bóc Tri Thức Video Sâu',      c: '#dc2626', d: 'Chấm mật độ kiến thức /100, tóm tắt theo chương đọc trong 2 phút, Tech Stack & 5 bài học áp dụng.' },
+  { k: 'note_expand',   tab: 'ai_note_expand',   short: '📝 Đào Sâu Ghi Chú', n: '📝 Hệ Thống Hóa & Đào Sâu',    c: '#2563eb', d: 'Biến ghi chú thành quy trình từng bước rõ ràng, bổ sung ví dụ thực chiến & checklist áp dụng.' }
 ];
+
+function isSoftwareRecord_(rec) {
+  if (!rec) return false;
+  if (rec.analysis && rec.analysis.pass1) return true;
+  var st = String(rec.srcType || '').toUpperCase(), dr = String(rec.drawerId || '');
+  return st === 'AI_APP' || st === 'GITHUB' || dr === 'DRW_APP_360' || dr === 'DRW_GITHUB';
+}
+
+function getAiTabsForRecord_(rec) {
+  var keys = [];
+  if (isSoftwareRecord_(rec)) {
+    keys = ['deep360', 'journey_az', 'bricks_more', 'prd_vibe', 'fb_content', 'plain_word'];
+  } else if (rec && (rec.srcType === 'VIDEO' || rec.drawerId === 'DRW_YT')) {
+    keys = ['video_extract', 'fb_content', 'plain_word'];
+  } else if (rec && (rec.srcType === 'FACEBOOK' || rec.drawerId === 'DRW_FB')) {
+    keys = ['fb_summary', 'fb_content', 'plain_word'];
+  } else {
+    keys = ['note_expand', 'fb_content', 'plain_word'];
+  }
+  return keys.map(function (k) { return AI_TAB_DEFS.find(function (t) { return t.k === k; }); }).filter(Boolean);
+}
 
 function getAiTabMeta_(presetOrTab) {
   var s = String(presetOrTab || '').replace(/^ai_/, '');
@@ -2107,13 +2139,14 @@ var VamAiJobs = (function () {
   function launchAllMissing(rec) {
     if (!rec || !rec.id) return;
     var vers = Array.isArray(rec.versions) ? rec.versions : [];
-    var targets = AI_TAB_DEFS.filter(function (t) {
+    var allowedTabs = getAiTabsForRecord_(rec);
+    var targets = allowedTabs.filter(function (t) {
       var jb = get(rec.id, t.k);
       if (jb && (jb.status === 'running' || jb.status === 'draft')) return false;
       var hasSaved = vers.some(function (v) { return v.presetKey === t.k || v.preset === t.k; });
       return !hasSaved;
     });
-    if (!targets.length) targets = AI_TAB_DEFS.filter(function (t) { var jb = get(rec.id, t.k); return !jb || jb.status !== 'running'; });
+    if (!targets.length) targets = allowedTabs.filter(function (t) { var jb = get(rec.id, t.k); return !jb || jb.status !== 'running'; });
     if (!targets.length) { VamUI.toast('Tất cả 6 Tab đều đang chạy song song rồi!'); return; }
     VamUI.toast('🚀 Đang phóng song song ' + targets.length + ' Tab AI cùng lúc (xoay vòng nhiều Gmail Key)...');
     targets.forEach(function (t, idx) {
@@ -2286,7 +2319,7 @@ async function handleMultitaskClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_dissect_reader.js | VAM CLOUD PRO v3.7 (BLD-20261215-VAM-V3.7)
+// FILE: vam_dissect_reader.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: Trang doc Rich Text voi 6 TAB AI RIENG BIET (Dao sau 10 Tru, Vet
 //        can A-Z, +20 Vien Gach, SPEC Vibe, FB+Vid 60s, Plain Word) chay
 //        song song Multitask doc lap, khong cat khong che tab!
@@ -2308,7 +2341,10 @@ function renderDeepRecordReader_(rec, isEmbedded) {
   }
   baseTabs.push({ k: 'qa', n: '💬 Hỏi AI', c: '' });
 
-  var aiTabsHtml = (typeof AI_TAB_DEFS !== 'undefined' ? AI_TAB_DEFS : []).map(function (t) {
+  var isSoft = (typeof isSoftwareRecord_ === 'function') ? isSoftwareRecord_(rec) : false;
+  var recAiTabs = (typeof getAiTabsForRecord_ === 'function') ? getAiTabsForRecord_(rec) : [];
+  if (rTab.indexOf('ai_') === 0 && !recAiTabs.some(function (t) { return t.tab === rTab; })) rTab = 'overview';
+  var aiTabsHtml = recAiTabs.map(function (t) {
     var jb = (typeof VamAiJobs !== 'undefined') ? VamAiJobs.get(rec.id, t.k) : null;
     var cnt = vers.filter(function (v) { return v.presetKey === t.k || v.preset === t.k; }).length;
     var isAct = (rTab === t.tab);
@@ -2332,7 +2368,7 @@ function renderDeepRecordReader_(rec, isEmbedded) {
       '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
         (rec.srcUrl ? '<a href="' + escapeHtml(rec.srcUrl) + '" target="_blank" class="btn btn-sm btn-primary">🔗 Nguồn</a>' : '') +
         (rec.driveUrl ? '<a href="' + escapeHtml(rec.driveUrl) + '" target="_blank" class="btn btn-sm">📂 Drive</a>' : '') +
-        '<button class="btn btn-sm btn-amber" data-act="mtRunAllMissing" title="Chạy song song tất cả các Tab AI chưa tạo">🚀 Chạy Song Song</button>' +
+        (isSoft ? '<button class="btn btn-sm btn-amber" data-act="mtRunAllMissing" title="Chạy song song tất cả 6 Tab AI chưa tạo">🚀 Chạy Song Song</button>' : '<button class="btn btn-sm btn-orange" data-act="openSaveIdea" data-rec="' + escapeHtml(rec.id) + '" data-name="' + escapeHtml(rec.title) + '" data-url="' + escapeHtml(rec.srcUrl || '') + '">🧱 Lưu Ý Tưởng</button>') +
         '<button class="btn btn-sm btn-green" data-act="copyRecPlain">📋 Copy Word</button>' +
         '<button class="btn btn-sm" data-act="openMoveDrwModal" data-id="' + escapeHtml(rec.id) + '" title="Chuyển sang Ngăn Drive khác">📂 Đổi Ngăn</button>' +
         '<button class="btn btn-sm" data-act="pinRec" data-id="' + escapeHtml(rec.id) + '">' + (rec.pinned ? '📌' : 'Ghim') + '</button>' +
@@ -2353,7 +2389,7 @@ function renderDeepRecordReader_(rec, isEmbedded) {
       '<div class="src-tabs-wrap" style="margin-bottom:6px;padding-bottom:6px;border-bottom:1.5px dashed var(--border);">' +
         baseTabs.map(function (t) { return '<button class="pill ' + (rTab === t.k ? 'active' : '') + '" data-act="readTab" data-val="' + t.k + '">' + t.n + '</button>'; }).join('') +
       '</div>' +
-      '<div style="font-size:11px;font-weight:900;color:var(--muted);margin-bottom:5px;">⚡ 6 TAB AI ĐỘC LẬP (Bấm từng Tab để chạy song song Multitask cùng lúc):</div>' +
+      '<div style="font-size:11px;font-weight:900;color:var(--muted);margin-bottom:5px;">' + (isSoft ? '⚡ 6 TAB AI MỔ SÂU APP / REPO (Chạy song song Multitask):' : (rec.srcType === 'VIDEO' ? '🎬 3 CÔNG CỤ AI CHO VIDEO (Chạy song song):' : (rec.srcType === 'FACEBOOK' ? '📘 3 CÔNG CỤ AI CHO BÀI FACEBOOK (Chạy song song):' : '📝 3 CÔNG CỤ AI CHO GHI CHÚ & TRI THỨC:'))) + '</div>' +
       '<div class="src-tabs-wrap" style="margin-bottom:0;">' + aiTabsHtml + '</div>' +
     '</div>';
 
@@ -2381,11 +2417,28 @@ function renderDeepRecordReader_(rec, isEmbedded) {
 function renderReadOverview_(rec, hasAn, p1, an) {
   var bodyRich = (typeof renderRichMdHtml_ === 'function') ? renderRichMdHtml_(rec.bodyMd || rec.summary || 'Chưa có nội dung.') : escapeHtml(rec.bodyMd || '');
   if (!hasAn) {
-    return '<div class="next-bar nb-purple">' +
-        '<span>🔬 Hồ sơ này chưa có phân tích <b>10 Trụ 360°, Hành Trình A–Z &amp; Viên Gạch</b> — bạn có thể bấm Mổ 4-Pass hoặc chạy song song 6 Tab AI phía trên!</span>' +
-        '<button class="btn btn-sm btn-purple" data-act="upgradeRecTo4Pass">🔬 Nâng Cấp Mổ Sâu 4-Pass</button>' +
-      '</div>' +
-      '<div class="card card-b3">' + bodyRich + '</div>';
+    var isSoftO = (typeof isSoftwareRecord_ === 'function') ? isSoftwareRecord_(rec) : false;
+    var topExtra = '';
+    if (isSoftO) {
+      topExtra = '<div class="next-bar nb-purple">' +
+        '<span>🔬 App/Repo này chưa có phân tích <b>10 Trụ 360°, Hành Trình A–Z &amp; Viên Gạch</b> — bấm Mổ 4-Pass hoặc dùng 6 Tab AI phía trên!</span>' +
+        '<button class="btn btn-sm btn-purple" data-act="upgradeRecTo4Pass">🔬 Mổ Sâu 4-Pass Ngay</button></div>';
+    } else if (rec.srcType === 'VIDEO' && typeof parseYouTubeId_ === 'function') {
+      var ytId = parseYouTubeId_(rec.srcUrl);
+      if (ytId) topExtra = '<div class="card card-b1" style="padding:10px;"><div class="yt-box" style="margin-top:0;"><iframe src="https://www.youtube.com/embed/' + escapeHtml(ytId) + '" allowfullscreen></iframe></div></div>';
+    } else if (rec.srcType === 'FACEBOOK' && typeof extractLinksFromText_ === 'function') {
+      var foundLks = extractLinksFromText_((rec.bodyMd || '') + ' ' + (rec.summary || '')).filter(function (u) {
+        var c = classifyLinkChip_(u); return c.kind === 'GITHUB' || c.kind === 'APP';
+      }).slice(0, 5);
+      if (foundLks.length) {
+        topExtra = '<div class="card card-b2" style="padding:10px;"><div class="card-title"><span>🔗 Link App / GitHub tìm thấy trong bài FB này (' + foundLks.length + ')</span></div>' +
+          foundLks.map(function (u) {
+            var c = classifyLinkChip_(u);
+            return '<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px;"><span class="badge ' + c.cls + '">' + c.icon + ' ' + c.lbl + '</span><a href="' + escapeHtml(u) + '" target="_blank" style="flex:1;min-width:120px;font-size:12px;color:var(--primary);word-break:break-all;">' + escapeHtml(u.replace(/^https?:\/\//i, '')) + '</a><button class="btn btn-sm btn-purple" data-act="radDissectUrl" data-url="' + escapeHtml(u) + '" data-title="' + escapeHtml(rec.title) + '">🔬 Mổ Ở B2</button></div>';
+          }).join('') + '</div>';
+      }
+    }
+    return topExtra + '<div class="card card-b3">' + bodyRich + '</div>';
   }
   var st = (an && an.sourceStats) || {};
   var stack = (p1.techStack || []).map(function (s) { return '<span class="badge b-info" style="margin:2px;">' + escapeHtml(s) + '</span>'; }).join('');
@@ -2993,7 +3046,7 @@ async function handleOpsClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_manual_ui.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
+// FILE: vam_manual_ui.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: Cam Nang Huong Dan Su Dung Full A-Z cat gon trong ⚙️ Ky Thuat:
 //        - Tu dong doc VAM_CFG.VERSION & VAM_CFG.WHATS_NEW de lam NOI BAT
 //          nhung tinh nang MOI NHAT ngay tren dau moi khi app co ban update!
@@ -3002,13 +3055,13 @@ async function handleOpsClick(act, el) {
 
 var VAM_MANUAL_SECTIONS = [
   {
-    id: 'm0', isNew: true, ver: 'v3.8',
-    title: '0. Quy Trình 4 Khối Màu, Huy Hiệu [v3.8] & Tự Động Cập Nhật',
+    id: 'm0', isNew: true, ver: 'v3.9',
+    title: '0. Quy Trình 4 Khối Màu, Huy Hiệu [v3.9] & Tự Động Cập Nhật',
     intro: 'App chia rõ 4 Bước màu riêng biệt theo đúng dây chuyền dùng hàng ngày, cất toàn bộ đồ kỹ thuật vào nút ⚙️ góc trên phải.',
     items: [
-      ['Huy hiệu [v3.8] & Khối 🎯 Focus Hôm Nay (Mới v3.8)', 'Góc trên trái luôn hiện [v3.8]. Trên Trang Chủ có thêm khối vàng 🎯 FOCUS HÔM NAY cho phép ghim tối đa 3 Hồ Sơ + 3 Ý Tưởng cần xử lý dứt điểm trong ngày (bấm ✓ Xong để gỡ).'],
+      ['Huy hiệu [v3.9] & Khối 🎯 Focus Hôm Nay (Mới v3.9)', 'Góc trên trái luôn hiện [v3.9]. Trên Trang Chủ có thêm khối vàng 🎯 FOCUS HÔM NAY cho phép ghim tối đa 3 Hồ Sơ + 3 Ý Tưởng cần xử lý dứt điểm trong ngày (bấm ✓ Xong để gỡ).'],
       ['Tự động cập nhật khi đang xài', 'Mỗi 45 giây (hoặc khi bạn mở lại app từ nền), app tự hỏi version.json. Có bản mới: nếu rảnh tự nâng cấp sau 2 giây; nếu đang chạy AI thì đợi xong việc rồi mới tự tải lại để không mất dữ liệu!'],
-      ['🐞 Nút Log Lỗi trên thanh đỉnh (Mới v3.8)', 'Tự ghi lại mọi lỗi hiển thị & lỗi ngầm (API, Timeout, 429, JS). Bấm vào để xem, Copy, tải file .TXT hoặc lưu thẳng lên Drive gửi AI sửa lỗi!'],
+      ['🐞 Nút Log Lỗi trên thanh đỉnh (Mới v3.9)', 'Tự ghi lại mọi lỗi hiển thị & lỗi ngầm (API, Timeout, 429, JS). Bấm vào để xem, Copy, tải file .TXT hoặc lưu thẳng lên Drive gửi AI sửa lỗi!'],
       ['Nút 🔍 (Tìm toàn cầu)', 'Gõ tiếng Việt không dấu (VD: "hanh trinh", "flashcard") để tìm xuyên qua cả Kho Hồ Sơ lẫn Kho Ý Tưởng trong 1 giây.'],
       ['Nút ⚙️ + Chấm đèn 🟢/🔴', 'Cất toàn bộ đồ ít xài (Cẩm nang, AI Key Hub, Sao lưu, PC Bridge, Link API, Smoke Test). Chấm xanh 🟢N báo có N Key đang sống; chấm đỏ 🔴0 báo cần vào bấm Soi LIVE hoặc thêm Key.'],
       ['Nút ▾ MỞ RỘNG trong từng bước', 'Ẩn gọn các tính năng nâng cao (Nhập lô .txt, Ảnh màn hình, Xưởng Lego, So sánh App, NotebookLM) — bình thường màn hình cực thoáng, cần dùng chạm 1 cái là bung ra.']
@@ -3018,7 +3071,7 @@ var VAM_MANUAL_SECTIONS = [
   {
     id: 'm1', isNew: false, ver: 'v3.0',
     title: '1. Cài App Ra Màn Hình Chính Điện Thoại (Chạy Nhanh Như App Thật)',
-    intro: 'Bản v3.8 tích hợp sẵn bộ Icon sắc nét & Service Worker (sw.js) giúp chạm icon là giao diện bật lên trong 0,3 giây, không còn thanh địa chỉ trình duyệt.',
+    intro: 'Bản v3.9 tích hợp sẵn bộ Icon sắc nét & Service Worker (sw.js) giúp chạm icon là giao diện bật lên trong 0,3 giây, không còn thanh địa chỉ trình duyệt.',
     items: [
       ['Mở đúng trình duyệt gốc', 'Tuyệt đối mở bằng Safari (iPhone/iPad) hoặc Chrome (Android). Nếu lỡ mở từ Zalo/Facebook, bấm dấu 3 chấm chọn "Mở bằng trình duyệt ngoài".'],
       ['Trên Android (Chrome)', 'Bấm nút "📲 Cài App Ngay" ở Trang Chủ (hoặc dấu 3 chấm -> Cài đặt ứng dụng).'],
@@ -3027,30 +3080,30 @@ var VAM_MANUAL_SECTIONS = [
     example: 'Ví dụ: Ra quán cà phê tắt hẳn PC ở nhà, chạm biểu tượng VAM Pro ngoài màn hình iPhone -> mở trong 0,3 giây -> đọc lại các bài mổ xẻ đã lưu kể cả khi 4G chập chờn.'
   },
   {
-    id: 'm2', isNew: true, ver: 'v3.8',
-    title: '2. 🟩 BƯỚC 1 — Thu Hoạch Nhanh, Social Radar FB & Video Radar (Mới v3.8)',
+    id: 'm2', isNew: true, ver: 'v3.9',
+    title: '2. 🟩 BƯỚC 1 — Thu Hoạch Nhanh, Social Radar FB & Video Radar (Mới v3.9)',
     intro: 'Cổng nạp mọi loại dữ liệu từ Facebook, YouTube/TikTok, GitHub, AI App hoặc ghi chú cá nhân vào đúng Ngăn trên Google Drive.',
     items: [
-      ['Ô Thu Hoạch Đa Năng (Mới v3.8)', 'Dán 1 link -> tự gợi ý Ngăn tức thì (không mất con trỏ khi đang gõ). Dán >= 2 link hoặc nhiều bài cách nhau bằng === -> tự bật thanh Nhập Hàng Loạt 1 chạm! Lưu xong tự hiện thanh nối bước sang B2 hoặc B3.'],
+      ['Ô Thu Hoạch Đa Năng (Mới v3.9)', 'Dán 1 link -> tự gợi ý Ngăn tức thì (không mất con trỏ khi đang gõ). Dán >= 2 link hoặc nhiều bài cách nhau bằng === -> tự bật thanh Nhập Hàng Loạt 1 chạm! Lưu xong tự hiện thanh nối bước sang B2 hoặc B3.'],
       ['Nút 💾 LƯU NHANH VÀO DRIVE', 'Cất ngay 1 file .md + 1 file .json lên đúng thư mục Drive trong 2 giây (dùng khi đang bận, tối mới mổ).'],
       ['Nút 🔬 LƯU & SANG B2 MỔ AI LUÔN', 'Vừa lưu gốc lên Drive vừa chuyển thẳng link sang Bước 2 để AI mổ sâu 4-Pass ngay lập tức.'],
-      ['📡 Cầu Nối Live VAM Social Radar Real-Time (Mới v3.8)', 'Tự động kết nối tới Google Sheet của Extension VAM Social Radar (Master_IT_Vibe_Agent_MMO_V1). Bấm "🔄 Hút Bài Mới Từ Radar Ngay" để kéo ngay toàn bộ bài mới (như FB Saved: ai LM), hoặc bật "⚡ Auto Cloud 1 Phút" để bài tự nhảy về cả PC & Điện thoại theo thời gian thực!'],
+      ['📡 Cầu Nối Live VAM Social Radar Real-Time (Mới v3.9)', 'Tự động kết nối tới Google Sheet của Extension VAM Social Radar (Master_IT_Vibe_Agent_MMO_V1). Bấm "🔄 Hút Bài Mới Từ Radar Ngay" để kéo ngay toàn bộ bài mới (như FB Saved: ai LM), hoặc bật "⚡ Auto Cloud 1 Phút" để bài tự nhảy về cả PC & Điện thoại theo thời gian thực!'],
       ['📡 Social Radar FB Master-Detail 5 Nhóm Nguồn', 'Cột trái chia rành mạch 5 Nhóm Nguồn (Group FB · Fanpage · Profile · FB Saved · Threads) kèm số đếm từng nguồn (Code Web Không Khó, repo, vibecode, ai app...). Bấm vào nguồn nào chỉ hiện đúng danh sách bài nguồn đó; bấm từng bài xem chi tiết ngay tại chỗ không mất vị trí!'],
-      ['🎬 Video Radar & Phát Tại Chỗ (Mới v3.8)', 'Tự động gom Hộp Chờ Video từ bài FB (1 chạm nạp hết), phát YouTube 16:9 ngay trong app (▶️ Phát Tại Đây), lọc YouTube/TikTok/FB/Chưa bóc & bấm 🤖 AI Bóc Tri Thức lưu thẳng Drive!']
+      ['🎬 Video Radar & Phát Tại Chỗ (Mới v3.9)', 'Tự động gom Hộp Chờ Video từ bài FB (1 chạm nạp hết), phát YouTube 16:9 ngay trong app (▶️ Phát Tại Đây), lọc YouTube/TikTok/FB/Chưa bóc & bấm 🤖 AI Bóc Tri Thức lưu thẳng Drive!']
     ],
     example: 'Ví dụ: Vừa lướt Facebook thấy 1 bài hướng dẫn Vibe Code cực hay -> Copy link -> Mở 🟩 B1 -> dán link + dán nội dung -> bấm "Lưu Nhanh". Hoặc cuối tuần nạp luôn file FB_Group_20bai.txt ở mục Mở Rộng để cất sạch 20 bài trong 15 giây.'
   },
   {
-    id: 'm3', isNew: true, ver: 'v3.8',
-    title: '3. 🟪 BƯỚC 2 — Kho AI App Lab, Phòng GitHub Repo & Mổ 4-Pass (Mới v3.8)',
+    id: 'm3', isNew: true, ver: 'v3.9',
+    title: '3. 🟪 BƯỚC 2 — Kho AI App Lab, Phòng GitHub Repo & Mổ 4-Pass (Mới v3.9)',
     intro: 'Mổ tận xương kho GitHub mã nguồn mở (đọc cây thư mục + README + 12 tệp code lõi) hoặc Web App thực tế bằng chuỗi 4 lượt AI chống timeout.',
     items: [
-      ['📱 Kho AI App Lab & 🐙 Phòng GitHub Repo Master-Detail (Mới v3.8)', 'Tách riêng 2 phòng chuyên biệt: (1) Kho AI App có lọc 6 lĩnh vực + Hộp Chờ App tự gom từ FB ghi rõ nguồn + xem 2 cột PC; (2) Phòng GitHub Repo có Hộp Chờ GitHub tự gom từ FB & Video ghi rõ tên Fanpage/FB Saved + nút 1 chạm + Lưu Kho / 🔬 Mổ Ngay!'],
+      ['📱 Kho AI App Lab & 🐙 Phòng GitHub Repo Master-Detail (Mới v3.9)', 'Tách riêng 2 phòng chuyên biệt: (1) Kho AI App có lọc 6 lĩnh vực + Hộp Chờ App tự gom từ FB ghi rõ nguồn + xem 2 cột PC; (2) Phòng GitHub Repo có Hộp Chờ GitHub tự gom từ FB & Video ghi rõ tên Fanpage/FB Saved + nút 1 chạm + Lưu Kho / 🔬 Mổ Ngay!'],
       ['Hàng Đợi Chờ Mổ & Thanh 5 Đốt Sáng', 'Tự lọc sẵn mọi bài/link mới thu ở B1 & 1.179 hồ sơ từ VAM Backup chưa mổ AI: bấm 1 chạm "🔬 Mổ Ngay" để chạy 4-Pass (hiển thị 5 đốt tiến độ sáng xanh lần lượt), hoặc bấm "🔬 Nâng Cấp Mổ Sâu 4-Pass" ngay trong Trang Đọc.'],
       ['▾ MỞ RỘNG: Ảnh Ctrl+V & Chọn Model', 'Nếu app có đăng nhập (như App Trả Bài), chụp 2–6 ảnh màn hình bên trong dán bằng Ctrl+V (hoặc chọn từ điện thoại) để AI đọc đúng 100% không đoán mò.'],
-      ['⚡ 6 Tab AI Độc Lập Chạy Song Song Multitask (Mới v3.8)', 'Mỗi công cụ (10 Trụ 360°, Vét cạn A–Z, +20 Viên Gạch, SPEC Vibe, FB+Video 60s, Plain Text Word) là 1 Tab riêng biệt có Model riêng, lịch sử riêng & khung So Sánh 2 Bản riêng. Bạn bấm chạy nhiều Tab hoặc nhiều App cùng lúc — thanh Multitask Dock trên đỉnh hiện trực tiếp mọi luồng đang chạy & chờ duyệt!'],
+      ['⚡ 6 Tab AI Độc Lập Chạy Song Song Multitask (Mới v3.9)', 'Mỗi công cụ (10 Trụ 360°, Vét cạn A–Z, +20 Viên Gạch, SPEC Vibe, FB+Video 60s, Plain Text Word) là 1 Tab riêng biệt có Model riêng, lịch sử riêng & khung So Sánh 2 Bản riêng. Bạn bấm chạy nhiều Tab hoặc nhiều App cùng lúc — thanh Multitask Dock trên đỉnh hiện trực tiếp mọi luồng đang chạy & chờ duyệt!'],
       ['✨ VIẾT LẠI AI (trong trang đọc)', 'Thay nút Copy Prompt cũ. Chọn 1 trong 6 mẫu (Đào sâu 360°, Vét cạn A–Z, Tách thêm 20 Viên gạch, Viết SPEC Vibe, Bài Facebook + Video 60s, Plain Text MS Word) hoặc gõ lệnh riêng -> tự lưu lịch sử V1, V2, V3.'],
-      ['💬 Hỏi AI, Thanh Đáy Trang Đọc & Copy Từng Phần (Mới v3.8)', 'Trong Trang Đọc có thanh đáy cố định (A-/A+ đổi cỡ chữ, 📋 Copy Word, 📂 Drive, 🎯 Focus, ↑ Đầu trang), tự nhớ chính xác vị trí đang cuộn dở khi quay lại, và nút 📋 Copy Plain Text riêng trên từng Trụ cột / Chặng A–Z / Viên gạch!']
+      ['💬 Hỏi AI, Thanh Đáy Trang Đọc & Copy Từng Phần (Mới v3.9)', 'Trong Trang Đọc có thanh đáy cố định (A-/A+ đổi cỡ chữ, 📋 Copy Word, 📂 Drive, 🎯 Focus, ↑ Đầu trang), tự nhớ chính xác vị trí đang cuộn dở khi quay lại, và nút 📋 Copy Plain Text riêng trên từng Trụ cột / Chặng A–Z / Viên gạch!']
     ],
     example: 'Ví dụ: Dán link https://github.com/owner/app-tieng-anh -> bấm Mổ Xẻ 4-Pass -> AI đọc code thật tách ra 32 viên gạch -> sang tab "Viên Gạch" bấm "💾 Lưu Ý Tưởng" trên 5 cơ chế đắt giá nhất -> sang "✨ Viết Lại AI" chọn "Bài Facebook + Video 60s" để lấy bài đăng ngay.'
   },
@@ -3059,7 +3112,7 @@ var VAM_MANUAL_SECTIONS = [
     title: '4. 🟦 BƯỚC 3 — Kho Hồ Sơ Vĩnh Viễn 4 Tủ / 13 Ngăn & NotebookLM (Xanh Dương)',
     intro: 'Toàn bộ dữ liệu lưu 2 lớp (Bảng chỉ mục nhẹ + tệp .md/.json trên Google Drive) khớp 1-1 với thư mục VAM_KHO_HO_SO_VINH_VIEN.',
     items: [
-      ['Smart Views 1 Chạm & Lọc Trạng Thái Xử Lý (Mới v3.8)', 'Lọc nhanh 1 chạm theo ⚡ App chưa mổ, ⭐ Điểm >= 8, 🔬 Đã mổ 4-Pass, 📦 Từ VAM cũ, ✅ Đã áp dụng; và lọc/chuyển trạng thái Mới thu -> Đã mổ AI -> Đã lấy ý tưởng -> Đã áp dụng.'],
+      ['Smart Views 1 Chạm & Lọc Trạng Thái Xử Lý (Mới v3.9)', 'Lọc nhanh 1 chạm theo ⚡ App chưa mổ, ⭐ Điểm >= 8, 🔬 Đã mổ 4-Pass, 📦 Từ VAM cũ, ✅ Đã áp dụng; và lọc/chuyển trạng thái Mới thu -> Đã mổ AI -> Đã lấy ý tưởng -> Đã áp dụng.'],
       ['4 Khối Tủ, Phân Trang 25 Thẻ & Mở 0ms', 'Hiển thị 25 hồ sơ/lần + nút Xem thêm chống lag cho kho 1.179+ bài. Hồ sơ đã mở 1 lần tự lưu vào IndexedDB để lần sau mở trong 0ms (kể cả khi mất mạng), kèm khối Tóm Tắt 3 Giây 3 ô màu & Lưu Ý Tưởng 1 chạm đổi nhanh Dự án.'],
       ['Nút ••• trên mỗi Thẻ Hồ Sơ', 'Mở khay thao tác nhanh: Mở đọc, Mở nguồn gốc, Mở file trên Drive, Ghim lên đầu, Chuyển sang Ngăn khác, hoặc Xóa vào Thùng Rác 30 ngày (có nút HOÀN TÁC 5 giây).'],
       ['Thao tác Vuốt trên Điện thoại', 'Vuốt thẻ sang TRÁI -> Xóa tạm kèm nút Hoàn tác; vuốt sang PHẢI -> Ghim/Bỏ Ghim.'],
@@ -3069,13 +3122,13 @@ var VAM_MANUAL_SECTIONS = [
   },
   {
     id: 'm5', isNew: false, ver: 'v3.3',
-    title: '5. 🟧 BƯỚC 4 — Kho Ý Tưởng & SUPER BRAIN 10 Tính Năng (Mới v3.8)',
+    title: '5. 🟧 BƯỚC 4 — Kho Ý Tưởng & SUPER BRAIN 10 Tính Năng (Mới v3.9)',
     intro: 'Nơi tích lũy mọi ý tưởng hay tách từ các app/bài viết, quản lý theo từng Dự Án Mục Tiêu và ghép lại thành sản phẩm mới.',
     items: [
-      ['⚙️ Quản Lý Dự Án Tùy Biến, 🔗 Backlink & 📄 Xuất Kế Hoạch (Mới v3.8)', 'Bấm ⚙️ Dự Án để tự tạo/đổi tên/xóa Dự Án Mục Tiêu tùy ý (VD: App Trả Bài HK2, Tool IPA). Bấm 🔗 Mở Hồ Sơ Gốc trên thẻ Ý tưởng để nhảy ngược về đúng bài gốc ở B3. Bấm 📄 Xuất Kế Hoạch để gom tất cả ý tưởng 1 dự án ra Plain Text chuẩn MS Word hoặc lưu thẳng lên Drive!'],
+      ['⚙️ Quản Lý Dự Án Tùy Biến, 🔗 Backlink & 📄 Xuất Kế Hoạch (Mới v3.9)', 'Bấm ⚙️ Dự Án để tự tạo/đổi tên/xóa Dự Án Mục Tiêu tùy ý (VD: App Trả Bài HK2, Tool IPA). Bấm 🔗 Mở Hồ Sơ Gốc trên thẻ Ý tưởng để nhảy ngược về đúng bài gốc ở B3. Bấm 📄 Xuất Kế Hoạch để gom tất cả ý tưởng 1 dự án ra Plain Text chuẩn MS Word hoặc lưu thẳng lên Drive!'],
       ['▾ MỞ RỘNG: 🧩 Xưởng Lego Ghép App Mới', 'Tick chọn ô vuông trên 2 đến 12 Viên Gạch Ý Tưởng bất kỳ -> đặt tên dự án mới -> bấm "AI Ghép Thành App Mới" để sinh 1 Bản Thiết Kế hoàn chỉnh lưu vào Ngăn Blueprint.'],
       ['▾ MỞ RỘNG: ⚖️ So Sánh 2–3 App', 'Chọn 2–3 App đã mổ -> AI đối chiếu 8 tiêu chí thực chiến & rút ra Công Thức Lai 0đ tối ưu nhất.'],
-      ['🧠 SUPER BRAIN — Đủ 10 Tính Năng (Mới v3.8)', 'Gọn trong 1 lưới 2×5 (chạm từ Trang Chủ hoặc tab 🧠 Super Brain trong B4): (1) Tag Cloud, (2) Flashcard 3D AI + Anki CSV, (3) Luyện Thi Quiz AI, (4) Feynman + Lịch SRS 1-3-7-30, (5) Kho Vũ Khí Prompts/Tools, (6) Phòng AI Đa Vai, (7) Kho Link Toàn Kho, (8) Lọc Bài Hay/Rác, (9) Xưởng Content MMO, (10) Xuất Học Sâu NotebookLM/Anki/Word.']
+      ['🧠 SUPER BRAIN — Đủ 10 Tính Năng (Mới v3.9)', 'Gọn trong 1 lưới 2×5 (chạm từ Trang Chủ hoặc tab 🧠 Super Brain trong B4): (1) Tag Cloud, (2) Flashcard 3D AI + Anki CSV, (3) Luyện Thi Quiz AI, (4) Feynman + Lịch SRS 1-3-7-30, (5) Kho Vũ Khí Prompts/Tools, (6) Phòng AI Đa Vai, (7) Kho Link Toàn Kho, (8) Lọc Bài Hay/Rác, (9) Xưởng Content MMO, (10) Xuất Học Sâu NotebookLM/Anki/Word.']
     ],
     example: 'Ví dụ: Tick chọn 3 viên gạch (Bể xoay vòng Key của VAM + AI Chấm Viết Tay của App Trả Bài + Giao diện 4 Khối màu) -> Mở Xưởng Lego -> AI ghép thành Blueprint cho 1 App EdTech mới tinh.'
   },
@@ -3479,7 +3532,7 @@ window.addEventListener('scroll', function () {
 
 
 // =========================================================================
-// FILE: vam_radar_sync.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
+// FILE: vam_radar_sync.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: Cau Noi Live Real-Time giua Extension `VAM Social Radar v4.9.7`
 //        (Google Sheet Master_IT_Vibe_Agent_MMO_V1) <-> VAM Cloud Pro (PC & Mobile):
 //        - 1-Click Hut Toan Bo Bai Moi (auto-loop 60 bai/luot -> hut sach 93+ bai `ai LM`!)
@@ -3494,7 +3547,7 @@ var VamLiveRadar = (function () {
   async function loadStatus() {
     if (!getVamApiUrl() || (VamState.authRequired && !VamState.token)) return;
     try {
-      var r = await VamApi.get('radarBridge', { cmd: 'getStatus' }, 20000);
+      var r = await VamApi.get('radarBridge', { cmd: 'getStatus' }, 20000, true);
       if (r && r.status === 'ok') { VamState.radarBridge = r; renderApp(); }
     } catch (e) {}
   }
@@ -3574,7 +3627,7 @@ function renderRadarLiveBar_() {
     '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
       '<button class="btn btn-sm btn-green" ' + (isPull ? 'disabled' : '') + ' data-act="radPullNow">' + (isPull ? '⏳ Đang hút bài mới...' : '🔄 Hút Bài Mới Từ Radar Ngay') + '</button>' +
       '<button class="btn btn-sm btn-primary" data-act="radOpenPasteJson">📋 Dán JSON (Copy JSON)</button>' +
-      '<button class="btn btn-sm ' + (cronOn ? 'btn-amber' : '') + '" data-act="radToggleCron">' + (cronOn ? '⚡ Auto Cloud 1p: BẬT' : '⚡ Bật Auto Cloud 1 Phút') + '</button>' +
+      '<button class="btn btn-sm ' + (cronOn ? 'btn-amber' : '') + '" data-act="radToggleCron">' + (cronOn ? '⚡ Auto Cloud 24/7: BẬT' : '⚡ Bật Auto Cloud 24/7 (1 lần)') + '</button>' +
       '<button class="btn btn-sm" data-act="radOpenSheetCfg">⚙️ Đổi Sheet / Webhook</button>' +
     '</div></div>';
 }
@@ -3614,7 +3667,7 @@ async function handleRadarSyncClick(act, el) {
   }
   if (act === 'radToggleCron') {
     var want = !(VamState.radarBridge && VamState.radarBridge.cronActive);
-    VamBusy.start(want ? '⚡ Đang bật lịch Auto-Hút mỗi 1 phút trên Google Cloud...' : 'Đang tắt lịch Auto-Hút...', 4);
+    VamBusy.start(want ? '⚡ Đang bật Auto Cloud 24/7 (mỗi 5 phút an toàn quota) trên Google Cloud...' : 'Đang tắt lịch Auto-Hút...', 4);
     var rC = await VamApi.post({ mode: 'radarBridge', cmd: 'toggleCron', enable: want }, 25000);
     if (rC && rC.status === 'ok') {
       VamState.radarBridge = Object.assign({}, VamState.radarBridge || {}, { cronActive: rC.cronActive });
@@ -3636,7 +3689,7 @@ async function handleRadarSyncClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_radar_ui.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
+// FILE: vam_radar_ui.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: 1. Social Radar FB kieu Master-Detail Khoa Hoc (y nhu VAM cu + gon dep):
 //           - Cot Trai: 5 Nhom Nguon (Group FB | Fanpage | Profile | FB Saved | Threads)
 //             -> bam tung Nguon (VD: Code Web Khong Kho, repo, vibecode, ai app)
@@ -3858,7 +3911,7 @@ function renderSocialRadarView_() {
       linkChips +
       '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:9px;">' +
         '<button class="btn btn-sm btn-primary" data-act="radOpenDetail" data-id="' + escapeHtml(r.id) + '">📖 Đọc Chi Tiết</button>' +
-        '<button class="btn btn-sm btn-purple" data-act="sheetDissectRec" data-id="' + escapeHtml(r.id) + '">🔬 Mổ AI</button>' +
+        '<button class="btn btn-sm btn-purple" data-act="radOpenDetail" data-id="' + escapeHtml(r.id) + '" data-rtab="ai_fb_summary">📝 Tóm Tắt AI</button>' +
         '<button class="btn btn-sm btn-orange" data-act="openSaveIdea" data-rec="' + escapeHtml(r.id) + '" data-name="' + escapeHtml(r.title) + '" data-url="' + escapeHtml(r.srcUrl || '') + '">🧱 Ý Tưởng</button>' +
         (r.srcUrl ? '<a href="' + escapeHtml(r.srcUrl) + '" target="_blank" class="btn btn-sm">🔗 Bài Gốc</a>' : '') +
         '<button class="btn btn-sm btn-red" data-act="trashRec" data-id="' + escapeHtml(r.id) + '">🗑️ Xóa</button>' +
@@ -3870,8 +3923,8 @@ function renderSocialRadarView_() {
   var rightCol = '<div class="md-right"><div class="card card-b1" style="padding:11px;">' +
       '<div class="card-title"><span>📰 2. ' + escapeHtml(scopeTitle) + '</span>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-          '<button class="btn btn-sm btn-purple" data-act="goB2Sub" data-sub="github">🐙 Hộp Chờ GitHub</button>' +
-          '<button class="btn btn-sm btn-primary" data-act="goB2Sub" data-sub="apps">📱 Hộp Chờ AI App</button>' +
+          '<button class="btn btn-sm btn-purple" data-act="goB2Sub" data-sub="github" data-view="pending">🐙 Hộp Chờ GitHub</button>' +
+          '<button class="btn btn-sm btn-primary" data-act="goB2Sub" data-sub="apps" data-view="pending">📱 Hộp Chờ AI App</button>' +
         '</div></div>' +
       '<input class="inp" data-in="radFbSearch" value="' + escapeHtml(VamState.radFbSearch || '') + '" style="margin-bottom:8px;min-height:38px;padding:7px 11px;font-size:13px;" placeholder="Tìm nhanh trong nguồn này (github, vercel, prompt, tên công cụ)...">' +
       '<div class="pill-bar" style="margin:0;">' +
@@ -3951,10 +4004,10 @@ async function handleRadarClick(act, el) {
     VamState.b2Sub = 'new'; VamState.tab = 'step2'; renderApp(); VamUI.toast('Đã nạp link vào B2 — Bấm nút Tím Mổ Sâu 4-Pass ngay!'); return true;
   }
   if (act === 'radOpenDetail') {
-    var rid = el.getAttribute('data-id');
+    var rid = el.getAttribute('data-id'), wantTab = el.getAttribute('data-rtab') || 'overview';
     var cached = await VamIDB.get('vam_rec_' + rid);
     if (cached) {
-      VamState.radDetailRec = cached; VamState.activeRecord = cached; VamState.readTab = 'overview'; VamState.readVerIdx = -1; trackRecentRecord(rid); renderApp();
+      VamState.radDetailRec = cached; VamState.activeRecord = cached; VamState.readTab = wantTab; trackRecentRecord(rid); renderApp();
       VamApi.get('vault', { cmd: 'getDetail', recordId: rid }).then(function (rf) {
         if (rf && rf.status === 'ok' && rf.record) { VamIDB.set('vam_rec_' + rid, rf.record); if (VamState.radDetailRec && VamState.radDetailRec.id === rid) { VamState.radDetailRec = rf.record; VamState.activeRecord = rf.record; renderApp(); } }
       }).catch(function () {});
@@ -3962,7 +4015,7 @@ async function handleRadarClick(act, el) {
     }
     VamUI.toast('Đang đọc bài chi tiết từ Drive...');
     var rD = await VamApi.get('vault', { cmd: 'getDetail', recordId: rid });
-    if (rD && rD.status === 'ok') { VamIDB.set('vam_rec_' + rid, rD.record); VamState.radDetailRec = rD.record; VamState.activeRecord = rD.record; VamState.readTab = 'overview'; trackRecentRecord(rid); renderApp(); }
+    if (rD && rD.status === 'ok') { VamIDB.set('vam_rec_' + rid, rD.record); VamState.radDetailRec = rD.record; VamState.activeRecord = rD.record; VamState.readTab = wantTab; trackRecentRecord(rid); renderApp(); }
     else VamUI.toast((rD && rD.message) || 'Lỗi đọc bài!');
     return true;
   }
@@ -4006,22 +4059,278 @@ async function handleRadarClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_labs_ui.js | VAM CLOUD PRO v3.6 (BLD-20261215-VAM-V3.6)
-// MO TA: Phong Mo AI App & GitHub Repo Khoa Hoc (trong 🟪 Buoc 2):
-//        - 📱 Kho AI App & Clone: Phan loai Linh vuc, Hop Cho App tu FB (ro
-//          nguon bai goc), Master-Detail 2 cot PC / Drill-down Mobile.
-//        - 🐙 Phong Mo GitHub Repo: Hop Cho GitHub tu gom tu FB & Video (ro
-//          nguon Fanpage/FB Saved), Kho Repo Da Luu Master-Detail 2 cot.
+// FILE: vam_inbox_ui.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
+// MO TA: Kho Cho Duyet Khoa Hoc & Scale-Up (cho 270 -> 5.000+ link AI App
+//        & GitHub Repo tu FB/Video): loc rac thong minh, Chan Domain, loc
+//        theo Nguon/Loai, tim khong dau, phan trang muot, xem bai FB goc
+//        tai cho & xu ly den dau bien mat den do (dong bo PC <-> Mobile!).
+// =========================================================================
+
+var INBOX_SKIP_HOST_RX = /(facebook\.com|fb\.com|fb\.watch|l\.facebook\.com|m\.facebook\.com|scontent|fbcdn\.net|youtube\.com|youtu\.be|tiktok\.com|github\.com|drive\.google\.com|docs\.google\.com|forms\.gle|lh3\.googleusercontent\.com|play\.google\.com|apps\.apple\.com|maps\.google\.|accounts\.google\.|policies\.google\.|fonts\.googleapis\.|zalo\.me|t\.me|bit\.ly|tinyurl\.com|threads\.net|instagram\.com|x\.com|twitter\.com|linkedin\.com|w3\.org|schema\.org|cdn\.|static\.|gravatar\.com)/i;
+var INBOX_SKIP_EXT_RX = /\.(png|jpe?g|gif|webp|svg|ico|mp4|mp3|wav|pdf|zip|rar|css|js)(\?|$)/i;
+var VIBE_APP_HOST_RX = /(vercel\.app|netlify\.app|lovable\.app|lovable\.dev|replit\.app|bolt\.new|github\.io|pages\.dev|streamlit\.app|huggingface\.co|hf\.co|gamma\.app|web\.app|firebaseapp\.com|render\.com|railway\.app|fly\.dev|deno\.dev|v0\.dev|base44\.com|bubbleapps\.io|glide\.page)/i;
+var AI_TOOL_HOST_RX = /(\.ai$|\.app$|\.dev$|\.io$|studio|lab|tool|ai|app|chat|bot|agent)/i;
+
+function getBlockedDomainSet_() {
+  var m = {};
+  (VamState.blockedDomains || []).forEach(function (d) { if (d) m[String(d).toLowerCase()] = true; });
+  return m;
+}
+
+function getDismissedSet_() {
+  var m = {};
+  (VamState.dismissedInbox || []).forEach(function (k) { if (k) m[String(k).toLowerCase()] = true; });
+  return m;
+}
+
+function classifyAppLinkTier_(host) {
+  var h = String(host || '').toLowerCase();
+  if (VIBE_APP_HOST_RX.test(h)) return { tier: 'VIBE', rank: 0, badge: '⚡ App Vibe-Code', cls: 'b-purp' };
+  if (AI_TOOL_HOST_RX.test(h)) return { tier: 'TOOL', rank: 1, badge: '🛠️ AI / SaaS Tool', cls: 'b-info' };
+  return { tier: 'WEB', rank: 2, badge: '🌐 Web / Tài nguyên', cls: '' };
+}
+
+function collectGitHubInbox_() {
+  var saved = {}, dismissed = getDismissedSet_();
+  getAllRepoRecords_().forEach(function (r) { var sl = extractGitHubSlug_(r.srcUrl || r.title); if (sl) saved[sl.toLowerCase()] = true; });
+
+  var out = [], seen = {};
+  VamState.records.filter(function (r) { return r.status !== 'TRASHED'; }).forEach(function (r) {
+    var isFb = (r.drawerId === 'DRW_FB' || r.srcType === 'FACEBOOK');
+    var srcObj = (typeof classifyFbSource_ === 'function' && isFb) ? classifyFbSource_(r) : null;
+    var srcKey = srcObj ? srcObj.name : (r.srcType === 'VIDEO' ? 'Video Radar' : (r.srcType || 'Khác'));
+    var srcGroup = srcObj ? srcObj.kind : (r.srcType === 'VIDEO' ? 'VIDEO' : 'OTHER');
+    var originLbl = srcObj ? (srcObj.icon + ' ' + srcObj.kindLabel + ': ' + srcObj.name) : ('🎬 ' + srcKey);
+    extractLinksFromText_((r.srcUrl || '') + ' ' + (r.summary || '') + ' ' + (r.title || '')).forEach(function (u) {
+      var slug = extractGitHubSlug_(u); if (!slug) return;
+      var kl = slug.toLowerCase();
+      if (saved[kl] || dismissed['gh:' + kl] || seen[kl]) return;
+      seen[kl] = true;
+      out.push({
+        key: 'gh:' + kl, slug: slug, url: 'https://github.com/' + slug,
+        srcKey: srcKey, srcGroup: srcGroup, origin: originLbl,
+        ctx: r.title || '', snip: String(r.summary || '').replace(/https?:\/\/\S+/gi, '').trim().substring(0, 170),
+        date: (r.updatedAt || r.createdAt || '').substring(0, 10), fromRecId: r.id
+      });
+    });
+  });
+  return out;
+}
+
+function collectAiAppInbox_() {
+  var saved = {}, dismissed = getDismissedSet_(), blocked = getBlockedDomainSet_();
+  getAllAppRecords_().forEach(function (r) { if (r.srcUrl) saved[r.srcUrl.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '')] = true; });
+
+  var out = [], seen = {};
+  getAllFbRecords_().forEach(function (r) {
+    var s = (typeof classifyFbSource_ === 'function') ? classifyFbSource_(r) : { icon: '📘', kind: 'FANPAGE', kindLabel: 'FB', name: 'FB' };
+    extractLinksFromText_((r.srcUrl || '') + ' ' + (r.summary || '')).forEach(function (u) {
+      if (INBOX_SKIP_HOST_RX.test(u) || INBOX_SKIP_EXT_RX.test(u)) return;
+      var norm = u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
+      if (!norm || norm.length < 5 || saved[norm] || dismissed['app:' + norm] || seen[norm]) return;
+      var host = norm.split('/')[0];
+      if (!host || host.indexOf('.') === -1 || blocked[host]) return;
+      seen[norm] = true;
+      var tr = classifyAppLinkTier_(host);
+      out.push({
+        key: 'app:' + norm, norm: norm, host: host, url: u,
+        tier: tr.tier, rank: tr.rank, tierBadge: tr.badge, tierCls: tr.cls,
+        srcKey: s.name, srcGroup: s.kind, origin: s.icon + ' ' + s.kindLabel + ': ' + s.name,
+        ctx: r.title || '', snip: String(r.summary || '').replace(/https?:\/\/\S+/gi, '').trim().substring(0, 170),
+        date: (r.updatedAt || r.createdAt || '').substring(0, 10), fromRecId: r.id
+      });
+    });
+  });
+  // Uu tien day cac App Vibe-Code that (Vercel/Netlify/Lovable...) len dau danh sach!
+  out.sort(function (a, b) { return (a.rank - b.rank) || String(b.date).localeCompare(String(a.date)); });
+  return out;
+}
+
+// GIAO DIEN KHO CHO DUYET TOAN MAN HINH (CHUNG CHO CA AI APP & GITHUB REPO -> SCALE UP 5.000+ LINK!)
+function renderPendingInboxView_(kind) {
+  var isGh = (kind === 'GITHUB');
+  var all = isGh ? collectGitHubInbox_() : collectAiAppInbox_();
+  var q = stripVN(isGh ? (VamState.repoInbSearch || '') : (VamState.appInbSearch || '')).trim();
+  var selSrc = isGh ? (VamState.repoInbSrc || 'ALL') : (VamState.appInbSrc || 'ALL');
+  var selType = isGh ? (VamState.repoInbType || 'ALL') : (VamState.appInbType || 'ALL');
+  var lim = isGh ? (VamState.repoInbLimit || 25) : (VamState.appInbLimit || 25);
+
+  // Dem so link theo tung Nguon FB de loc 1 cham
+  var srcCounts = {};
+  all.forEach(function (it) { srcCounts[it.srcKey] = (srcCounts[it.srcKey] || 0) + 1; });
+  var topSrcs = Object.keys(srcCounts).sort(function (a, b) { return srcCounts[b] - srcCounts[a]; }).slice(0, 8);
+
+  var filtered = all.filter(function (it) {
+    if (selSrc !== 'ALL' && it.srcKey !== selSrc) return false;
+    if (!isGh && selType !== 'ALL' && it.tier !== selType) return false;
+    if (isGh && selType !== 'ALL' && it.srcGroup !== selType) return false;
+    if (!q) return true;
+    var hay = stripVN((it.slug || it.host) + ' ' + it.url + ' ' + it.origin + ' ' + it.ctx + ' ' + it.snip);
+    return hay.indexOf(q) > -1;
+  });
+
+  var shown = filtered.slice(0, lim);
+  var disCnt = (VamState.dismissedInbox || []).length, blkCnt = (VamState.blockedDomains || []).length;
+
+  var typePills = isGh
+    ? [['ALL', 'Tất cả (' + all.length + ')'], ['FB_SAVED', '🔖 FB Saved'], ['FANPAGE', '📣 Fanpage'], ['VIDEO', '🎬 Từ Video']]
+    : [['ALL', 'Tất cả (' + all.length + ')'], ['VIBE', '⚡ App Vibe-Code (' + all.filter(function (x) { return x.tier === 'VIBE'; }).length + ')'], ['TOOL', '🛠️ AI / SaaS Tool'], ['WEB', '🌐 Web khác']];
+
+  var headerCard = '<div class="card card-b2" style="padding:11px;">' +
+    '<div class="card-title"><span>📥 ' + (isGh ? 'Hộp Chờ GitHub Repo' : 'Hộp Chờ AI App / Tool') + ' Từ Bài FB (' + filtered.length + '/' + all.length + ' chờ xử lý)</span>' +
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+        ((disCnt || blkCnt) ? '<button class="btn btn-sm" data-act="inbOpenMgr">♻️ Đã ẩn/chặn (' + (disCnt + blkCnt) + ')</button>' : '') +
+        (shown.length ? '<button class="btn btn-sm btn-red" data-act="inbBatchDismiss" data-kind="' + kind + '">🧹 Bỏ qua ' + Math.min(20, shown.length) + ' mục này</button>' : '') +
+      '</div></div>' +
+    '<div style="font-size:11.5px;color:var(--muted);margin-bottom:7px;font-weight:700;">💡 Xử lý đến đâu <b>tự biến mất đến đó</b> (Mổ / Lưu / Bỏ qua / Chặn domain) — đồng bộ PC ↔ Mobile!</div>' +
+    (isGh
+      ? '<input class="inp" data-in="repoInbSearch" value="' + escapeHtml(VamState.repoInbSearch || '') + '" style="margin-bottom:8px;" placeholder="Tìm tên repo, tiêu đề bài FB, nội dung, nguồn...">'
+      : '<input class="inp" data-in="appInbSearch" value="' + escapeHtml(VamState.appInbSearch || '') + '" style="margin-bottom:8px;" placeholder="Tìm tên app / domain, tiêu đề bài FB, nội dung, nguồn...">') +
+    '<div class="src-tabs-wrap">' + typePills.map(function (p) {
+      return '<button class="pill ' + (selType === p[0] ? 'active' : '') + '" data-act="inbSetType" data-kind="' + kind + '" data-val="' + p[0] + '">' + p[1] + '</button>';
+    }).join('') + '</div>' +
+    (topSrcs.length ? ('<div class="src-tabs-wrap" style="margin-bottom:0;padding-top:5px;border-top:1px dashed var(--border);">' +
+      '<button class="pill ' + (selSrc === 'ALL' ? 'active' : '') + '" data-act="inbSetSrc" data-kind="' + kind + '" data-val="ALL">Mọi nguồn FB</button>' +
+      topSrcs.map(function (sn) {
+        return '<button class="pill ' + (selSrc === sn ? 'active' : '') + '" data-act="inbSetSrc" data-kind="' + kind + '" data-val="' + escapeHtml(sn) + '">' + escapeHtml(sn) + ' (' + srcCounts[sn] + ')</button>';
+      }).join('') + '</div>') : '') + '</div>';
+
+  var cardsHtml = shown.map(function (it) {
+    var mainLabel = isGh ? ('🐙 ' + it.slug) : ('📱 ' + it.host);
+    var saveTitle = isGh ? it.slug : (it.host + ' — ' + it.ctx.substring(0, 55));
+    var tierHtml = isGh ? '' : ('<span class="badge ' + (it.tierCls || 'b-info') + '">' + it.tierBadge + '</span> ');
+    return '<div class="inbox-card">' +
+      '<div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">' +
+          '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener" style="font-weight:900;font-size:13.5px;color:var(--primary);word-break:break-all;text-decoration:underline;">' + escapeHtml(mainLabel) + ' ↗</a>' +
+          '<button class="btn btn-sm" style="min-height:24px;padding:1px 7px;" data-act="labDismissInb" data-k="' + escapeHtml(it.key) + '" title="Bỏ qua link này (không hiện lại)">✕</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;margin-top:5px;">' + tierHtml + '<span class="src-origin-pill">' + escapeHtml(it.origin) + '</span>' + (it.date ? '<span style="font-size:10.5px;color:var(--muted);font-weight:700;">' + escapeHtml(it.date) + '</span>' : '') + '</div>' +
+        '<div style="font-weight:800;font-size:12.5px;margin-top:6px;color:var(--ink);">📌 Bài gốc: ' + escapeHtml(it.ctx.substring(0, 110)) + '</div>' +
+        (it.snip ? '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.4;">' + escapeHtml(it.snip) + '</div>' : '') +
+      '</div>' +
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">' +
+        '<button class="btn btn-sm btn-purple" style="flex:1;" data-act="radDissectUrl" data-url="' + escapeHtml(it.url) + '" data-title="' + escapeHtml(isGh ? it.slug : it.host) + '">🔬 Mổ Ngay</button>' +
+        '<button class="btn btn-sm btn-green" style="flex:1;" data-act="labQuickSave" data-kind="' + kind + '" data-url="' + escapeHtml(it.url) + '" data-title="' + escapeHtml(saveTitle) + '" data-origin="' + escapeHtml(it.origin) + '">+ Lưu Kho</button>' +
+        '<button class="btn btn-sm btn-primary" data-act="inbPreviewPost" data-id="' + escapeHtml(it.fromRecId) + '">📖 Bài Gốc</button>' +
+        (!isGh ? '<button class="btn btn-sm btn-red" data-act="inbBlockDomain" data-dom="' + escapeHtml(it.host) + '" title="Chặn mọi link từ tên miền ' + escapeHtml(it.host) + '">🚫 Chặn</button>' : '') +
+      '</div></div>';
+  }).join('');
+
+  var bodyHtml = shown.length
+    ? ('<div class="inbox-grid">' + cardsHtml + '</div>' +
+        (filtered.length > shown.length ? ('<div class="card" style="text-align:center;margin-top:10px;padding:11px;">' +
+          '<div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:7px;">Đang hiện <b>' + shown.length + ' / ' + filtered.length + '</b> link chờ duyệt</div>' +
+          '<div style="display:flex;gap:7px;justify-content:center;flex-wrap:wrap;">' +
+            '<button class="btn btn-purple" data-act="inbLoadMore" data-kind="' + kind + '" data-n="25">+ Xem thêm 25</button>' +
+            '<button class="btn" data-act="inbLoadMore" data-kind="' + kind + '" data-n="100">+ Xem thêm 100</button>' +
+          '</div></div>') : ''))
+    : '<div class="card" style="text-align:center;padding:28px;color:var(--green);font-weight:800;">🎉 Sạch tinh! Không còn link chờ duyệt nào trong bộ lọc này!</div>';
+
+  return headerCard + bodyHtml;
+}
+
+async function handleInboxClick(act, el) {
+  if (act === 'inbSetType') {
+    var k = el.getAttribute('data-kind'), v = el.getAttribute('data-val');
+    if (k === 'GITHUB') { VamState.repoInbType = v; VamState.repoInbLimit = 25; } else { VamState.appInbType = v; VamState.appInbLimit = 25; }
+    renderApp(); return true;
+  }
+  if (act === 'inbSetSrc') {
+    var ks = el.getAttribute('data-kind'), vs = el.getAttribute('data-val');
+    if (ks === 'GITHUB') { VamState.repoInbSrc = vs; VamState.repoInbLimit = 25; } else { VamState.appInbSrc = vs; VamState.appInbLimit = 25; }
+    renderApp(); return true;
+  }
+  if (act === 'inbLoadMore') {
+    var km = el.getAttribute('data-kind'), n = parseInt(el.getAttribute('data-n'), 10) || 25;
+    if (km === 'GITHUB') VamState.repoInbLimit = (VamState.repoInbLimit || 25) + n;
+    else VamState.appInbLimit = (VamState.appInbLimit || 25) + n;
+    renderApp(); return true;
+  }
+  if (act === 'inbBlockDomain') {
+    var dom = String(el.getAttribute('data-dom') || '').toLowerCase().trim();
+    if (!dom) return true;
+    if (!(await VamUI.confirm('CHẶN TÊN MIỀN RÁC', 'Ẩn vĩnh viễn TẤT CẢ link chờ thuộc tên miền "' + dom + '" trên cả PC và Điện thoại? (Có thể khôi phục trong mục Đã ẩn/chặn)', 'Chặn Ngay'))) return true;
+    if (VamState.blockedDomains.indexOf(dom) === -1) {
+      VamState.blockedDomains.push(dom);
+      try { localStorage.setItem('vam_blocked_doms', JSON.stringify(VamState.blockedDomains)); } catch (e) {}
+      if (typeof VamCheckpoint !== 'undefined') VamCheckpoint.schedulePush(false);
+    }
+    VamUI.toast('🚫 Đã chặn toàn bộ link từ ' + dom + '!'); renderApp(); return true;
+  }
+  if (act === 'inbBatchDismiss') {
+    var kb = el.getAttribute('data-kind'), isGh = kb === 'GITHUB';
+    var list = isGh ? collectGitHubInbox_() : collectAiAppInbox_();
+    var q = stripVN(isGh ? (VamState.repoInbSearch || '') : (VamState.appInbSearch || '')).trim();
+    var selSrc = isGh ? (VamState.repoInbSrc || 'ALL') : (VamState.appInbSrc || 'ALL');
+    var selType = isGh ? (VamState.repoInbType || 'ALL') : (VamState.appInbType || 'ALL');
+    var filt = list.filter(function (it) {
+      if (selSrc !== 'ALL' && it.srcKey !== selSrc) return false;
+      if (!isGh && selType !== 'ALL' && it.tier !== selType) return false;
+      if (isGh && selType !== 'ALL' && it.srcGroup !== selType) return false;
+      return !q || stripVN((it.slug || it.host) + ' ' + it.url + ' ' + it.origin + ' ' + it.ctx + ' ' + it.snip).indexOf(q) > -1;
+    }).slice(0, 20);
+    if (!filt.length) return true;
+    if (!(await VamUI.confirm('DỌN NHANH HỘP CHỜ', 'Bỏ qua ' + filt.length + ' link đang hiển thị ở đầu danh sách (đồng bộ PC ↔ Mobile)?', 'Bỏ Qua Ngay'))) return true;
+    filt.forEach(function (it) { if (VamState.dismissedInbox.indexOf(it.key) === -1) VamState.dismissedInbox.push(it.key); });
+    try { localStorage.setItem('vam_dismiss_inb', JSON.stringify(VamState.dismissedInbox.slice(-600))); } catch (e) {}
+    if (typeof VamCheckpoint !== 'undefined') VamCheckpoint.schedulePush(false);
+    VamUI.toast('🧹 Đã dọn gọn ' + filt.length + ' link khỏi Hộp Chờ!'); renderApp(); return true;
+  }
+  if (act === 'inbPreviewPost') {
+    var rid = el.getAttribute('data-id'); if (!rid) return true;
+    var rec = await VamIDB.get('vam_rec_' + rid);
+    if (!rec) {
+      VamUI.toast('Đang đọc bài FB gốc từ Drive...');
+      var r = await VamApi.get('vault', { cmd: 'getDetail', recordId: rid });
+      if (r && r.status === 'ok') { rec = r.record; VamIDB.set('vam_rec_' + rid, rec); }
+    }
+    if (!rec) { VamUI.toast('Không đọc được bài gốc!'); return true; }
+    var html = '<div style="margin-bottom:8px;">' + (rec.srcUrl ? '<a href="' + escapeHtml(rec.srcUrl) + '" target="_blank" class="btn btn-sm btn-primary">🔗 Mở Bài Gốc Trên FB</a> ' : '') +
+      '<button class="btn btn-sm btn-green" data-act="openRecordFromSearch" data-id="' + escapeHtml(rec.id) + '">📖 Mở Toàn Màn Hình</button></div>' +
+      renderRichMdHtml_(rec.bodyMd || rec.summary || '');
+    VamUI.openModal('📖 BÀI GỐC: ' + rec.title.substring(0, 48), html, '<button class="btn btn-sm" data-act="closeModal">Đóng (Giữ nguyên Hộp Chờ)</button>');
+    return true;
+  }
+  if (act === 'inbOpenMgr') {
+    var doms = VamState.blockedDomains || [], dis = VamState.dismissedInbox || [];
+    var domHtml = doms.length ? doms.map(function (d) {
+      return '<div class="drw-row" style="cursor:default;"><span>🚫 ' + escapeHtml(d) + '</span><button class="btn btn-sm btn-green" data-act="inbUnblockDom" data-dom="' + escapeHtml(d) + '">Bỏ chặn</button></div>';
+    }).join('') : '<div style="font-size:12px;color:var(--muted);">Chưa chặn tên miền nào.</div>';
+    var htmlM = '<div style="font-weight:900;font-size:13px;margin-bottom:6px;">Tên miền đang chặn (' + doms.length + '):</div>' + domHtml +
+      '<div style="font-weight:900;font-size:13px;margin:12px 0 6px 0;">Số link lẻ đã bấm bỏ qua: ' + dis.length + ' link</div>' +
+      (dis.length ? '<button class="btn btn-sm btn-amber" data-act="inbResetDismissed">♻️ Khôi phục lại toàn bộ link đã bỏ qua</button>' : '');
+    VamUI.openModal('♻️ QUẢN LÝ LINK ĐÃ ẨN & DOMAIN ĐÃ CHẶN', htmlM, '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+    return true;
+  }
+  if (act === 'inbUnblockDom') {
+    var udom = el.getAttribute('data-dom');
+    VamState.blockedDomains = (VamState.blockedDomains || []).filter(function (x) { return x !== udom; });
+    try { localStorage.setItem('vam_blocked_doms', JSON.stringify(VamState.blockedDomains)); } catch (e) {}
+    if (typeof VamCheckpoint !== 'undefined') VamCheckpoint.schedulePush(false);
+    VamUI.closeModal(); VamUI.toast('Đã bỏ chặn: ' + udom); renderApp(); return true;
+  }
+  if (act === 'inbResetDismissed') {
+    VamState.dismissedInbox = [];
+    try { localStorage.setItem('vam_dismiss_inb', '[]'); } catch (e) {}
+    if (typeof VamCheckpoint !== 'undefined') VamCheckpoint.schedulePush(false);
+    VamUI.closeModal(); VamUI.toast('♻️ Đã khôi phục tất cả link đã bỏ qua!'); renderApp(); return true;
+  }
+  return false;
+}
+
+
+// =========================================================================
+// FILE: vam_labs_ui.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
+// MO TA: Phong Mo AI App & GitHub Repo (🟪 Buoc 2):
+//        - Thanh chuyen B2 tu xuong dong (0 cat chu tren Mobile).
+//        - Tach han 2 Tab con: [📦 Da Luu Kho] vs [📥 Cho Duyet Tu FB (Full)]
+//          de keo xuong thay FULL 100% link cho & xu ly den dau mat den do!
 // =========================================================================
 
 var APP_CAT_LIST = [
-  ['ALL', 'Tất cả'],
-  ['ENG_LEARN', '🎓 Học Tiếng Anh'],
-  ['ENG_TEACH', '🧑‍🏫 Dạy TA & EMI'],
-  ['VIBE', '⚡ Vibe Code & AI'],
-  ['MED', '🩺 Y Khoa'],
-  ['CONTENT', '🎨 Nội Dung & Slide'],
-  ['AUTO', '🤖 Tự Động Hóa']
+  ['ALL', 'Tất cả'], ['ENG_LEARN', '🎓 Học TA'], ['ENG_TEACH', '🧑‍🏫 Dạy TA & EMI'],
+  ['VIBE', '⚡ Vibe Code & AI'], ['MED', '🩺 Y Khoa'], ['CONTENT', '🎨 Nội Dung'], ['AUTO', '🤖 Tự Động Hóa']
 ];
 
 function inferAppCategory_(r) {
@@ -4031,7 +4340,6 @@ function inferAppCategory_(r) {
   if (/y khoa|lam sang|medflow|benh|thuoc|bac si/.test(t)) return 'MED';
   if (/slide|gamma|thiet ke|noi dung|video|content/.test(t)) return 'CONTENT';
   if (/auto|tu dong|workflow|n8n|zapier|bot/.test(t)) return 'AUTO';
-  if (/vibe|code|ai|agent|prompt|dev|llm|gemini|claude/.test(t)) return 'VIBE';
   return 'VIBE';
 }
 
@@ -4055,47 +4363,6 @@ function extractGitHubSlug_(url) {
   return owner + '/' + repo;
 }
 
-function collectGitHubInbox_() {
-  var saved = {}, dismissed = {};
-  getAllRepoRecords_().forEach(function (r) { var sl = extractGitHubSlug_(r.srcUrl || r.title); if (sl) saved[sl.toLowerCase()] = true; });
-  (VamState.dismissedInbox || []).forEach(function (k) { dismissed[String(k).toLowerCase()] = true; });
-
-  var out = [], seen = {};
-  VamState.records.filter(function (r) { return r.status !== 'TRASHED'; }).forEach(function (r) {
-    var srcObj = (typeof classifyFbSource_ === 'function' && (r.drawerId === 'DRW_FB' || r.srcType === 'FACEBOOK')) ? classifyFbSource_(r) : null;
-    var originLbl = srcObj ? (srcObj.icon + ' ' + srcObj.kindLabel + ': ' + srcObj.name) : ('🎬 ' + r.srcType);
-    extractLinksFromText_((r.srcUrl || '') + ' ' + (r.summary || '') + ' ' + (r.title || '')).forEach(function (u) {
-      var slug = extractGitHubSlug_(u); if (!slug) return;
-      var kl = slug.toLowerCase();
-      if (saved[kl] || dismissed['gh:' + kl] || seen[kl]) return;
-      seen[kl] = true;
-      out.push({ slug: slug, url: 'https://github.com/' + slug, origin: originLbl, ctx: r.title, date: (r.updatedAt || '').substring(0, 10), fromRecId: r.id });
-    });
-  });
-  return out;
-}
-
-function collectAiAppInbox_() {
-  var saved = {}, dismissed = {};
-  getAllAppRecords_().forEach(function (r) { if (r.srcUrl) saved[r.srcUrl.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '')] = true; });
-  (VamState.dismissedInbox || []).forEach(function (k) { dismissed[String(k).toLowerCase()] = true; });
-
-  var skipHost = /(facebook\.com|fb\.com|fb\.watch|youtube\.com|youtu\.be|tiktok\.com|github\.com|drive\.google\.com|docs\.google\.com|forms\.gle|zalo\.me|t\.me|bit\.ly|tinyurl\.com|threads\.net|instagram\.com|x\.com|twitter\.com|linkedin\.com)/i;
-  var out = [], seen = {};
-  getAllFbRecords_().forEach(function (r) {
-    var s = classifyFbSource_(r);
-    extractLinksFromText_((r.srcUrl || '') + ' ' + (r.summary || '')).forEach(function (u) {
-      if (skipHost.test(u)) return;
-      var norm = u.toLowerCase().replace(/^https?:\/\/(www\.)?/, '').replace(/\/+$/, '');
-      if (!norm || norm.length < 5 || saved[norm] || dismissed['app:' + norm] || seen[norm]) return;
-      seen[norm] = true;
-      var host = norm.split('/')[0];
-      out.push({ norm: norm, host: host, url: u, origin: s.icon + ' ' + s.kindLabel + ': ' + s.name, ctx: r.title, date: (r.updatedAt || '').substring(0, 10), fromRecId: r.id });
-    });
-  });
-  return out;
-}
-
 function originPillForLab_(r, fallback) {
   var m = r.meta || {};
   if (m.srcName) return '<span class="src-origin-pill">📍 ' + escapeHtml(m.srcName) + '</span>';
@@ -4103,61 +4370,56 @@ function originPillForLab_(r, fallback) {
   return '<span class="src-origin-pill">📍 ' + escapeHtml(t[0] || fallback) + '</span>';
 }
 
-// CONG CHINH CUA 🟪 BUOC 2 (CHIA RO 3 PHONG: AI APP | GITHUB REPO | MO LINK MOI)
 function renderStep2MasterView_() {
   var sub = VamState.b2Sub || 'apps';
   var appsCnt = getAllAppRecords_().length, reposCnt = getAllRepoRecords_().length;
   var ghInbCnt = collectGitHubInbox_().length, appInbCnt = collectAiAppInbox_().length;
 
   var hero = '<div class="step-hero">' +
-      '<div><div class="step-hero-title">🟪 BƯỚC 2: PHÒNG MỔ AI APP &amp; GITHUB REPO</div><div class="step-hero-sub">Tách rõ AI App &amp; GitHub Repo, tự gom Hộp Chờ từ bài FB, xem nguồn gốc &amp; mổ sâu 4-Pass</div></div>' +
+      '<div><div class="step-hero-title">🟪 BƯỚC 2: PHÒNG MỔ AI APP &amp; GITHUB REPO</div><div class="step-hero-sub">Tách rõ Kho Đã Lưu &amp; Hộp Chờ Duyệt (Full) — xử lý đến đâu tự mất đến đó</div></div>' +
       '<button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;" data-act="goTab" data-val="step4">Sang B4: Ý Tưởng →</button>' +
     '</div>' +
-    '<div class="card card-b2" style="padding:9px;margin-bottom:10px;"><div class="pill-bar" style="margin:0;">' +
-      '<button class="pill ' + (sub === 'apps' ? 'active' : '') + '" data-act="goB2Sub" data-sub="apps">📱 Kho AI App (' + appsCnt + (appInbCnt ? (' • +' + appInbCnt + ' chờ') : '') + ')</button>' +
-      '<button class="pill ' + (sub === 'github' ? 'active' : '') + '" data-act="goB2Sub" data-sub="github">🐙 Phòng GitHub Repo (' + reposCnt + (ghInbCnt ? (' • +' + ghInbCnt + ' chờ') : '') + ')</button>' +
-      '<button class="pill ' + (sub === 'new' ? 'active' : '') + '" data-act="goB2Sub" data-sub="new">🔬 Mổ Link Mới 4-Pass' + (VamState.disRunning ? ' (⏳)' : '') + '</button>' +
+    '<div class="card card-b2" style="padding:8px;margin-bottom:9px;"><div class="src-tabs-wrap" style="margin:0;">' +
+      '<button class="pill ' + (sub === 'apps' ? 'active' : '') + '" data-act="goB2Sub" data-sub="apps">📱 AI App (' + appsCnt + ' • +' + appInbCnt + ' chờ)</button>' +
+      '<button class="pill ' + (sub === 'github' ? 'active' : '') + '" data-act="goB2Sub" data-sub="github">🐙 GitHub (' + reposCnt + ' • +' + ghInbCnt + ' chờ)</button>' +
+      '<button class="pill ' + (sub === 'new' ? 'active' : '') + '" data-act="goB2Sub" data-sub="new">🔬 Mổ Link Mới' + (VamState.disRunning ? ' (⏳)' : '') + '</button>' +
     '</div></div>';
 
-  if (sub === 'github') return hero + renderGitHubRepoLab_();
+  if (sub === 'github') return hero + renderGitHubRepoLab_(reposCnt, ghInbCnt);
   if (sub === 'new') return hero + renderDissectLabView_();
-  return hero + renderAiAppLab_();
+  return hero + renderAiAppLab_(appsCnt, appInbCnt);
 }
 
-// 1. KHO AI APP & CLONE LAB (MASTER-DETAIL + HOP CHO FB + PHAN LOAI LINH VUC)
-function renderAiAppLab_() {
-  var apps = getAllAppRecords_(), inbox = collectAiAppInbox_();
-  var cat = VamState.appCat || 'ALL', q = stripVN(VamState.appSearch || '').trim();
+// 1. KHO AI APP & CLONE (2 TAB RO RANG: DA LUU KHO vs CHO DUYET TU FB!)
+function renderAiAppLab_(appsCnt, inbCnt) {
+  var view = VamState.appView || 'saved';
+  var viewSwitch = '<div class="card card-b2" style="padding:9px;">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">' +
+      '<button class="btn ' + (view === 'saved' ? 'btn-purple' : '') + '" data-act="labSetView" data-kind="APP" data-val="saved">📦 Đã Lưu Kho (' + appsCnt + ')</button>' +
+      '<button class="btn ' + (view === 'pending' ? 'btn-amber' : '') + '" data-act="labSetView" data-kind="APP" data-val="pending">📥 Chờ Duyệt FB (' + inbCnt + ')</button>' +
+    '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<input id="labAppUrlInp" class="inp" style="flex:1 1 200px;" placeholder="Dán link AI App mới (Vercel, Netlify, Lovable...)">' +
+      '<button class="btn btn-purple" data-act="labQuickDissect" data-inp="labAppUrlInp">🔬 Mổ Ngay</button>' +
+      '<button class="btn btn-green" data-act="labQuickSaveInp" data-kind="APP" data-inp="labAppUrlInp">+ Lưu</button>' +
+    '</div></div>';
+
+  if (view === 'pending') return viewSwitch + renderPendingInboxView_('APP');
+
+  var apps = getAllAppRecords_(), cat = VamState.appCat || 'ALL', q = stripVN(VamState.appSearch || '').trim();
   var filtered = apps.filter(function (r) {
     if (cat !== 'ALL' && inferAppCategory_(r) !== cat) return false;
     return !q || stripVN(r.title).indexOf(q) > -1 || stripVN(r.summary).indexOf(q) > -1 || stripVN(r.srcUrl).indexOf(q) > -1;
   });
-
-  var showInb = !!VamState.expOpen.appInbox;
-  var inboxHtml = showInb ? ('<div class="card card-b2" style="background:var(--c-b2-soft);">' +
-    '<div class="card-title"><span>📥 Hộp Chờ AI App / Tool Tự Gom Từ Bài FB (' + inbox.length + ' link)</span><button class="btn btn-sm" data-act="toggleExp" data-k="appInbox">Đóng hộp chờ</button></div>' +
-    (inbox.length ? ('<div class="inbox-grid">' + inbox.slice(0, 18).map(function (it) {
-      return '<div class="inbox-card"><div><div style="display:flex;justify-content:space-between;gap:5px;align-items:center;"><a href="' + escapeHtml(it.url) + '" target="_blank" style="font-weight:900;font-size:13px;color:var(--primary);word-break:break-all;">📱 ' + escapeHtml(it.host) + ' ↗</a><button class="btn btn-sm" style="min-height:24px;padding:1px 6px;" data-act="labDismissInb" data-k="' + escapeHtml('app:' + it.norm) + '">✕</button></div>' +
-        '<div style="margin-top:4px;"><span class="src-origin-pill">' + escapeHtml(it.origin) + '</span></div>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + escapeHtml(it.ctx) + '</div></div>' +
-        '<div style="display:flex;gap:5px;"><button class="btn btn-sm btn-green" style="flex:1;" data-act="labQuickSave" data-kind="APP" data-url="' + escapeHtml(it.url) + '" data-title="' + escapeHtml(it.host + ' — ' + it.ctx.substring(0, 50)) + '" data-origin="' + escapeHtml(it.origin) + '">+ Lưu Kho</button>' +
-        '<button class="btn btn-sm btn-purple" style="flex:1;" data-act="radDissectUrl" data-url="' + escapeHtml(it.url) + '" data-title="' + escapeHtml(it.host) + '">🔬 Mổ Ngay</button></div></div>';
-    }).join('') + '</div>') : '<div style="font-size:12.5px;color:var(--muted);">Chưa phát hiện thêm link App mới nào trong các bài FB!</div>') + '</div>') : '';
-
-  var topBar = '<div class="guide-strip"><span class="guide-step">1️⃣ Dán link App mới hoặc mở Hộp Chờ FB</span><span>→</span><span class="guide-step">2️⃣ Bấm chọn App bên trái xem Kết Luận 3 Giây</span><span>→</span><span class="guide-step">3️⃣ Bấm Mổ 4-Pass &amp; Lưu Viên Gạch</span></div>' +
-    '<div class="card card-b2" style="padding:11px;">' +
-      '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:7px;">' +
-        '<input id="labAppUrlInp" class="inp" placeholder="Dán link AI App cần mổ (Vercel, Lovable, Netlify, Gamma...)">' +
-        '<div class="mob-row-3">' +
-          '<button class="btn btn-purple" data-act="labQuickDissect" data-inp="labAppUrlInp">🔬 Mổ Ngay</button>' +
-          '<button class="btn btn-green" data-act="labQuickSaveInp" data-kind="APP" data-inp="labAppUrlInp">+ Lưu Kho</button>' +
-          '<button class="btn btn-amber" data-act="toggleExp" data-k="appInbox">📥 Chờ FB (' + inbox.length + ')</button>' +
-        '</div></div>' +
-      '<div class="pill-bar" style="margin:0;">' + APP_CAT_LIST.map(function (c) {
-        return '<button class="pill ' + (cat === c[0] ? 'active' : '') + '" data-act="labAppCat" data-val="' + c[0] + '">' + c[1] + '</button>';
-      }).join('') + '</div></div>' + inboxHtml;
-
   var selRec = VamState.labAppRec;
+  var dupAppIds = (function () {
+    var seenK = {}, dups = [];
+    apps.slice().sort(function (a, b) { return ((a.status === 'DISSECTED' || a.status === 'REWRITTEN') ? 0 : 1) - ((b.status === 'DISSECTED' || b.status === 'REWRITTEN') ? 0 : 1); }).forEach(function (a) {
+      var k = stripVN(a.title).trim(); if (seenK[k]) dups.push(a.id); else seenK[k] = true;
+    });
+    return dups;
+  })();
+
   var leftCards = filtered.map(function (r) {
     var act = selRec && selRec.id === r.id ? 'active' : '';
     var pct = (r.meta && r.meta.cloneScore) ? (r.meta.cloneScore + '%') : ((r.rating ? r.rating * 10 : 80) + '%');
@@ -4165,57 +4427,38 @@ function renderAiAppLab_() {
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;"><b style="font-size:13.5px;">📱 ' + escapeHtml(r.title) + '</b><span class="badge b-ok">' + escapeHtml(pct) + '</span></div>' +
       '<div style="font-size:12px;color:var(--muted);margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + escapeHtml(r.summary || r.srcUrl || '') + '</div>' +
       '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' + originPillForLab_(r, 'App Vault') + statusBadgeHtml_(getEffectiveRecStatus(r)) + '</div></div>';
-  }).join('') || '<div class="card" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">Chưa có AI App nào trong nhóm này. Bấm <b>📥 Hộp Chờ FB</b> phía trên để nhặt hoặc dán link mới!</div>';
+  }).join('') || '<div class="card" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">Chưa có AI App nào. Bấm tab <b>📥 Chờ Duyệt FB (' + inbCnt + ')</b> phía trên để nhặt App hay!</div>';
 
-  var dupAppIds = (function () {
-    var seenK = {}, dups = [];
-    apps.slice().sort(function (a, b) {
-      var sa = (a.status === 'DISSECTED' || a.status === 'REWRITTEN') ? 0 : 1;
-      var sb = (b.status === 'DISSECTED' || b.status === 'REWRITTEN') ? 0 : 1;
-      return sa - sb;
-    }).forEach(function (a) {
-      var k = stripVN(a.title).trim();
-      if (seenK[k]) dups.push(a.id); else seenK[k] = true;
-    });
-    return dups;
-  })();
-  var leftCol = '<div class="md-left"><div class="card card-b2" style="padding:10px;"><div class="card-title"><span>📱 Danh Sách AI App (' + filtered.length + ')</span>' + (dupAppIds.length ? '<button class="btn btn-sm btn-red" data-act="labCleanDupApps" data-ids="' + escapeHtml(dupAppIds.join(',')) + '">🧹 Xóa ' + dupAppIds.length + ' App Trùng</button>' : '') + '</div>' +
-    '<input class="inp" data-in="appSearch" value="' + escapeHtml(VamState.appSearch || '') + '" style="margin-bottom:8px;min-height:36px;padding:6px 10px;font-size:12.5px;" placeholder="Tìm nhanh tên App, công dụng, tên miền...">' + leftCards + '</div></div>';
+  var leftCol = '<div class="md-left"><div class="card card-b2" style="padding:10px;">' +
+    '<div class="card-title"><span>📱 Danh Sách AI App (' + filtered.length + ')</span>' + (dupAppIds.length ? '<button class="btn btn-sm btn-red" data-act="labCleanDupApps" data-ids="' + escapeHtml(dupAppIds.join(',')) + '">🧹 Xóa ' + dupAppIds.length + ' Trùng</button>' : '') + '</div>' +
+    '<div class="src-tabs-wrap">' + APP_CAT_LIST.map(function (c) { return '<button class="pill ' + (cat === c[0] ? 'active' : '') + '" data-act="labAppCat" data-val="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+    '<input class="inp" data-in="appSearch" value="' + escapeHtml(VamState.appSearch || '') + '" style="margin-bottom:8px;" placeholder="Tìm tên App, công dụng, tên miền...">' + leftCards + '</div></div>';
 
   var rightCol = '<div class="md-right">' + (selRec
     ? ('<div class="card card-b2" style="padding:9px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;"><button class="btn btn-sm" data-act="labCloseDetail" data-kind="APP">← Đóng Chi Tiết</button>' + originPillForLab_(selRec, 'AI App') + '</div>' + renderDeepRecordReader_(selRec, true))
-    : '<div class="card card-b2" style="text-align:center;padding:38px 18px;"><div style="font-size:32px;margin-bottom:8px;">📱</div><div style="font-weight:900;font-size:15px;">Chọn 1 AI App ở danh sách bên trái</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">Xem ngay Kết Luận 3 Giây, 10 Trụ Cột 360°, Hành Trình A–Z, Viên Gạch Ý Tưởng và nút Viết Lại AI — không mất vị trí danh sách!</div></div>') + '</div>';
+    : '<div class="card card-b2" style="text-align:center;padding:34px 16px;"><div style="font-size:30px;margin-bottom:6px;">📱</div><div style="font-weight:900;font-size:14.5px;">Chọn 1 AI App bên trái để xem chi tiết &amp; 6 Tab AI</div></div>') + '</div>';
 
-  return topBar + '<div class="md-split wide-left">' + leftCol + rightCol + '</div>';
+  return viewSwitch + '<div class="md-split wide-left">' + leftCol + rightCol + '</div>';
 }
 
-// 2. PHONG MO GITHUB REPO (HOP CHO GITHUB TU FB + KHO REPO MASTER-DETAIL)
-function renderGitHubRepoLab_() {
-  var repos = getAllRepoRecords_(), inbox = collectGitHubInbox_();
-  var q = stripVN(VamState.repoSearch || '').trim(), qInb = stripVN(VamState.repoInbSearch || '').trim();
+// 2. PHONG MO GITHUB REPO (2 TAB RO RANG: REPO DA LUU vs CHO DUYET TU FB/VID!)
+function renderGitHubRepoLab_(reposCnt, inbCnt) {
+  var view = VamState.repoView || 'saved';
+  var viewSwitch = '<div class="card card-b2" style="padding:9px;">' +
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">' +
+      '<button class="btn ' + (view === 'saved' ? 'btn-purple' : '') + '" data-act="labSetView" data-kind="GITHUB" data-val="saved">📦 Repo Đã Lưu (' + reposCnt + ')</button>' +
+      '<button class="btn ' + (view === 'pending' ? 'btn-amber' : '') + '" data-act="labSetView" data-kind="GITHUB" data-val="pending">📥 Chờ Duyệt FB (' + inbCnt + ')</button>' +
+    '</div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+      '<input id="labRepoUrlInp" class="inp" style="flex:1 1 200px;" placeholder="Dán link GitHub Repo (VD: github.com/owner/repo)">' +
+      '<button class="btn btn-purple" data-act="labQuickDissect" data-inp="labRepoUrlInp">🔬 Mổ Code</button>' +
+      '<button class="btn btn-green" data-act="labQuickSaveInp" data-kind="GITHUB" data-inp="labRepoUrlInp">+ Lưu</button>' +
+    '</div></div>';
+
+  if (view === 'pending') return viewSwitch + renderPendingInboxView_('GITHUB');
+
+  var repos = getAllRepoRecords_(), q = stripVN(VamState.repoSearch || '').trim();
   var filtRepos = repos.filter(function (r) { return !q || stripVN(r.title).indexOf(q) > -1 || stripVN(r.summary).indexOf(q) > -1 || stripVN(r.tags).indexOf(q) > -1; });
-  var filtInb = inbox.filter(function (it) { return !qInb || stripVN(it.slug + ' ' + it.origin + ' ' + it.ctx).indexOf(qInb) > -1; });
-
-  var showInb = VamState.expOpen.ghInbox !== false && inbox.length > 0;
-  var inboxHtml = '<div class="card card-b2" style="background:var(--c-b2-soft);padding:11px;">' +
-    '<div class="card-title"><span>📥 HỘP CHỜ GITHUB REPO TỰ GOM TỪ FB &amp; VIDEO (' + filtInb.length + ' repo)</span>' +
-      '<button class="btn btn-sm" data-act="toggleGhInbox">' + (showInb ? '▲ Thu gọn hộp chờ' : '▼ Mở hộp chờ (' + inbox.length + ')') + '</button></div>' +
-    (showInb ? ('<input class="inp" data-in="repoInbSearch" value="' + escapeHtml(VamState.repoInbSearch || '') + '" style="min-height:36px;padding:6px 10px;font-size:12.5px;margin-bottom:6px;" placeholder="Tìm nhanh trong Hộp Chờ GitHub theo tên repo hoặc nguồn FB...">' +
-      '<div class="inbox-grid">' + filtInb.slice(0, 15).map(function (it) {
-        return '<div class="inbox-card"><div><div style="display:flex;justify-content:space-between;gap:5px;align-items:center;"><a href="' + escapeHtml(it.url) + '" target="_blank" style="font-weight:900;font-size:12.5px;color:var(--primary);word-break:break-all;">🐙 ' + escapeHtml(it.slug) + ' ↗</a><button class="btn btn-sm" style="min-height:24px;padding:1px 6px;" data-act="labDismissInb" data-k="' + escapeHtml('gh:' + it.slug.toLowerCase()) + '">✕</button></div>' +
-          '<div style="margin-top:4px;"><span class="src-origin-pill">' + escapeHtml(it.origin) + '</span></div>' +
-          '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + escapeHtml(it.ctx) + '</div></div>' +
-          '<div style="display:flex;gap:5px;"><button class="btn btn-sm btn-green" style="flex:1;" data-act="labQuickSave" data-kind="GITHUB" data-url="' + escapeHtml(it.url) + '" data-title="' + escapeHtml(it.slug) + '" data-origin="' + escapeHtml(it.origin) + '">+ Lưu Kho</button>' +
-          '<button class="btn btn-sm btn-purple" style="flex:1;" data-act="radDissectUrl" data-url="' + escapeHtml(it.url) + '" data-title="' + escapeHtml(it.slug) + '">🔬 Mổ Ngay</button></div></div>';
-      }).join('') + '</div>') : '') + '</div>';
-
-  var topBar = '<div class="guide-strip"><span class="guide-step">1️⃣ Chọn Repo từ Hộp Chờ FB hoặc dán link GitHub</span><span>→</span><span class="guide-step">2️⃣ Bấm 🔬 Mổ Ngay đọc Code Thật (Tree + Source)</span><span>→</span><span class="guide-step">3️⃣ Nhặt Viên Gạch về B4</span></div>' +
-    '<div class="card card-b2" style="padding:11px;display:flex;gap:6px;flex-wrap:wrap;">' +
-      '<input id="labRepoUrlInp" class="inp" style="flex:1 1 240px;" placeholder="Dán nhanh 1 link GitHub Repo (VD: https://github.com/pocketbase/pocketbase)">' +
-      '<button class="btn btn-purple" data-act="labQuickDissect" data-inp="labRepoUrlInp">🔬 Mổ Code Thật Ngay</button>' +
-      '<button class="btn btn-green" data-act="labQuickSaveInp" data-kind="GITHUB" data-inp="labRepoUrlInp">+ Lưu Vào Kho</button>' +
-    '</div>' + (inbox.length ? inboxHtml : '');
-
   var selRec = VamState.labRepoRec;
   var leftCards = filtRepos.map(function (r) {
     var act = selRec && selRec.id === r.id ? 'active' : '', m = r.meta || {};
@@ -4223,41 +4466,50 @@ function renderGitHubRepoLab_() {
       '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;"><b style="font-size:13.5px;word-break:break-word;">🐙 ' + escapeHtml(r.title) + '</b><span class="badge b-ok">⭐' + (r.rating || 8) + '</span></div>' +
       '<div style="font-size:12px;color:var(--muted);margin:4px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">' + escapeHtml(r.summary || '') + '</div>' +
       '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' + originPillForLab_(r, 'GitHub') + (m.lang ? '<span class="badge b-info">' + escapeHtml(m.lang) + '</span>' : '') + (m.stars ? '<span class="badge b-warn">★ ' + m.stars + '</span>' : '') + statusBadgeHtml_(getEffectiveRecStatus(r)) + '</div></div>';
-  }).join('') || '<div class="card" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">Chưa có Repo nào được lưu. Bấm <b>+ Lưu Kho</b> hoặc <b>🔬 Mổ Ngay</b> trên Hộp Chờ GitHub phía trên!</div>';
+  }).join('') || '<div class="card" style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">Chưa có Repo nào. Bấm <b>📥 Chờ Duyệt FB (' + inbCnt + ')</b> phía trên để nhặt Repo!</div>';
 
-  var leftCol = '<div class="md-left"><div class="card card-b2" style="padding:10px;"><div class="card-title"><span>🐙 Kho GitHub Repo Đã Lưu (' + filtRepos.length + ')</span></div>' +
-    '<input class="inp" data-in="repoSearch" value="' + escapeHtml(VamState.repoSearch || '') + '" style="margin-bottom:8px;min-height:36px;padding:6px 10px;font-size:12.5px;" placeholder="Tìm tên repo, ngôn ngữ, công dụng...">' + leftCards + '</div></div>';
+  var leftCol = '<div class="md-left"><div class="card card-b2" style="padding:10px;"><div class="card-title"><span>🐙 Kho GitHub Repo (' + filtRepos.length + ')</span></div>' +
+    '<input class="inp" data-in="repoSearch" value="' + escapeHtml(VamState.repoSearch || '') + '" style="margin-bottom:8px;" placeholder="Tìm tên repo, ngôn ngữ, công dụng...">' + leftCards + '</div></div>';
 
   var rightCol = '<div class="md-right">' + (selRec
     ? ('<div class="card card-b2" style="padding:9px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;"><button class="btn btn-sm" data-act="labCloseDetail" data-kind="GITHUB">← Đóng Chi Tiết</button>' + originPillForLab_(selRec, 'GitHub Repo') + '</div>' + renderDeepRecordReader_(selRec, true))
-    : '<div class="card card-b2" style="text-align:center;padding:38px 18px;"><div style="font-size:32px;margin-bottom:8px;">🐙</div><div style="font-weight:900;font-size:15px;">Chọn 1 GitHub Repo bên trái để xem X-Ray chi tiết</div><div style="font-size:13px;color:var(--muted);margin-top:6px;">Hoặc bấm <b>🔬 Mổ Ngay</b> trên bất kỳ thẻ nào ở Hộp Chờ GitHub phía trên để AI đọc trực tiếp cây thư mục &amp; mã nguồn thật!</div></div>') + '</div>';
+    : '<div class="card card-b2" style="text-align:center;padding:34px 16px;"><div style="font-size:30px;margin-bottom:6px;">🐙</div><div style="font-weight:900;font-size:14.5px;">Chọn 1 GitHub Repo bên trái để xem X-Ray &amp; 6 Tab AI</div></div>') + '</div>';
 
-  return topBar + '<div class="md-split wide-left">' + leftCol + rightCol + '</div>';
+  return viewSwitch + '<div class="md-split wide-left">' + leftCol + rightCol + '</div>';
 }
 
 async function handleLabsClick(act, el) {
+  if (typeof handleInboxClick === 'function' && (await handleInboxClick(act, el))) return true;
+  if (act === 'labSetView') {
+    var k = el.getAttribute('data-kind'), v = el.getAttribute('data-val');
+    if (k === 'GITHUB') VamState.repoView = v; else VamState.appView = v;
+    renderApp(); return true;
+  }
   if (act === 'labCleanDupApps') {
-    var ids = String(el.getAttribute('data-ids') || '').split(',').filter(Boolean);
-    if (!ids.length) return true;
-    VamBusy.start('🧹 Đang dọn ' + ids.length + ' bản App trùng cũ (giữ bản Đã mổ AI)...', 5);
+    var ids = String(el.getAttribute('data-ids') || '').split(',').filter(Boolean); if (!ids.length) return true;
+    VamBusy.start('🧹 Đang dọn ' + ids.length + ' bản App trùng cũ...', 5);
     var rCl = await VamApi.post({ mode: 'factory', cmd: 'bulkOp', op: 'trash', recordIds: ids }, 35000);
-    if (rCl && rCl.status === 'ok') { VamState.labAppRec = null; VamBusy.done('✅ Đã xóa ' + ids.length + ' bản App trùng cũ!'); await refreshAllData(); }
+    if (rCl && rCl.status === 'ok') { VamState.labAppRec = null; VamBusy.done('✅ Đã xóa ' + ids.length + ' bản App trùng cũ!'); await refreshAllData(false); }
     else VamBusy.fail((rCl && rCl.message) || 'Lỗi xóa trùng!');
     return true;
   }
-  if (act === 'goB2Sub') { VamState.b2Sub = el.getAttribute('data-sub') || 'apps'; VamState.tab = 'step2'; renderApp(); return true; }
-  if (act === 'labAppCat') { VamState.appCat = el.getAttribute('data-val'); renderApp(); return true; }
-  if (act === 'toggleGhInbox') { VamState.expOpen.ghInbox = (VamState.expOpen.ghInbox === false); renderApp(); return true; }
-  if (act === 'labCloseDetail') {
-    if (el.getAttribute('data-kind') === 'GITHUB') VamState.labRepoRec = null; else VamState.labAppRec = null;
-    renderApp(); return true;
+  if (act === 'goB2Sub') {
+    VamState.b2Sub = el.getAttribute('data-sub') || 'apps';
+    if (el.getAttribute('data-view')) {
+      if (VamState.b2Sub === 'github') VamState.repoView = el.getAttribute('data-view');
+      else VamState.appView = el.getAttribute('data-view');
+    }
+    VamState.tab = 'step2'; renderApp(); return true;
   }
+  if (act === 'labAppCat') { VamState.appCat = el.getAttribute('data-val'); renderApp(); return true; }
+  if (act === 'labCloseDetail') { if (el.getAttribute('data-kind') === 'GITHUB') VamState.labRepoRec = null; else VamState.labAppRec = null; renderApp(); return true; }
   if (act === 'labDismissInb') {
     var dk = el.getAttribute('data-k');
     if (dk && VamState.dismissedInbox.indexOf(dk) === -1) {
       VamState.dismissedInbox.push(dk);
-      try { localStorage.setItem('vam_dismiss_inb', JSON.stringify(VamState.dismissedInbox.slice(-300))); } catch (e) {}
-      VamUI.toast('Đã ẩn link khỏi Hộp Chờ!'); renderApp();
+      try { localStorage.setItem('vam_dismiss_inb', JSON.stringify(VamState.dismissedInbox.slice(-600))); } catch (e) {}
+      if (typeof VamCheckpoint !== 'undefined') VamCheckpoint.schedulePush(false);
+      VamUI.toast('✓ Đã ẩn khỏi Hộp Chờ (đồng bộ PC ↔ Mobile)!'); renderApp();
     }
     return true;
   }
@@ -4273,31 +4525,31 @@ async function handleLabsClick(act, el) {
     if (!urlS) { VamUI.toast('Hãy dán đường link trước!'); return true; }
     var titS = act === 'labQuickSaveInp' ? (extractGitHubSlug_(urlS) || urlS.replace(/^https?:\/\/(www\.)?/i, '').split('/')[0]) : (el.getAttribute('data-title') || urlS);
     var oriS = el.getAttribute('data-origin') || 'Tự thêm';
-    var drw = kind === 'GITHUB' ? 'DRW_GITHUB' : 'DRW_APP_360';
-    var stp = kind === 'GITHUB' ? 'GITHUB' : 'AI_APP';
+    var drw = kind === 'GITHUB' ? 'DRW_GITHUB' : 'DRW_APP_360', stp = kind === 'GITHUB' ? 'GITHUB' : 'AI_APP';
+    VamBusy.start('💾 Đang lưu [' + titS.substring(0, 32) + '] vào Kho...', 4);
     var rSv = await VamApi.post({ mode: 'vault', cmd: 'saveRecord', drawerId: drw, srcType: stp, title: titS, srcUrl: urlS, summary: 'Thu từ ' + oriS + ' — ' + urlS, tags: kind === 'GITHUB' ? 'github' : 'ai-app', meta: { srcName: oriS }, bodyMd: 'Nguồn: ' + oriS + '\nLink: ' + urlS });
-    if (rSv && rSv.status === 'ok') { VamUI.toast('✅ Đã lưu [' + titS + '] vào Kho!'); await refreshAllData(); }
-    else VamUI.toast((rSv && rSv.message) || 'Lỗi lưu!');
+    if (rSv && rSv.status === 'ok') { VamBusy.done('✅ Đã lưu [' + titS.substring(0, 30) + '] & xóa khỏi Hộp Chờ!'); await refreshAllData(false); }
+    else VamBusy.fail((rSv && rSv.message) || 'Lỗi lưu!');
     return true;
   }
   if (act === 'labOpenItem') {
     var rid = el.getAttribute('data-id'), knd = el.getAttribute('data-kind');
     var setDet = function (rec) {
       if (knd === 'GITHUB') VamState.labRepoRec = rec; else VamState.labAppRec = rec;
-      VamState.activeRecord = rec; VamState.readTab = 'overview'; VamState.readVerIdx = -1; trackRecentRecord(rec.id); renderApp();
+      VamState.activeRecord = rec; VamState.readTab = 'overview'; trackRecentRecord(rec.id); renderApp();
     };
     var cached = await VamIDB.get('vam_rec_' + rid);
     if (cached) {
       setDet(cached);
-      VamApi.get('vault', { cmd: 'getDetail', recordId: rid }).then(function (rf) {
+      VamApi.get('vault', { cmd: 'getDetail', recordId: rid }, 25000, true).then(function (rf) {
         if (rf && rf.status === 'ok' && rf.record) { VamIDB.set('vam_rec_' + rid, rf.record); if (VamState.activeRecord && VamState.activeRecord.id === rid) setDet(rf.record); }
       }).catch(function () {});
       return true;
     }
-    VamUI.toast('Đang đọc hồ sơ chi tiết từ Drive...');
+    VamBusy.start('📖 Đang đọc hồ sơ từ Drive...', 4);
     var rD = await VamApi.get('vault', { cmd: 'getDetail', recordId: rid });
-    if (rD && rD.status === 'ok') { VamIDB.set('vam_rec_' + rid, rD.record); setDet(rD.record); }
-    else VamUI.toast((rD && rD.message) || 'Lỗi đọc hồ sơ!');
+    if (rD && rD.status === 'ok') { VamIDB.set('vam_rec_' + rid, rD.record); VamBusy.done('✅ Đã mở hồ sơ!'); setDet(rD.record); }
+    else VamBusy.fail((rD && rD.message) || 'Lỗi đọc hồ sơ!');
     return true;
   }
   return false;
@@ -4664,7 +4916,7 @@ async function handleBrainClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_router.js | VAM CLOUD PRO v3.8 (BLD-20261215-VAM-V3.8)
+// FILE: vam_router.js | VAM CLOUD PRO v3.9 (BLD-20261215-VAM-V3.9)
 // MO TA: Render 4 Buoc Mau & Ngan Keo Ky Thuat ⚙️, Huy hieu Version Top-Trai,
 //        Tim kiem toan cau 🔍, Khay tac vu •••, PWA Install & Event Delegation.
 // =========================================================================
@@ -5043,7 +5295,8 @@ document.addEventListener('input', function (ev) {
   else if (k === 'brainFeynTxt') VamState.brainFeynTxt = ev.target.value;
   else if (k === 'appSearch') { VamState.appSearch = ev.target.value; renderApp(); }
   else if (k === 'repoSearch') { VamState.repoSearch = ev.target.value; renderApp(); }
-  else if (k === 'repoInbSearch') { VamState.repoInbSearch = ev.target.value; renderApp(); }
+  else if (k === 'repoInbSearch') { VamState.repoInbSearch = ev.target.value; VamState.repoInbLimit = 25; renderApp(); }
+  else if (k === 'appInbSearch') { VamState.appInbSearch = ev.target.value; VamState.appInbLimit = 25; renderApp(); }
 });
 document.addEventListener('change', async function (ev) {
   if (typeof handlePhaseCChange === 'function' && (await handlePhaseCChange(ev.target))) return;
