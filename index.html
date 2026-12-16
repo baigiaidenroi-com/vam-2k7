@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.5.2 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.5.3 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -678,7 +678,7 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.5.2</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.5.3</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -695,8 +695,8 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.5.2',
-  VERSION: 'v4.5.2',
+  BUILD_ID: 'BLD-20261216-VAM-V4.5.3',
+  VERSION: 'v4.5.3',
   RELEASE_DATE: '15/12/2026',
   PHASE_LABEL: 'v4.5 FINAL ALL-IN-ONE — Multi-Drive, 4 Tab Clone, Xuyên Đêm 10 Khối, PC Edge >1.8GB & Mục Lục Toàn Kho',
   WHATS_NEW: [
@@ -4409,7 +4409,7 @@ async function handleExpiryClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_channels_ui.js | VAM CLOUD PRO v4.5.2 (BLD-20261216-VAM-V4.5.2)
+// FILE: vam_channels_ui.js | VAM CLOUD PRO v4.5.3 (BLD-20261216-VAM-V4.5.3)
 // MO TA: 1. Tab 📡 Kenh Theo Doi & Chay Xuyen Dem Tat May trong 🟩 Buoc 1.
 //        2. Tab 🌙 Cloud Worker trong ⚙️ Ky Thuat (GH Token, Repo, Groq, Cookie).
 //        3. Thanh Tien Trinh Cloud sieu mong (#vamNightBar) dong bo PC <-> Mobile.
@@ -4549,10 +4549,12 @@ function renderCloudWorkerTechView_() {
   var ns = VamState.nightState;
   if (!ns) {
     setTimeout(function () { loadNightState(false); }, 60);
-    return '<div class="card card-tech" style="text-align:center;padding:22px;color:var(--muted);">⏳ Đang tải cấu hình Cloud Worker...</div>';
+    return '<div class="card card-tech" style="text-align:center;padding:22px;color:var(--muted);font-weight:800;">⏳ Đang tải cấu hình Cloud Worker...<div style="margin-top:10px;"><button class="btn btn-sm btn-primary" data-act="ngReload">🔄 Tải lại ngay</button></div></div>';
   }
   var cfg = ns.cfg || {}, hb = ns.heartbeat || {};
-  return '<div class="card card-tech">' +
+  var expCard = (typeof renderExpiryDashboardCard_ === 'function') ? renderExpiryDashboardCard_() : '';
+  var ghExpPill = (typeof renderExpPill_ === 'function') ? renderExpPill_('ghToken') : '';
+  return expCard + '<div class="card card-tech">' +
       '<div class="card-title"><span>🌙 Cấu Hình Cloud Worker Xuyên Đêm (GitHub Actions + Vercel 0đ)</span><span class="badge ' + (cfg.hasGhToken ? 'b-ok' : 'b-warn') + '">' + (cfg.hasGhToken ? '🟢 Đã gắn GH Token' : '⚠️ Chưa gắn GH Token') + '</span></div>' +
       '<div style="font-size:12.5px;color:var(--muted);margin-bottom:9px;">Cấu hình 1 lần duy nhất để nút trên Web App tự đánh thức máy ảo GitHub Actions chạy tải YouTube / TikTok Slide OCR &amp; sinh 10 Khối Tri Thức xuyên đêm (chạy Event-Driven, không đốt phút trên kho Private). Mọi mã bí mật lưu kín trong <code>ScriptProperties</code>!</div>' +
       '<div style="display:flex;flex-direction:column;gap:8px;">' +
@@ -4560,6 +4562,7 @@ function renderCloudWorkerTechView_() {
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;"><span>🔑 GitHub Personal Access Token (repo + workflow):</span>' + ghExpPill + '</div>' +
         '<input id="cwGhTok" class="inp" type="password" placeholder="' + (cfg.hasGhToken ? '✅ Đã lưu GitHub Token (để trống nếu giữ nguyên)' : 'Dán GitHub Personal Access Token (quyền repo + workflow)') + '">' +
         '<input id="cwGroq" class="inp" type="password" placeholder="' + (cfg.hasGroqKey ? '✅ Đã lưu Groq API Key (Whisper STT siêu tốc 0đ — để trống giữ nguyên)' : 'Dán Groq API Key gsk_... (tùy chọn — giúp bóc băng Whisper nhanh 5x)') + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;font-weight:800;"><span>🍪 YouTube Cookies Base64 (tùy chọn — video 18+):</span>' + ((typeof renderExpPill_ === 'function') ? renderExpPill_('ytCookie') : '') + '</div>' +
         '<textarea id="cwYtCk" class="ta" style="min-height:54px;font-family:monospace;font-size:11.5px;" placeholder="' + (cfg.hasYtCookie ? '✅ Đã lưu YouTube Cookie Base64 (để trống giữ nguyên)' : 'YouTube cookies.txt mã hóa Base64 (tùy chọn — chỉ cần nếu gặp video giới hạn 18+)') + '"></textarea>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
           '<button class="btn btn-primary" data-act="cwSaveCfg">💾 Lưu Cấu Hình Cloud Worker</button>' +
