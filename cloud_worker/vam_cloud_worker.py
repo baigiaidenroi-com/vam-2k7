@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.8.7 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v4.8.8 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -38,10 +38,17 @@ PARALLEL_WORKERS = max(1, min(3, int(os.environ.get("VAM_PARALLEL_WORKERS") or "
 START_TS = time.time()
 
 GEMINI_KEYS: List[str] = []
+GROQ_KEYS_RAW: List[str] = []
 LIVE_KEYS: List[Dict[str, str]] = []  # [{"key": "...", "mode": "v1beta"|"vertex"}]
+LIVE_GROQ_KEYS: List[str] = []
 DEAD_KEY_IDXS = set()
+DEAD_GROQ_IDXS = set()
+GROQ_KEY_CD: Dict[int, float] = {}
+GROQ_RR = 0
 LIVE_DEEP_MODELS: List[str] = []
 LIVE_STT_MODELS: List[str] = []
+LIVE_GROQ_CHAT_MODELS: List[str] = []
+LIVE_GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
 DOMAINS_CFG: Dict[str, Dict[str, str]] = {}
 COOKIE_PATH: Optional[str] = None
 GROQ_COOLDOWN_UNTIL = 0.0
@@ -54,7 +61,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": "VAM Cloud Worker v4.8.7 (3 Luồng Song Song)",
+    "workerName": "VAM Cloud Worker v4.8.8 (3 Luồng Song Song)",
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -225,7 +232,44 @@ def probe_live_keys_and_models() -> None:
         ordered = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemma-3-27b-it"]
     LIVE_DEEP_MODELS = ordered[:10]
     LIVE_STT_MODELS = [m for m in ordered if not m.startswith("gemma-")][:6] or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
-    log(f"[KEYS PROBE] Live={len(LIVE_KEYS)}/{len(GEMINI_KEYS)} (v1beta={sum(1 for x in LIVE_KEYS if x['mode']=='v1beta')}, vertex={sum(1 for x in LIVE_KEYS if x['mode']=='vertex')}) | DeepModels={LIVE_DEEP_MODELS[:6]}")
+    # Soi song song toan bo dan Groq Keys (/openai/v1/models) & tu do model song!
+    global LIVE_GROQ_KEYS, LIVE_GROQ_CHAT_MODELS, LIVE_GROQ_WHISPER_MODEL
+    LIVE_GROQ_KEYS = []
+    groq_found: List[str] = []
+    g_lock = threading.Lock()
+
+    def test_one_groq(gk: str) -> Optional[str]:
+        k = str(gk or "").strip()
+        if not k:
+            return None
+        try:
+            rg = requests.get("https://api.groq.com/openai/v1/models", headers={"Authorization": f"Bearer {k}"}, timeout=10)
+            if rg.status_code == 200:
+                with g_lock:
+                    for item in (rg.json().get("data") or []):
+                        mid = str((item or {}).get("id") or "").strip()
+                        if mid and mid not in groq_found:
+                            groq_found.append(mid)
+                return k
+        except Exception:
+            pass
+        return None
+
+    if GROQ_KEYS_RAW:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(GROQ_KEYS_RAW))) as exg:
+            for rk in exg.map(test_one_groq, GROQ_KEYS_RAW):
+                if rk:
+                    LIVE_GROQ_KEYS.append(rk)
+    g_chat_cands = [m for m in groq_found if not re.search(r"whisper|guard|tts|playai|orpheus|embed|distil", m, re.I)]
+    g_prefs = ["llama-3.3-70b-versatile", "meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct", "openai/gpt-oss-120b", "qwen/qwen3-32b", "llama-3.1-8b-instant"]
+    LIVE_GROQ_CHAT_MODELS = [m for m in g_prefs if m in g_chat_cands] + [m for m in g_chat_cands if m not in g_prefs]
+    if not LIVE_GROQ_CHAT_MODELS:
+        LIVE_GROQ_CHAT_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    if "whisper-large-v3-turbo" in groq_found:
+        LIVE_GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
+    elif "whisper-large-v3" in groq_found:
+        LIVE_GROQ_WHISPER_MODEL = "whisper-large-v3"
+    log(f"[KEYS PROBE] Gemini Live={len(LIVE_KEYS)}/{len(GEMINI_KEYS)} | Groq Live={len(LIVE_GROQ_KEYS)}/{len(GROQ_KEYS_RAW)} | Deep={LIVE_DEEP_MODELS[:4]} | GroqChat={LIVE_GROQ_CHAT_MODELS[:3]}")
 
 
 def gemini_endpoint_for_entry(entry: Dict[str, str], mod: str) -> str:
@@ -292,27 +336,45 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     last_err = f"{mod} HTTP {r.status_code}" + (f" ({err_snip})" if err_snip else "")
                 except Exception as e:
                     last_err = f"{mod}: {str(e)[:60]}"
-    if kind == "DEEP" and GROQ_API_KEY:
+    if kind == "DEEP" and LIVE_GROQ_KEYS:
+        global GROQ_RR
         txt_p = "\n\n".join(str(p.get("text") or "") for p in parts if "text" in p).strip()
-        try:
-            rg = requests.post(
-                "https://api.groq.com/openai/v1/chat/completions",
-                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-                json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": txt_p[:24000]}], "temperature": 0.3, "max_tokens": 6144},
-                timeout=80,
-            )
-            if rg.status_code == 200:
-                gtxt = str((((rg.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or "").strip()
-                if gtxt:
-                    return True, gtxt, "groq/llama-3.3-70b"
-        except Exception as eg:
-            last_err = f"{last_err} | Groq: {str(eg)[:50]}"
+        gn = len(LIVE_GROQ_KEYS)
+        for gmod in LIVE_GROQ_CHAT_MODELS[:4]:
+            for _ in range(gn):
+                with AI_LOCK:
+                    gi = GROQ_RR % gn
+                    GROQ_RR = (GROQ_RR + 1) % gn
+                    g_dead = gi in DEAD_GROQ_IDXS
+                    g_cd = GROQ_KEY_CD.get(gi, 0)
+                if g_dead or g_cd > time.time():
+                    continue
+                try:
+                    rg = requests.post(
+                        "https://api.groq.com/openai/v1/chat/completions",
+                        headers={"Authorization": f"Bearer {LIVE_GROQ_KEYS[gi]}", "Content-Type": "application/json"},
+                        json={"model": gmod, "messages": [{"role": "user", "content": txt_p[:24000]}], "temperature": 0.3, "max_tokens": 6144},
+                        timeout=80,
+                    )
+                    if rg.status_code == 200:
+                        gtxt = str((((rg.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or "").strip()
+                        if gtxt:
+                            return True, gtxt, f"groq/{gmod}"
+                    elif rg.status_code == 429:
+                        with AI_LOCK:
+                            GROQ_KEY_CD[gi] = time.time() + 70
+                    elif rg.status_code == 401:
+                        with AI_LOCK:
+                            DEAD_GROQ_IDXS.add(gi)
+                    last_err = f"groq/{gmod} HTTP {rg.status_code}"
+                except Exception as eg:
+                    last_err = f"groq/{gmod}: {str(eg)[:50]}"
     return False, last_err, ""
 
 
 def transcribe_groq(media_path: str, work_dir: str) -> str:
-    global GROQ_COOLDOWN_UNTIL
-    if not GROQ_API_KEY or time.time() < GROQ_COOLDOWN_UNTIL:
+    global GROQ_RR
+    if not LIVE_GROQ_KEYS:
         return ""
     sdir = os.path.join(work_dir, "gsegs")
     os.makedirs(sdir, exist_ok=True)
@@ -321,28 +383,45 @@ def transcribe_groq(media_path: str, work_dir: str) -> str:
     if subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE).returncode != 0:
         return ""
     lines: List[str] = []
+    gn = len(LIVE_GROQ_KEYS)
     for idx, sp in enumerate(sorted(glob.glob(os.path.join(sdir, "s_*.mp3")))):
-        try:
-            with open(sp, "rb") as af:
-                r = requests.post(
-                    "https://api.groq.com/openai/v1/audio/transcriptions",
-                    headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
-                    files={"file": (os.path.basename(sp), af, "audio/mpeg")},
-                    data={"model": "whisper-large-v3-turbo", "response_format": "verbose_json", "temperature": "0"},
-                    timeout=75,
-                )
-            if r.status_code == 200:
-                d = r.json()
-                for sg in (d.get("segments") or []):
-                    t = str(sg.get("text") or "").strip()
-                    if t:
-                        lines.append(f"[{format_ts(idx * 1080 + float(sg.get('start') or 0))}] {t}")
-                if not d.get("segments") and d.get("text"):
-                    lines.append(f"[{format_ts(idx * 1080)}] {str(d['text']).strip()}")
-            elif r.status_code == 429:
-                GROQ_COOLDOWN_UNTIL = time.time() + 120
-                return ""
-        except Exception:
+        seg_ok = False
+        for _ in range(gn):
+            with AI_LOCK:
+                gi = GROQ_RR % gn
+                GROQ_RR = (GROQ_RR + 1) % gn
+                g_dead = gi in DEAD_GROQ_IDXS
+                g_cd = GROQ_KEY_CD.get(gi, 0)
+            if g_dead or g_cd > time.time():
+                continue
+            try:
+                with open(sp, "rb") as af:
+                    r = requests.post(
+                        "https://api.groq.com/openai/v1/audio/transcriptions",
+                        headers={"Authorization": f"Bearer {LIVE_GROQ_KEYS[gi]}"},
+                        files={"file": (os.path.basename(sp), af, "audio/mpeg")},
+                        data={"model": LIVE_GROQ_WHISPER_MODEL, "response_format": "verbose_json", "temperature": "0"},
+                        timeout=75,
+                    )
+                if r.status_code == 200:
+                    d = r.json()
+                    for sg in (d.get("segments") or []):
+                        t = str(sg.get("text") or "").strip()
+                        if t:
+                            lines.append(f"[{format_ts(idx * 1080 + float(sg.get('start') or 0))}] {t}")
+                    if not d.get("segments") and d.get("text"):
+                        lines.append(f"[{format_ts(idx * 1080)}] {str(d['text']).strip()}")
+                    seg_ok = True
+                    break
+                elif r.status_code == 429:
+                    with AI_LOCK:
+                        GROQ_KEY_CD[gi] = time.time() + 90
+                elif r.status_code == 401:
+                    with AI_LOCK:
+                        DEAD_GROQ_IDXS.add(gi)
+            except Exception:
+                continue
+        if not seg_ok:
             return ""
     return "\n".join(lines).strip()
 
@@ -550,7 +629,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                         pass
             else:
                 fmt = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/best" if save_mp4 else "ba[ext=m4a]/ba/best"
-                profiles = [("tv_embedded,android_vr", False), ("ios,web_safari", False), ("mweb,web", True)]
+                profiles = [("web,mweb", True), ("tv,ios", True), ("tv_embedded,android_vr", False)] if (COOKIE_PATH and os.path.isfile(COOKIE_PATH)) else [("tv_embedded,android_vr", False), ("ios,web_safari", False), ("mweb,web", False)]
                 for prof, use_ck in profiles:
                     cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*", "-f", fmt, "-o", out_t, "--extractor-args", f"youtube:player_client={prof}"]
                     if HAS_DENO:
@@ -596,7 +675,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
 
         if len(transcript.split()) < 8:
             if re.search(r"Sign in to confirm|bot|cookies|age|members-only", last_yt_err, re.I):
-                return False, "", "🔒 YouTube chặn IP Cloud (cần dán YouTube Cookie Base64 ở ⚙️→🌙 Cloud Worker)"
+                return False, "", ("🔒 YouTube Cookie đã hết hạn/bị xoay — xuất lại từ Edge InPrivate & dán vào ⚙️→🌙 Cloud Worker" if COOKIE_PATH else "🔒 Chưa có YouTube Cookie Base64 ở ⚙️→🌙 Cloud Worker")
             return False, "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
 
         on_stage("🧠 AI tổng hợp 10 Khối")
@@ -742,7 +821,7 @@ def trigger_self_chain() -> None:
 
 
 def main() -> None:
-    global GEMINI_KEYS, GROQ_API_KEY, DOMAINS_CFG, COOKIE_PATH, POT_ALIVE, STOP_HB
+    global GEMINI_KEYS, GROQ_API_KEY, GROQ_KEYS_RAW, DOMAINS_CFG, COOKIE_PATH, POT_ALIVE, STOP_HB
     if not GAS_URL or not SYNC_SECRET:
         log("[ERROR] Thieu VAM_GAS_EXEC_URL hoac VAM_SYNC_SECRET trong GitHub Secrets!")
         sys.exit(1)
@@ -755,7 +834,12 @@ def main() -> None:
             log("[HINT] Ban dang dan nham Link /exec cua Gmail phu vao VAM_GAS_EXEC_URL! Hay doi sang Link /exec cua VAM CHINH!")
         sys.exit(1)
     GEMINI_KEYS = pool.get("geminiKeys") or []
-    GROQ_API_KEY = GROQ_API_KEY or str(pool.get("groqKey") or "")
+    raw_g = list(pool.get("groqKeys") or [])
+    for extra_g in (str(pool.get("groqKey") or "").strip(), GROQ_API_KEY):
+        if extra_g and extra_g not in raw_g:
+            raw_g.append(extra_g)
+    GROQ_KEYS_RAW = [x for x in raw_g if x]
+    GROQ_API_KEY = GROQ_KEYS_RAW[0] if GROQ_KEYS_RAW else "" 
     DOMAINS_CFG = pool.get("domains") or {}
     yt_b64 = str(pool.get("ytCookieB64") or "").strip()
     if yt_b64:
@@ -766,7 +850,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v4.8.7 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v4.8.8 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:

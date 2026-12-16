@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.8.7 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.8.8 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -756,7 +756,7 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.7</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.8</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -773,8 +773,8 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.8.7',
-  VERSION: 'v4.8.7',
+  BUILD_ID: 'BLD-20261216-VAM-V4.8.8',
+  VERSION: 'v4.8.8',
   RELEASE_DATE: '16/12/2026',
   PHASE_LABEL: 'v4.8.1 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
   WHATS_NEW: [
@@ -1992,7 +1992,7 @@ function renderKhMatrix_(keys, models) {
     }).join('');
     var liveCls = k.liveCount > 0 ? 'b-ok' : (k.probedCount > 0 ? 'b-err' : '');
     return '<tr><td style="text-align:left;white-space:nowrap;"><b>#' + k.idx + '</b> ' + escapeHtml(k.gmail) + '<br><small style="color:var(--muted);">' + escapeHtml(k.provider + ' • ' + k.masked) + ' • ' + k.callsToday + ' lượt</small></td>' +
-      tds + '<td><span class="badge ' + liveCls + '">' + k.liveCount + '/' + showMods.length + '</span></td></tr>';
+      tds + '<td><span class="badge ' + liveCls + '">' + k.liveCount + '/' + (k.provider === 'GEMINI' ? showMods.length : 1) + '</span></td></tr>';
   }).join('') || '<tr><td colspan="' + (showMods.length + 2) + '" style="padding:20px;color:var(--muted);">Chưa có API Key nào! Chuyển sang tab "Quản Lý &amp; Thêm Key" để dán dàn Gmail | API Key của bạn.</td></tr>';
 
   return '<div class="card">' +
@@ -2053,7 +2053,7 @@ function renderKhManage_(keys, models, prefModel) {
 async function runLiveMatrixProbe() {
   if (!VamState.keyHub || !VamState.keyHub.count) { VamUI.toast('Chưa có Key nào để soi!'); return; }
   VamState.khProbing = true; VamState.khSubTab = 'matrix';
-  var total = VamState.keyHub.count, batchSize = 6, offsets = [];
+  var total = VamState.keyHub.count, batchSize = 4, offsets = [];
   for (var o = 0; o < total; o += batchSize) offsets.push(o);
   var doneBatches = 0, tStart = Date.now();
   VamState.khProbePct = 10; if (typeof VamBusy !== 'undefined') VamBusy.start('⚡ Đang soi song song ' + total + ' API Key × 7 Model...', 7);
@@ -2065,9 +2065,9 @@ async function runLiveMatrixProbe() {
       var wave = offsets.slice(g, g + 3);
       await Promise.all(wave.map(async function (off) {
         var r = null;
-        try { r = await VamApi.post({ mode: 'keyHub', cmd: 'probeBatch', offset: off, batchSize: batchSize }, 45000); }
+        try { r = await VamApi.post({ mode: 'keyHub', cmd: 'probeBatch', offset: off, batchSize: batchSize }, 65000); }
         catch (e1) {
-          try { r = await VamApi.post({ mode: 'keyHub', cmd: 'probeBatch', offset: off, batchSize: batchSize }, 45000); } catch (e2) {}
+          try { r = await VamApi.post({ mode: 'keyHub', cmd: 'probeBatch', offset: off, batchSize: batchSize }, 65000); } catch (e2) {}
         }
         doneBatches++;
         VamState.khProbePct = Math.min(96, Math.round((doneBatches / offsets.length) * 100));

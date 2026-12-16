@@ -8,7 +8,7 @@
  *   - Ho tro: health | discover_models | generate_10blocks | wake_worker | gemini_raw
  * =========================================================================
  */
-const POOL = { keys: [], groqKey: '', ghRepo: '', loadedAt: 0 };
+const POOL = { keys: [], groqKey: '', groqKeys: [], ghRepo: '', loadedAt: 0 };
 const COOLDOWN = new Map();
 const DEAD_KEYS = new Set();
 const DEAD_MODS = new Map();
@@ -34,7 +34,7 @@ async function ensurePool(gasUrl, syncSecret, force) {
   const r = await postGas(gasUrl, { mode: 'nightWorker', cmd: 'fetchPool', syncSecret: syncSecret }, 20000);
   if (r && r.status === 'ok' && Array.isArray(r.geminiKeys) && r.geminiKeys.length) {
     POOL.keys = r.geminiKeys.map((k) => String(k || '').trim()).filter(Boolean);
-    POOL.groqKey = String(r.groqKey || process.env.GROQ_API_KEY || '').trim();
+    POOL.groqKeys = Array.isArray(r.groqKeys) ? r.groqKeys.filter(Boolean) : []; POOL.groqKey = String(r.groqKey || POOL.groqKeys[0] || process.env.GROQ_API_KEY || '').trim(); if (POOL.groqKey && POOL.groqKeys.indexOf(POOL.groqKey) === -1) POOL.groqKeys.unshift(POOL.groqKey);
     POOL.ghRepo = String(r.ghRepo || process.env.VAM_GH_REPO || 'baigiaidenroi-com/vam-2k7').trim();
     POOL.loadedAt = Date.now();
     return true;
