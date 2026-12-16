@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.8.9 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.9.0 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -756,7 +756,7 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.9</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.9.0</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -773,8 +773,8 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.8.9',
-  VERSION: 'v4.8.9',
+  BUILD_ID: 'BLD-20261216-VAM-V4.9.0',
+  VERSION: 'v4.9.0',
   RELEASE_DATE: '16/12/2026',
   PHASE_LABEL: 'v4.8.1 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
   WHATS_NEW: [
@@ -6673,8 +6673,9 @@ async function handleB2StudioClick(act, el) {
     var tF = el.getAttribute('data-tab') || 'video';
     VamBusy.start('⚡ Đang đồng bộ & đánh thức xử lý...', 5);
     if (tF === 'video') {
-      await VamApi.post({ mode: 'night', cmd: 'wakeWorker', reason: 'b2_fix_all' }, 25000).catch(function () {});
-      if (typeof loadNightState === 'function') await loadNightState(false);
+      var rFa = await VamApi.post({ mode: 'night', cmd: 'retryAllFailed' }, 25000).catch(function () { return null; });
+      if (rFa && rFa.state) VamState.nightState = rFa.state;
+      else if (typeof loadNightState === 'function') await loadNightState(false);
     }
     await refreshAllData(false);
     VamBusy.done('✅ Đã đồng bộ & đánh thức toàn bộ hàng đợi!'); renderApp(); return true;

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.8.9 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v4.9.0 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -63,7 +63,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": ("VAM PC Edge Worker v4.8.9 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.8.9 (3 Luồng Song Song)"),
+    "workerName": ("VAM PC Edge Worker v4.9.0 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.9.0 (3 Luồng Song Song)"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -336,7 +336,7 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
         if ok_g:
             return True, txt_g, mod_g
     global RR_IDX
-    models = LIVE_STT_MODELS if kind == "STT" else LIVE_DEEP_MODELS
+    models = LIVE_STT_MODELS if kind in ("STT", "YT_DIRECT") else LIVE_DEEP_MODELS
     if not models:
         models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
     pool = LIVE_KEYS
@@ -364,7 +364,7 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     "generationConfig": {"temperature": 0.0 if kind == "STT" else 0.3, "maxOutputTokens": 4096 if is_gemma else max_tokens},
                 }
                 try:
-                    r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=95)
+                    r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=(165 if kind == "YT_DIRECT" else 95))
                     if r.status_code == 200:
                         pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
                         txt = "".join(str(p.get("text") or "") for p in pts if not p.get("thought")).strip()
@@ -538,9 +538,7 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
         return f"TikTok {ch}", ch, ([{"id": hashlib.md5(u.encode()).hexdigest()[:12], "url": u, "title": f"TikTok {ch}", "channel": ch}] if is_single else [])
 
     cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "25"]
-    if LOCAL_EDGE_MODE:
-        cmd += ["--cookies-from-browser", "edge"]
-    elif COOKIE_PATH and os.path.isfile(COOKIE_PATH):
+    if not LOCAL_EDGE_MODE and COOKIE_PATH and os.path.isfile(COOKIE_PATH):
         cmd += ["--cookies", COOKIE_PATH]
     cmd.append(u)
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=65)
@@ -659,12 +657,15 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             else:
                 fmt = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/best" if save_mp4 else "ba[ext=m4a]/ba/best"
                 if LOCAL_EDGE_MODE:
-                    profiles = [("web,mweb", True), ("tv_embedded,android_vr", False)]
+                    # Tren IP nha PC: chay yt-dlp sach KHONG cookie truoc (tranh loi DPAPI khoa DB Edge!), chi dung Edge cuoi cung!
+                    profiles = [("", False), ("ios,web_safari", False), ("web,mweb", True)]
                 else:
-                    time.sleep(random.uniform(1.2, 3.0))
-                    profiles = [("web,mweb", True), ("tv,ios", True), ("tv_embedded,android_vr", False)] if (COOKIE_PATH and os.path.isfile(COOKIE_PATH)) else [("tv_embedded,android_vr", False), ("ios,web_safari", False), ("mweb,web", False)]
+                    time.sleep(random.uniform(0.8, 2.0))
+                    profiles = [("", False), ("ios,web_safari", False), ("web,mweb", True)] if (COOKIE_PATH and os.path.isfile(COOKIE_PATH)) else [("", False), ("ios,web_safari", False)]
                 for prof, use_ck in profiles:
-                    cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*", "-f", fmt, "-o", out_t, "--extractor-args", f"youtube:player_client={prof}"]
+                    cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*", "-f", fmt, "-o", out_t]
+                    if prof:
+                        cmd += ["--extractor-args", f"youtube:player_client={prof}"]
                     if HAS_DENO:
                         cmd += ["--js-runtimes", "deno", "--remote-components", "ejs:github"]
                     if POT_ALIVE and not LOCAL_EDGE_MODE:
@@ -708,24 +709,47 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             safe_fn = re.sub(r"[^A-Za-z0-9._-]+", "_", vtitle)[:55] + os.path.splitext(media_file)[1]
             drive_mp4_url = upload_drive_resumable(media_file, safe_fn)
 
-        if len(transcript.split()) < 8:
-            if re.search(r"Sign in to confirm|bot|cookies|age|members-only", last_yt_err, re.I):
-                return False, "", ("🔒 YouTube Cookie đã hết hạn/bị xoay — xuất lại từ Edge InPrivate & dán vào ⚙️→🌙 Cloud Worker" if COOKIE_PATH else "🔒 Chưa có YouTube Cookie Base64 ở ⚙️→🌙 Cloud Worker")
-            return False, "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
-
-        use_groq_first = (slot_id == 3 and len(LIVE_GROQ_KEYS) >= 2)
-        on_stage("🧠 AI 10 Khối (Groq)" if use_groq_first else "🧠 AI 10 Khối (Gemini)")
         dom = DOMAINS_CFG.get(domain_code) or {"lbl": "Tri Thức Tổng Hợp", "blocks": "5. Khung tư duy | 6. Cơ chế | 7. Ví dụ | 8. Phản biện | 9. Checklist | 10. Active Recall"}
-        prompt = "\n".join([
-            "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Chuyển bản bóc băng sau thành trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
-            f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom.get("lbl")}',
-            "4 KHỐI NỀN: 1. Tóm tắt 30 giây & Điểm Mật Độ (/100) | 2. Bản đồ Ý chính theo mốc | 3. Tài nguyên, Công cụ & Link | 4. Kế hoạch Hành động 3 bước.",
-            f'6 KHỐI CHUYÊN NGÀNH: {dom.get("blocks")}',
-            "\n=== BẢN BÓC BĂNG GỐC ===\n" + transcript[:30000],
-        ])
-        ok_ai, md_10, mod_used = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=8192, prefer_groq=use_groq_first)
-        if not ok_ai:
-            return False, "", f"Lỗi AI 10 Khối: {md_10}"
+        md_10, mod_used = "", ""
+
+        if len(transcript.split()) < 8:
+            # TANG 3 (ZERO-BLOCK): Gui THANG link YouTube cho Gemini doc truc tiep tren may chu Google (0 can Cookie, 0 bi chan IP Cloud!)
+            if not is_tiktok(vurl) and len(vid) == 11 and LIVE_KEYS:
+                on_stage("⚡ Gemini đọc thẳng YouTube")
+                yt_canonical = f"https://www.youtube.com/watch?v={vid}"
+                direct_prompt = "\n".join([
+                    "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Hãy XEM & NGHE trực tiếp video YouTube đính kèm và xuất trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
+                    f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom.get("lbl")}',
+                    "4 KHỐI NỀN: 1. Tóm tắt 30 giây & Điểm Mật Độ (/100) | 2. Bản đồ Ý chính theo mốc thời gian | 3. Tài nguyên, Công cụ, Code & Link nhắc trong video | 4. Kế hoạch Hành động 3 bước.",
+                    f'6 KHỐI CHUYÊN NGÀNH: {dom.get("blocks")}',
+                    "Lưu ý: Bám sát nội dung thực tế trong video, ghi rõ câu lệnh / kiến trúc / tên công cụ chính xác."
+                ])
+                ok_d, md_d, mod_d = call_gemini_smart(
+                    [{"fileData": {"fileUri": yt_canonical, "mimeType": "video/mp4"}}, {"text": direct_prompt}],
+                    kind="YT_DIRECT", max_tokens=8192, prefer_groq=False
+                )
+                if ok_d and len(md_d.strip()) > 220:
+                    md_10, mod_used = md_d, f"{mod_d} (YT-Direct)"
+                    transcript = "(Đã phân tích trực tiếp từ YouTube qua Gemini Native Video Engine — không cần tải audio)"
+                else:
+                    return False, "", f"Không tải được YT ({last_yt_err or 'IP/Cookie'}) · Gemini YT-Direct: {mod_d or md_d[:90]}"
+            else:
+                if re.search(r"Sign in to confirm|bot|cookies|age|members-only", last_yt_err, re.I):
+                    return False, "", ("🔒 YouTube Cookie hết hạn/bị chặn — dùng PC Edge 1-Click hoặc thay Cookie mới" if COOKIE_PATH else "🔒 Chưa có YouTube Cookie Base64")
+                return False, "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
+        else:
+            use_groq_first = (slot_id == 3 and len(LIVE_GROQ_KEYS) >= 2)
+            on_stage("🧠 AI 10 Khối (Groq)" if use_groq_first else "🧠 AI 10 Khối (Gemini)")
+            prompt = "\n".join([
+                "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Chuyển bản bóc băng sau thành trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
+                f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom.get("lbl")}',
+                "4 KHỐI NỀN: 1. Tóm tắt 30 giây & Điểm Mật Độ (/100) | 2. Bản đồ Ý chính theo mốc | 3. Tài nguyên, Công cụ & Link | 4. Kế hoạch Hành động 3 bước.",
+                f'6 KHỐI CHUYÊN NGÀNH: {dom.get("blocks")}',
+                "\n=== BẢN BÓC BĂNG GỐC ===\n" + transcript[:30000],
+            ])
+            ok_ai, md_10, mod_used = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=8192, prefer_groq=use_groq_first)
+            if not ok_ai:
+                return False, "", f"Lỗi AI 10 Khối: {md_10}"
 
         on_stage("💾 Lưu hồ sơ vào Drive")
         sv = call_gas("push10Block", {
@@ -886,12 +910,12 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v4.8.9 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v4.9.0 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
         while rem_sec() > 280:
-            cl = call_gas("claimNext")
+            cl = call_gas("claimNext", {"includeError": True} if LOCAL_EDGE_MODE else None)
             if cl.get("claimed") and cl.get("task"):
                 set_hb(isWarmStandby=False)
                 if run_task(cl["task"]):
