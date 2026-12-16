@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.9.0 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v4.9.1 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -45,7 +45,7 @@ LIVE_KEYS: List[Dict[str, str]] = []  # [{"key": "...", "mode": "v1beta"|"vertex
 LIVE_GROQ_KEYS: List[str] = []
 DEAD_KEY_IDXS = set()
 DEAD_GROQ_IDXS = set()
-GROQ_KEY_CD: Dict[int, float] = {}
+GROQ_KEY_CD: Dict[Tuple[int, str], float] = {}
 GROQ_RR = 0
 LIVE_DEEP_MODELS: List[str] = []
 LIVE_STT_MODELS: List[str] = []
@@ -63,7 +63,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": ("VAM PC Edge Worker v4.9.0 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.9.0 (3 Luồng Song Song)"),
+    "workerName": ("VAM PC Edge Worker v4.9.1 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.9.1 (3 Luồng Song Song)"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -293,38 +293,55 @@ def gemini_endpoint_for_entry(entry: Dict[str, str], mod: str) -> str:
 
 
 def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> Tuple[bool, str, str]:
+    """Xoay vong chuan MedFlow tren TOAN BO 8+ Key Groq song x cac Model Groq song (per key+model cooldown)."""
     global GROQ_RR
     if not LIVE_GROQ_KEYS:
         return False, "Chưa có Groq Key sống", ""
     txt_p = "\n\n".join(str(p.get("text") or "") for p in parts if "text" in p).strip()
     gn, last_g = len(LIVE_GROQ_KEYS), "Groq chạm hạn mức"
-    for gmod in LIVE_GROQ_CHAT_MODELS[:4]:
+    for gmod in LIVE_GROQ_CHAT_MODELS[:5]:
+        # Gioi han prompt vua khop TPM free tier Groq (12K TPM -> ~18.000 ky tu an toan!)
+        cap_chars = 16000 if "70b" in gmod or "120b" in gmod else 22000
         for _ in range(gn):
             with AI_LOCK:
                 gi = GROQ_RR % gn
                 GROQ_RR = (GROQ_RR + 1) % gn
                 g_dead = gi in DEAD_GROQ_IDXS
-                g_cd = GROQ_KEY_CD.get(gi, 0)
+                g_cd = GROQ_KEY_CD.get((gi, gmod), 0)
             if g_dead or g_cd > time.time():
                 continue
             try:
                 rg = requests.post(
                     "https://api.groq.com/openai/v1/chat/completions",
                     headers={"Authorization": f"Bearer {LIVE_GROQ_KEYS[gi]}", "Content-Type": "application/json"},
-                    json={"model": gmod, "messages": [{"role": "user", "content": txt_p[:24000]}], "temperature": 0.3, "max_tokens": max_tokens},
+                    json={"model": gmod, "messages": [{"role": "user", "content": txt_p[:cap_chars]}], "temperature": 0.3, "max_tokens": min(4096, max_tokens)},
                     timeout=80,
                 )
                 if rg.status_code == 200:
                     gtxt = str((((rg.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or "").strip()
                     if gtxt:
-                        return True, gtxt, f"groq/{gmod}"
+                        return True, gtxt, f"groq#{gi+1}/{gmod}"
                 elif rg.status_code == 429:
+                    wait_s = 65
+                    try:
+                        ra = float(rg.headers.get("retry-after") or 0)
+                        if ra > 0:
+                            wait_s = min(300, max(35, ra + 3))
+                    except Exception:
+                        pass
                     with AI_LOCK:
-                        GROQ_KEY_CD[gi] = time.time() + 70
-                elif rg.status_code == 401:
+                        GROQ_KEY_CD[(gi, gmod)] = time.time() + wait_s
+                elif rg.status_code == 413:
+                    # Request too large for this model's TPM -> thu model khac
+                    with AI_LOCK:
+                        GROQ_KEY_CD[(gi, gmod)] = time.time() + 120
+                elif rg.status_code in (401, 403):
                     with AI_LOCK:
                         DEAD_GROQ_IDXS.add(gi)
-                last_g = f"groq/{gmod} HTTP {rg.status_code}"
+                elif rg.status_code == 404:
+                    with AI_LOCK:
+                        GROQ_KEY_CD[(gi, gmod)] = time.time() + 1800
+                last_g = f"groq#{gi+1}/{gmod} HTTP {rg.status_code}"
             except Exception as eg:
                 last_g = f"groq/{gmod}: {str(eg)[:50]}"
     return False, last_g, ""
@@ -418,7 +435,7 @@ def transcribe_groq(media_path: str, work_dir: str) -> str:
                 gi = GROQ_RR % gn
                 GROQ_RR = (GROQ_RR + 1) % gn
                 g_dead = gi in DEAD_GROQ_IDXS
-                g_cd = GROQ_KEY_CD.get(gi, 0)
+                g_cd = GROQ_KEY_CD.get((gi, "whisper"), 0)
             if g_dead or g_cd > time.time():
                 continue
             try:
@@ -442,7 +459,7 @@ def transcribe_groq(media_path: str, work_dir: str) -> str:
                     break
                 elif r.status_code == 429:
                     with AI_LOCK:
-                        GROQ_KEY_CD[gi] = time.time() + 90
+                        GROQ_KEY_CD[(gi, "whisper")] = time.time() + 75
                 elif r.status_code == 401:
                     with AI_LOCK:
                         DEAD_GROQ_IDXS.add(gi)
@@ -537,10 +554,7 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
             pass
         return f"TikTok {ch}", ch, ([{"id": hashlib.md5(u.encode()).hexdigest()[:12], "url": u, "title": f"TikTok {ch}", "channel": ch}] if is_single else [])
 
-    cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "25"]
-    if not LOCAL_EDGE_MODE and COOKIE_PATH and os.path.isfile(COOKIE_PATH):
-        cmd += ["--cookies", COOKIE_PATH]
-    cmd.append(u)
+    cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "25", u]
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=65)
     s = (p.stdout or "").strip()
     jp = s.find("{")
@@ -657,11 +671,15 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             else:
                 fmt = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/best" if save_mp4 else "ba[ext=m4a]/ba/best"
                 if LOCAL_EDGE_MODE:
-                    # Tren IP nha PC: chay yt-dlp sach KHONG cookie truoc (tranh loi DPAPI khoa DB Edge!), chi dung Edge cuoi cung!
-                    profiles = [("", False), ("ios,web_safari", False), ("web,mweb", True)]
+                    # Chuan MedFlow tren IP nha PC: android -> android_vr -> mac dinh sach -> ios -> Edge cookie cuoi cung!
+                    profiles = [("android", False), ("android_vr", False), ("", False), ("ios,web_safari", False), ("web,mweb", True)]
                 else:
-                    time.sleep(random.uniform(0.8, 2.0))
-                    profiles = [("", False), ("ios,web_safari", False), ("web,mweb", True)] if (COOKIE_PATH and os.path.isfile(COOKIE_PATH)) else [("", False), ("ios,web_safari", False)]
+                    # Chuan MedFlow tren GitHub Actions: thu android + android_vr + ios + PO Token KHONG COOKIE truoc
+                    # (tranh Cookie cu het han lam YouTube tra 'Video unavailable'!), chi dung Cookie o tang cuoi!
+                    time.sleep(random.uniform(0.7, 1.8))
+                    profiles = [("android", False), ("android_vr", False), ("ios,web_safari", False), ("mweb,web", False)]
+                    if COOKIE_PATH and os.path.isfile(COOKIE_PATH):
+                        profiles.append(("web,mweb", True))
                 for prof, use_ck in profiles:
                     cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*", "-f", fmt, "-o", out_t]
                     if prof:
@@ -738,8 +756,8 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                     return False, "", ("🔒 YouTube Cookie hết hạn/bị chặn — dùng PC Edge 1-Click hoặc thay Cookie mới" if COOKIE_PATH else "🔒 Chưa có YouTube Cookie Base64")
                 return False, "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
         else:
-            use_groq_first = (slot_id == 3 and len(LIVE_GROQ_KEYS) >= 2)
-            on_stage("🧠 AI 10 Khối (Groq)" if use_groq_first else "🧠 AI 10 Khối (Gemini)")
+            use_groq_first = len(LIVE_GROQ_KEYS) >= 1
+            on_stage("🧠 AI 10 Khối (Groq 8-Key)" if use_groq_first else "🧠 AI 10 Khối (Gemini)")
             prompt = "\n".join([
                 "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Chuyển bản bóc băng sau thành trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
                 f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom.get("lbl")}',
@@ -910,7 +928,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v4.9.0 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v4.9.1 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:

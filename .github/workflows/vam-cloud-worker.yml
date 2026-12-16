@@ -97,7 +97,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           POT_SERVER_URL: 'http://127.0.0.1:4416'
           VAM_MAX_RUNTIME_SEC: '2500'
-          VAM_WARM_STANDBY_SEC: '90'
+          VAM_WARM_STANDBY_SEC: '45'
         run: |
           export PATH="$HOME/.cache/vam-venv/bin:$PATH"
           "$HOME/.cache/vam-venv/bin/python" cloud_worker/vam_cloud_worker.py
