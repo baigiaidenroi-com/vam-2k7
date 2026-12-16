@@ -1,0 +1,103 @@
+name: "VAM Cloud Pro v4.4 Overnight Worker (YouTube + TikTok Slide OCR + 10-Block Multi-Domain AI)"
+
+on:
+  repository_dispatch:
+    types: [vam-wake-worker]
+  workflow_dispatch:
+    inputs:
+      trigger_reason:
+        description: 'Ly do kich hoat VAM Cloud Worker'
+        required: false
+        default: 'manual_ui'
+  schedule:
+    # Chi 4 lan/ngay (du phong) -> 0 bao gio dot han muc 2.000 phut/thang tren kho Private!
+    - cron: '0 */6 * * *'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: vam-cloud-worker-singleton
+  cancel-in-progress: false
+
+jobs:
+  run-vam-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Setup Deno (YouTube JS Challenge Solver)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Setup Node.js 20 (bgutil PO Token Sidecar)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Cache Python venv & bgutil PO Token (~15s Turbo Boot)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/vam-venv
+            ~/.cache/vam-bgutil-pot
+            ~/.cache/pip
+          key: vam-v44-py311-node20-ytdlp-v1
+          restore-keys: |
+            vam-v44-py311-
+
+      - name: Ensure ffmpeg & yt-dlp / STT dependencies
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          if [ ! -x "$HOME/.cache/vam-venv/bin/python" ]; then
+            python -m venv "$HOME/.cache/vam-venv"
+            "$HOME/.cache/vam-venv/bin/pip" install --quiet --prefer-binary yt-dlp requests youtube-transcript-api bgutil-ytdlp-pot-provider curl_cffi
+          else
+            "$HOME/.cache/vam-venv/bin/pip" install --quiet --prefer-binary --upgrade yt-dlp || true
+          fi
+
+      - name: Start bgutil PO Token HTTP Provider Sidecar
+        run: |
+          set +e
+          POT_DIR="$HOME/.cache/vam-bgutil-pot"
+          if [ ! -f "$POT_DIR/server/build/main.js" ]; then
+            rm -rf "$POT_DIR"
+            git clone --single-branch --depth 1 https://github.com/Brainicism/bgutil-ytdlp-pot-provider.git "$POT_DIR"
+            if [ -d "$POT_DIR/server" ]; then
+              cd "$POT_DIR/server" && npm ci --silent && npx tsc
+            fi
+          fi
+          if [ -f "$POT_DIR/server/build/main.js" ]; then
+            cd "$POT_DIR/server" && nohup node build/main.js > /tmp/vam_pot.log 2>&1 &
+            for _ in 1 2 3 4 5; do
+              curl -sf http://127.0.0.1:4416/ping && echo "PO Token Sidecar ONLINE" && break
+              sleep 1
+            done
+          fi
+          exit 0
+
+      - name: Run VAM Cloud Pro v4.4 Overnight Worker
+        env:
+          VAM_GAS_EXEC_URL: ${{ secrets.VAM_GAS_EXEC_URL }}
+          VAM_SYNC_SECRET: ${{ secrets.VAM_SYNC_SECRET }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          POT_SERVER_URL: 'http://127.0.0.1:4416'
+          VAM_MAX_RUNTIME_SEC: '2500'
+          VAM_WARM_STANDBY_SEC: '90'
+        run: |
+          export PATH="$HOME/.cache/vam-venv/bin:$PATH"
+          "$HOME/.cache/vam-venv/bin/python" cloud_worker/vam_cloud_worker.py
