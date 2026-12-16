@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.8.8 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v4.8.9 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -17,6 +17,7 @@ import hashlib
 import json
 import mimetypes
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -35,6 +36,7 @@ POT_URL = (os.environ.get("POT_SERVER_URL") or "http://127.0.0.1:4416").strip()
 MAX_RUNTIME_SEC = int(os.environ.get("VAM_MAX_RUNTIME_SEC") or "2500")
 WARM_STANDBY_SEC = int(os.environ.get("VAM_WARM_STANDBY_SEC") or "90")
 PARALLEL_WORKERS = max(1, min(3, int(os.environ.get("VAM_PARALLEL_WORKERS") or "3")))
+LOCAL_EDGE_MODE = str(os.environ.get("VAM_LOCAL_EDGE_MODE") or "").strip().lower() in ("1", "true", "yes")
 START_TS = time.time()
 
 GEMINI_KEYS: List[str] = []
@@ -61,7 +63,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": "VAM Cloud Worker v4.8.8 (3 Luồng Song Song)",
+    "workerName": ("VAM PC Edge Worker v4.8.9 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.8.9 (3 Luồng Song Song)"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -189,14 +191,18 @@ def probe_live_keys_and_models() -> None:
                         if s not in discovered_models:
                             discovered_models.append(s)
                 # Xac nhan them generateContent khong bi 403/leaked
-                test_mod = "gemini-2.5-flash" if "gemini-2.5-flash" in discovered_models else (discovered_models[0] if discovered_models else "gemini-2.5-flash")
+                test_mod = next((m for m in ("gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash", "gemini-3-flash-preview") if m in discovered_models), (discovered_models[0] if discovered_models else "gemini-2.5-flash"))
                 rt = requests.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{test_mod}:generateContent?key={k}",
                     json={"contents": [{"role": "user", "parts": [{"text": "OK"}]}], "generationConfig": {"maxOutputTokens": 4}},
                     timeout=12,
                 )
-                if rt.status_code in (200, 429, 503):
-                    return {"key": k, "mode": "v1beta"}
+                if rt.status_code == 200:
+                    return {"key": k, "mode": "v1beta", "rank": 0}
+                if rt.status_code == 503:
+                    return {"key": k, "mode": "v1beta", "rank": 1}
+                if rt.status_code == 429:
+                    return {"key": k, "mode": "v1beta", "rank": 2}
         except Exception:
             pass
 
@@ -210,7 +216,7 @@ def probe_live_keys_and_models() -> None:
                         timeout=12,
                     )
                     if rv.status_code in (200, 429, 503):
-                        return {"key": k, "mode": "vertex"}
+                        return {"key": k, "mode": "vertex", "rank": 0 if rv.status_code == 200 else (1 if rv.status_code == 503 else 2)}
                 except Exception:
                     pass
         return None
@@ -220,11 +226,18 @@ def probe_live_keys_and_models() -> None:
             for res in ex.map(test_one_key, GEMINI_KEYS):
                 if res:
                     LIVE_KEYS.append(res)
+    # Xep Key 200 OK (rank 0) LEN DAU, tach han 14 Key dang RPM (rank 2) xuong cuoi!
+    LIVE_KEYS.sort(key=lambda x: int(x.get("rank", 2)))
+    # Neu da co it nhat 2 Key 200 OK -> giu Key rank <= 1 len dau, tranh mat thoi gian go vao 14 Key RPM 0/7
+    ready_cnt = sum(1 for x in LIVE_KEYS if int(x.get("rank", 2)) == 0)
+    if ready_cnt >= 2:
+        LIVE_KEYS = [x for x in LIVE_KEYS if int(x.get("rank", 2)) <= 1]
 
+    # Uu tien Workhorse 500 RPD & 14.4K RPD cho lo Video SLL thay vi dot 20 RPD cua 4-Hydro!
     preferred = [
-        "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3-flash-preview",
-        "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite",
-        "gemma-4-31b-it", "gemma-3-27b-it"
+        "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash",
+        "gemini-3-flash-preview", "gemini-2.5-flash-lite", "gemma-4-31b-it",
+        "gemma-3-27b-it", "gemini-3.6-flash", "gemini-3.8-flash", "gemini-4-hydrogen"
     ]
     if discovered_models:
         ordered = [m for m in preferred if m in discovered_models] + [m for m in discovered_models if m not in preferred and ("flash" in m or m.startswith("gemma-"))]
@@ -279,7 +292,49 @@ def gemini_endpoint_for_entry(entry: Dict[str, str], mod: str) -> str:
     return f"https://generativelanguage.googleapis.com/v1beta/models/{mod}:generateContent?key={k}"
 
 
-def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_tokens: int = 8192) -> Tuple[bool, str, str]:
+def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> Tuple[bool, str, str]:
+    global GROQ_RR
+    if not LIVE_GROQ_KEYS:
+        return False, "Chưa có Groq Key sống", ""
+    txt_p = "\n\n".join(str(p.get("text") or "") for p in parts if "text" in p).strip()
+    gn, last_g = len(LIVE_GROQ_KEYS), "Groq chạm hạn mức"
+    for gmod in LIVE_GROQ_CHAT_MODELS[:4]:
+        for _ in range(gn):
+            with AI_LOCK:
+                gi = GROQ_RR % gn
+                GROQ_RR = (GROQ_RR + 1) % gn
+                g_dead = gi in DEAD_GROQ_IDXS
+                g_cd = GROQ_KEY_CD.get(gi, 0)
+            if g_dead or g_cd > time.time():
+                continue
+            try:
+                rg = requests.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {LIVE_GROQ_KEYS[gi]}", "Content-Type": "application/json"},
+                    json={"model": gmod, "messages": [{"role": "user", "content": txt_p[:24000]}], "temperature": 0.3, "max_tokens": max_tokens},
+                    timeout=80,
+                )
+                if rg.status_code == 200:
+                    gtxt = str((((rg.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or "").strip()
+                    if gtxt:
+                        return True, gtxt, f"groq/{gmod}"
+                elif rg.status_code == 429:
+                    with AI_LOCK:
+                        GROQ_KEY_CD[gi] = time.time() + 70
+                elif rg.status_code == 401:
+                    with AI_LOCK:
+                        DEAD_GROQ_IDXS.add(gi)
+                last_g = f"groq/{gmod} HTTP {rg.status_code}"
+            except Exception as eg:
+                last_g = f"groq/{gmod}: {str(eg)[:50]}"
+    return False, last_g, ""
+
+
+def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_tokens: int = 8192, prefer_groq: bool = False) -> Tuple[bool, str, str]:
+    if kind == "DEEP" and prefer_groq and LIVE_GROQ_KEYS:
+        ok_g, txt_g, mod_g = call_groq_chat_pool(parts, max_tokens=min(6144, max_tokens))
+        if ok_g:
+            return True, txt_g, mod_g
     global RR_IDX
     models = LIVE_STT_MODELS if kind == "STT" else LIVE_DEEP_MODELS
     if not models:
@@ -336,39 +391,11 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     last_err = f"{mod} HTTP {r.status_code}" + (f" ({err_snip})" if err_snip else "")
                 except Exception as e:
                     last_err = f"{mod}: {str(e)[:60]}"
-    if kind == "DEEP" and LIVE_GROQ_KEYS:
-        global GROQ_RR
-        txt_p = "\n\n".join(str(p.get("text") or "") for p in parts if "text" in p).strip()
-        gn = len(LIVE_GROQ_KEYS)
-        for gmod in LIVE_GROQ_CHAT_MODELS[:4]:
-            for _ in range(gn):
-                with AI_LOCK:
-                    gi = GROQ_RR % gn
-                    GROQ_RR = (GROQ_RR + 1) % gn
-                    g_dead = gi in DEAD_GROQ_IDXS
-                    g_cd = GROQ_KEY_CD.get(gi, 0)
-                if g_dead or g_cd > time.time():
-                    continue
-                try:
-                    rg = requests.post(
-                        "https://api.groq.com/openai/v1/chat/completions",
-                        headers={"Authorization": f"Bearer {LIVE_GROQ_KEYS[gi]}", "Content-Type": "application/json"},
-                        json={"model": gmod, "messages": [{"role": "user", "content": txt_p[:24000]}], "temperature": 0.3, "max_tokens": 6144},
-                        timeout=80,
-                    )
-                    if rg.status_code == 200:
-                        gtxt = str((((rg.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or "").strip()
-                        if gtxt:
-                            return True, gtxt, f"groq/{gmod}"
-                    elif rg.status_code == 429:
-                        with AI_LOCK:
-                            GROQ_KEY_CD[gi] = time.time() + 70
-                    elif rg.status_code == 401:
-                        with AI_LOCK:
-                            DEAD_GROQ_IDXS.add(gi)
-                    last_err = f"groq/{gmod} HTTP {rg.status_code}"
-                except Exception as eg:
-                    last_err = f"groq/{gmod}: {str(eg)[:50]}"
+    if kind == "DEEP" and LIVE_GROQ_KEYS and not prefer_groq:
+        ok_g2, txt_g2, mod_g2 = call_groq_chat_pool(parts, max_tokens=min(6144, max_tokens))
+        if ok_g2:
+            return True, txt_g2, mod_g2
+        last_err = f"{last_err} | {txt_g2}"
     return False, last_err, ""
 
 
@@ -511,7 +538,9 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
         return f"TikTok {ch}", ch, ([{"id": hashlib.md5(u.encode()).hexdigest()[:12], "url": u, "title": f"TikTok {ch}", "channel": ch}] if is_single else [])
 
     cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "25"]
-    if COOKIE_PATH and os.path.isfile(COOKIE_PATH):
+    if LOCAL_EDGE_MODE:
+        cmd += ["--cookies-from-browser", "edge"]
+    elif COOKIE_PATH and os.path.isfile(COOKIE_PATH):
         cmd += ["--cookies", COOKIE_PATH]
     cmd.append(u)
     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=65)
@@ -592,7 +621,7 @@ def fetch_yt_transcript_fast(vid: str) -> str:
     return ""
 
 
-def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, channel_id: str, on_stage) -> Tuple[bool, str, str]:
+def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, channel_id: str, on_stage, slot_id: int = 1) -> Tuple[bool, str, str]:
     vurl, vid, vtitle, ch = entry["url"], entry["id"], entry["title"], entry.get("channel") or "Video"
     wdir = tempfile.mkdtemp(prefix="vam_v_")
     last_yt_err = ""
@@ -629,14 +658,20 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                         pass
             else:
                 fmt = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/best" if save_mp4 else "ba[ext=m4a]/ba/best"
-                profiles = [("web,mweb", True), ("tv,ios", True), ("tv_embedded,android_vr", False)] if (COOKIE_PATH and os.path.isfile(COOKIE_PATH)) else [("tv_embedded,android_vr", False), ("ios,web_safari", False), ("mweb,web", False)]
+                if LOCAL_EDGE_MODE:
+                    profiles = [("web,mweb", True), ("tv_embedded,android_vr", False)]
+                else:
+                    time.sleep(random.uniform(1.2, 3.0))
+                    profiles = [("web,mweb", True), ("tv,ios", True), ("tv_embedded,android_vr", False)] if (COOKIE_PATH and os.path.isfile(COOKIE_PATH)) else [("tv_embedded,android_vr", False), ("ios,web_safari", False), ("mweb,web", False)]
                 for prof, use_ck in profiles:
                     cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*", "-f", fmt, "-o", out_t, "--extractor-args", f"youtube:player_client={prof}"]
                     if HAS_DENO:
                         cmd += ["--js-runtimes", "deno", "--remote-components", "ejs:github"]
-                    if POT_ALIVE:
+                    if POT_ALIVE and not LOCAL_EDGE_MODE:
                         cmd += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={POT_URL}"]
-                    if use_ck and COOKIE_PATH and os.path.isfile(COOKIE_PATH):
+                    if use_ck and LOCAL_EDGE_MODE:
+                        cmd += ["--cookies-from-browser", "edge"]
+                    elif use_ck and COOKIE_PATH and os.path.isfile(COOKIE_PATH):
                         cmd += ["--cookies", COOKIE_PATH]
                     cmd.append(vurl)
                     p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=150)
@@ -678,7 +713,8 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                 return False, "", ("🔒 YouTube Cookie đã hết hạn/bị xoay — xuất lại từ Edge InPrivate & dán vào ⚙️→🌙 Cloud Worker" if COOKIE_PATH else "🔒 Chưa có YouTube Cookie Base64 ở ⚙️→🌙 Cloud Worker")
             return False, "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
 
-        on_stage("🧠 AI tổng hợp 10 Khối")
+        use_groq_first = (slot_id == 3 and len(LIVE_GROQ_KEYS) >= 2)
+        on_stage("🧠 AI 10 Khối (Groq)" if use_groq_first else "🧠 AI 10 Khối (Gemini)")
         dom = DOMAINS_CFG.get(domain_code) or {"lbl": "Tri Thức Tổng Hợp", "blocks": "5. Khung tư duy | 6. Cơ chế | 7. Ví dụ | 8. Phản biện | 9. Checklist | 10. Active Recall"}
         prompt = "\n".join([
             "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Chuyển bản bóc băng sau thành trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
@@ -687,7 +723,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             f'6 KHỐI CHUYÊN NGÀNH: {dom.get("blocks")}',
             "\n=== BẢN BÓC BĂNG GỐC ===\n" + transcript[:30000],
         ])
-        ok_ai, md_10, mod_used = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=8192)
+        ok_ai, md_10, mod_used = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=8192, prefer_groq=use_groq_first)
         if not ok_ai:
             return False, "", f"Lỗi AI 10 Khối: {md_10}"
 
@@ -767,7 +803,7 @@ def run_task(task: Dict[str, Any]) -> bool:
                         active_map[slot_id]["stage"] = st_txt
                     sync_board(False)
 
-            ok, rec_id, info = process_one_video(entry, dom, save_mp4, ch_id, on_stage)
+            ok, rec_id, info = process_one_video(entry, dom, save_mp4, ch_id, on_stage, slot_id=slot_id)
             with TASK_LOCK:
                 active_map.pop(slot_id, None)
                 if ok:
@@ -850,7 +886,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v4.8.8 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v4.8.9 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
