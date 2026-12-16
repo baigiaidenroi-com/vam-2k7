@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.8 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.8.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -707,7 +707,7 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.1</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -724,17 +724,28 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.8',
-  VERSION: 'v4.8',
-  RELEASE_DATE: '15/12/2026',
-  PHASE_LABEL: 'v4.8 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
+  BUILD_ID: 'BLD-20261216-VAM-V4.8.1',
+  VERSION: 'v4.8.1',
+  RELEASE_DATE: '16/12/2026',
+  PHASE_LABEL: 'v4.8.1 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
   WHATS_NEW: [
     '📂 Drive REST API v3 xuyên 12 tầng thư mục mũi tên cong ↪️ (Shortcut) tạo bản copy vật lý 100%, tự lưu Checkpoint BFS, xuất _KIEM_KE_CLONE.txt & nút 🔎 Soi Tệp (Dry-Run Pre-Scan) đếm trước số tệp/Shortcut/GB!',
     '🔒 Khóa cứng Drive #1 (5 TB): chạm trần 750GB/24h tự lưu Checkpoint, nghỉ 24h rồi tự nối lại 0 mất dữ liệu; Tab 🔒 PRIVATE mở giãn nhịp 5/10/15/20 tab 1 chạm + Auto-Check mở khóa mỗi 15 phút (0 tốn AI Token) + tự dọn sạch!',
     '🩺 Vá dứt điểm lỗi link Drive bị cắt cụt (meta.links), nút 🩺 Vá Link Cụt kho cũ, tự giải link rút gọn (tinyurl/bit.ly/bom.so), báo trùng 0ms xuyên Shortcut & thẻ xanh ☁️ N ở cột Nguồn FB!',
     '🟪 Đại tu toàn bộ BƯỚC 2 chuẩn MedFlow (4 Tab lớn: 🎬 Video & Kênh | 📱 AI App | 🐙 GitHub Repo | 📄 Tài Liệu) theo 3 Bước + tách link dính liền/lộn xộn + ⚡ Auto-Router 1 chạm + 🚀 Batch Mổ AI nhiều mục không treo máy!',
     '⏰ Radar Đếm Ngược & Gia Hạn Toàn App (GitHub Token, 60 ngày Actions, gói Drive 5 TB, Cookie, Thùng rác 30 ngày) kèm Cẩm Nang Gia Hạn Chi Tiết A–Z!'
-  ],
+  ]
+};
+
+var VamState = {
+  tab: 'home',          // home | step1 | step2 | step3 | step4 | tech
+  techTab: 'manual',    // manual | keyhub | ops | sys
+  dark: localStorage.getItem('vam_dark') === '1',
+  token: localStorage.getItem('vam_token') || '',
+  authRequired: false,
+  connected: false,
+  rootUrl: '',
+  drawers: [],
   records: [],
   ideas: [],
   ideaCount: 0,
