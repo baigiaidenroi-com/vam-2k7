@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.9.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.9.2 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -750,13 +750,18 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 .nw-stage-pill.is-stt { background: #d97706; }
 .nw-stage-pill.is-ai { background: #7c3aed; }
 .nw-stage-pill.is-save { background: #2563eb; }
+/* v4.9.2: FULL PLAYLIST EXPANDABLE VIEWER */
+.pl-full-box { margin-top: 9px; padding: 9px 10px; border-radius: 10px; background: var(--surface-alt); border: 1.5px solid #86efac; }
+.pl-vid-scroll { max-height: 520px; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; padding-right: 2px; }
+.pl-vid-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 9px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border); }
+.pl-vid-row:hover { border-color: #16a34a; }
 
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.9.1</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.9.2</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -773,8 +778,8 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.9.1',
-  VERSION: 'v4.9.1',
+  BUILD_ID: 'BLD-20261216-VAM-V4.9.2',
+  VERSION: 'v4.9.2',
   RELEASE_DATE: '16/12/2026',
   PHASE_LABEL: 'v4.8.1 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
   WHATS_NEW: [
@@ -806,7 +811,7 @@ var VamState = {
   b1Body: '',
   b1Saving: false,
   // B3 Kho Ho So (4 Tu Accordion)
-  b3Sub: 'vault', cloneState: null, cloneSubTab: 'pending', clonePrivSub: 'LOCKED', clonePrivBatch: 10, b2Paste: '', b2QSub: 'wait', b2VidMp4: false, b2SelIds: [], fullPopupRec: null, nightState: null, nightBusy: false, nightDomain: 'VIBE_AI', cloneFilt: 'ALL', cloneCat: 'ALL', cloneSrc: 'ALL', cloneDrv: 'ALL', cloneSearch: '', cloneLimit: 25, cloneSelIds: [], cloneBusy: false, radSelMode: false, radSelIds: [], showHiddenCmts: false, junkRules: JSON.parse(localStorage.getItem('vam_junk_rules_v1') || 'null'),
+  b3Sub: 'vault', cloneState: null, cloneSubTab: 'pending', clonePrivSub: 'LOCKED', clonePrivBatch: 10, b2Paste: '', b2QSub: 'wait', b2VidMp4: false, b2SelIds: [], fullPopupRec: null, nightExpIds: {}, ngPlSearch: '', nightState: null, nightBusy: false, nightDomain: 'VIBE_AI', cloneFilt: 'ALL', cloneCat: 'ALL', cloneSrc: 'ALL', cloneDrv: 'ALL', cloneSearch: '', cloneLimit: 25, cloneSelIds: [], cloneBusy: false, radSelMode: false, radSelIds: [], showHiddenCmts: false, junkRules: JSON.parse(localStorage.getItem('vam_junk_rules_v1') || 'null'),
   selCab: 'ALL',
   selDrawer: 'ALL',
   cabOpen: {},
@@ -4807,7 +4812,7 @@ async function handleExpiryClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_channels_ui.js | VAM CLOUD PRO v4.8.6 (BLD-20261216-VAM-V4.8.6)
+// FILE: vam_channels_ui.js | VAM CLOUD PRO v4.9.2 (BLD-20261216-VAM-V4.9.2)
 // MO TA: 1. Tab 📡 Kenh Theo Doi & Chay Xuyen Dem Tat May trong 🟩 Buoc 1.
 //        2. Tab 🌙 Cloud Worker trong ⚙️ Ky Thuat (GH Token, Repo, Groq, Cookie).
 //        3. Thanh Tien Trinh Cloud sieu mong (#vamNightBar) dong bo PC <-> Mobile.
@@ -4833,7 +4838,10 @@ async function loadNightState(silent) {
   try {
     var r = await VamApi.get('night', { cmd: 'getState' }, 25000, !!silent);
     if (r && r.status === 'ok') {
+      var prevDoneSum = ((VamState.nightState && VamState.nightState.queue) || []).reduce(function (s, x) { return s + (x.doneItems || 0); }, 0);
+      var nextDoneSum = (r.queue || []).reduce(function (s, x) { return s + (x.doneItems || 0); }, 0);
       VamState.nightState = r;
+      if (nextDoneSum > prevDoneSum && typeof refreshAllData === 'function') refreshAllData(false);
       renderNightMiniBar_();
       if (typeof renderGlobalExpiryBanner_ === 'function') renderGlobalExpiryBanner_();
       scheduleNightAutoPoll_();
@@ -4879,7 +4887,7 @@ function renderNightLiveBoardHtml_(hb) {
   var slots = Array.isArray(hb.activeSlots) ? hb.activeSlots : [];
   var pend = Array.isArray(hb.pendingPreview) ? hb.pendingPreview : [];
   var recs = Array.isArray(hb.recentResults) ? hb.recentResults : [];
-  if (!slots.length && !pend.length && !recs.length) return '';
+  if (!slots.length && !pend.length) return '';
 
   var slotsHtml = slots.length ? ('<div style="margin-bottom:8px;"><div style="font-size:11.5px;font-weight:900;color:#15803d;margin-bottom:5px;">🔥 ĐANG XỬ LÝ SONG SONG (' + slots.length + '/3 LUỒNG — 0 OVERLAP):</div>' +
     '<div class="nw-slots-grid">' + slots.map(function (s) {
@@ -4903,6 +4911,92 @@ function renderNightLiveBoardHtml_(hb) {
     }).join('') + '</div>') : '';
 
   return '<div class="card" style="padding:10px 11px;margin-bottom:9px;border:2px solid #7c3aed;background:var(--surface);">' + slotsHtml + pendHtml + resHtml + '</div>';
+}
+
+
+function resolvePlaylistItems_(t) {
+  var cp = (t && t.checkpoint && typeof t.checkpoint === 'object') ? t.checkpoint : {};
+  var cpItems = Array.isArray(cp.items) ? cp.items : [];
+  var doneIds = Array.isArray(cp.doneIds) ? cp.doneIds : [];
+  var recs = VamState.records || [], byRecId = {}, byVid = {};
+  recs.forEach(function (r) {
+    if (!r || r.status === 'TRASHED') return;
+    byRecId[r.id] = r;
+    var yid = (typeof parseYouTubeId_ === 'function') ? parseYouTubeId_(r.srcUrl || '') : '';
+    if (yid && !byVid[yid]) byVid[yid] = r;
+  });
+
+  var out = [], seenV = {};
+  if (cpItems.length) {
+    cpItems.slice().sort(function (a, b) { return (parseInt(a.idx, 10) || 9999) - (parseInt(b.idx, 10) || 9999); }).forEach(function (it, i) {
+      var vid = String(it.id || ''), rec = (it.recId && byRecId[it.recId]) || (vid && byVid[vid]) || null;
+      if (vid) seenV[vid] = true;
+      out.push({
+        idx: parseInt(it.idx, 10) || (i + 1), vid: vid,
+        title: (rec && rec.title) || it.title || ('Video #' + (i + 1)),
+        recId: (rec && rec.id) || it.recId || '',
+        url: (rec && rec.srcUrl) || (vid.length === 11 ? ('https://www.youtube.com/watch?v=' + vid) : ''),
+        info: it.info || (rec && rec.tags) || 'Đã có AI 10 Khối'
+      });
+    });
+  }
+  doneIds.forEach(function (vidRaw) {
+    var vid = String(vidRaw || '').trim();
+    if (!vid || seenV[vid]) return;
+    seenV[vid] = true;
+    var rec = byVid[vid] || recs.find(function (r) { return r && r.status !== 'TRASHED' && String(r.srcUrl || '').indexOf(vid) > -1; }) || null;
+    var tit = (rec && rec.title) || ('YouTube Video (' + vid + ')');
+    var mNum = tit.match(/^#(\d+)\b/);
+    out.push({
+      idx: mNum ? parseInt(mNum[1], 10) : 9000 + out.length, vid: vid,
+      title: tit, recId: rec ? rec.id : '',
+      url: (rec && rec.srcUrl) || (vid.length === 11 ? ('https://www.youtube.com/watch?v=' + vid) : ''),
+      info: (rec && rec.tags) || 'AI 10 Khối'
+    });
+  });
+  if (!cpItems.length && out.length > 1) {
+    out.sort(function (a, b) { return a.idx - b.idx; });
+    out.forEach(function (x, i) { x.idx = i + 1; });
+  }
+  return out;
+}
+
+function renderPlaylistFullListHtml_(t) {
+  if (!t || !VamState.nightExpIds || !VamState.nightExpIds[t.id]) return '';
+  var all = resolvePlaylistItems_(t), q = stripVN(VamState.ngPlSearch || '').trim();
+  var shown = q ? all.filter(function (x) { return stripVN(x.title + ' ' + x.info).indexOf(q) > -1; }) : all;
+  var withRec = all.filter(function (x) { return !!x.recId; }).length;
+  var rows = shown.map(function (it) {
+    return '<div class="pl-vid-row">' +
+      '<span class="badge b-ok" style="min-width:34px;text-align:center;">#' + it.idx + '</span>' +
+      '<div style="flex:1;min-width:170px;">' +
+        '<div style="font-weight:800;font-size:12.5px;line-height:1.35;">' + escapeHtml(it.title) + '</div>' +
+        '<div style="font-size:11px;color:var(--muted);">' + escapeHtml(String(it.info || '').substring(0, 80)) + '</div>' +
+      '</div>' +
+      '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap;">' +
+        (it.recId
+          ? '<button class="btn btn-sm btn-green" style="min-height:26px;padding:2px 9px;" data-act="openRecord" data-id="' + escapeHtml(it.recId) + '">📖 Mở 10 Khối</button>'
+          : '<button class="btn btn-sm btn-amber" style="min-height:26px;padding:2px 8px;" data-act="ngSyncPlRecords" data-id="' + escapeHtml(t.id) + '">🔄 Nạp Hồ Sơ</button>') +
+        (it.url ? '<a href="' + escapeHtml(it.url) + '" target="_blank" rel="noopener" class="btn btn-sm" style="min-height:26px;padding:2px 7px;">🔗 YT ↗</a>' : '') +
+      '</div></div>';
+  }).join('') || '<div style="text-align:center;padding:12px;color:var(--muted);font-size:12px;">Không có video nào khớp từ khóa lọc.</div>';
+
+  return '<div class="pl-full-box">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">' +
+      '<b style="font-size:12.5px;color:#15803d;">📂 Đầy đủ ' + all.length + '/' + Math.max(t.totalItems || 0, all.length) + ' video (' + withRec + ' hồ sơ 10 Khối sẵn sàng mở)</b>' +
+      '<div style="display:flex;gap:4px;"><button class="btn btn-sm" data-act="ngSyncPlRecords" data-id="' + escapeHtml(t.id) + '">🔄 Làm mới</button><button class="btn btn-sm" data-act="ngTogglePlFull" data-id="' + escapeHtml(t.id) + '">▲ Thu gọn</button></div></div>' +
+    (all.length > 6 ? '<input class="inp" data-in="ngPlSearch" value="' + escapeHtml(VamState.ngPlSearch || '') + '" placeholder="Tìm nhanh trong ' + all.length + ' video của Playlist này..." style="margin-bottom:7px;padding:6px 10px;font-size:12px;">' : '') +
+    '<div class="pl-vid-scroll">' + rows + '</div></div>';
+}
+
+function renderTaskActionBtnHtml_(t) {
+  var cnt = Math.max(t.doneItems || 0, (t.checkpoint && Array.isArray(t.checkpoint.doneIds)) ? t.checkpoint.doneIds.length : 0);
+  var isPl = (t.totalItems || 0) > 1 || cnt > 1 || /PLAYLIST|CHANNEL/i.test(String(t.platform || ''));
+  if (isPl && cnt > 0) {
+    var open = !!(VamState.nightExpIds && VamState.nightExpIds[t.id]);
+    return '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="ngTogglePlFull" data-id="' + escapeHtml(t.id) + '">' + (open ? ('▲ Thu gọn (' + cnt + ' video)') : ('📂 Xem Full (' + cnt + '/' + Math.max(t.totalItems || cnt, cnt) + ' video) ▼')) + '</button>';
+  }
+  return t.resultRecId ? '<button class="btn btn-sm btn-green" data-act="openRecord" data-id="' + escapeHtml(t.resultRecId) + '">📖 Mở 10 Khối</button>' : '';
 }
 
 function renderChannelsNightView_() {
@@ -4954,11 +5048,11 @@ function renderChannelsNightView_() {
       '<div class="ng-prog-track"><div class="ng-prog-fill" style="width:' + Math.max(3, t.pct || 0) + '%;background:' + (t.status === 'ERROR' ? '#dc2626' : (t.status === 'DONE' ? '#16a34a' : '#7c3aed')) + ';"></div></div>' +
       '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">' + escapeHtml(t.stage || '') + (t.errorMsg ? (' · <span style="color:#b91c1c;">' + escapeHtml(t.errorMsg) + '</span>') : '') + '</div>' +
       '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">' +
-        (t.resultRecId ? '<button class="btn btn-sm btn-green" data-act="openRecord" data-id="' + escapeHtml(t.resultRecId) + '">📖 Mở Hồ Sơ 10 Khối</button>' : '') +
+        renderTaskActionBtnHtml_(t) +
         '<a href="' + escapeHtml(t.url) + '" target="_blank" rel="noopener" class="btn btn-sm">🔗 Link Gốc</a>' +
         (t.status !== 'DONE' ? '<button class="btn btn-sm btn-primary" data-act="ngRetryTask" data-id="' + escapeHtml(t.id) + '">🔄 Thử Lại</button>' : '') +
         '<button class="btn btn-sm btn-red" data-act="ngDelTask" data-id="' + escapeHtml(t.id) + '">🗑️</button>' +
-      '</div></div>';
+      '</div>' + renderPlaylistFullListHtml_(t) + '</div>';
   }).join('') || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Hàng đợi xuyên đêm đang trống. Dán link YouTube/TikTok/Playlist vào hộp trên rồi bấm <b>🌙 Chạy Xuyên Đêm Ngay</b>!</div>';
 
   var chRows = chs.map(function (c) {
@@ -5026,6 +5120,29 @@ function openRun10BlocksModal_(recId) {
 async function handleNightClick(act, el) {
   if (typeof handleExpiryClick === 'function' && (await handleExpiryClick(act, el))) return true;
   if (act === 'openNightChannels') { VamState.tab = 'step1'; VamState.b1Sub = 'channels'; renderApp(); loadNightState(false); return true; }
+  if (act === 'ngTogglePlFull') {
+    var pid = el.getAttribute('data-id'); if (!pid) return true;
+    VamState.nightExpIds = VamState.nightExpIds || {};
+    VamState.nightExpIds[pid] = !VamState.nightExpIds[pid];
+    renderApp();
+    if (VamState.nightExpIds[pid]) {
+      var tObj = ((VamState.nightState && VamState.nightState.queue) || []).find(function (x) { return x.id === pid; });
+      var matched = tObj ? resolvePlaylistItems_(tObj).filter(function (x) { return !!x.recId; }).length : 0;
+      if (tObj && matched < (tObj.doneItems || 0) && typeof refreshAllData === 'function') {
+        VamBusy.start('📂 Đang nạp đầy đủ ' + (tObj.doneItems || '') + ' hồ sơ 10 Khối của Playlist...', 4);
+        await refreshAllData(false);
+        VamBusy.done('✅ Đã tải đủ toàn bộ danh sách video!');
+        renderApp();
+      }
+    }
+    return true;
+  }
+  if (act === 'ngSyncPlRecords') {
+    VamBusy.start('🔄 Đang đồng bộ danh sách hồ sơ 10 Khối từ Drive...', 4);
+    await refreshAllData(false);
+    VamBusy.done('✅ Đã đồng bộ đủ tất cả video 10 Khối!');
+    renderApp(); return true;
+  }
   if (act === 'ngReload') { await loadNightState(false); VamUI.toast('Đã làm mới trạng thái Cloud!'); return true; }
   if (act === 'ngCheckGhRuns') { VamBusy.start('🔍 Đang hỏi GitHub Actions tiến độ thực tế...', 4); try { var rGr = await VamApi.post({ mode: 'night', cmd: 'checkGhRuns' }, 25000); if (rGr && rGr.status === 'ok') { if (rGr.state) VamState.nightState = rGr.state; VamBusy.done(rGr.message); VamUI.toast(rGr.message); if (rGr.runs && rGr.runs[0] && rGr.runs[0].conclusion === 'failure') { VamUI.openModal('❌ GITHUB ACTIONS RUN #' + rGr.runs[0].num + ' THẤT BẠI', '<div style="font-size:13px;line-height:1.6;">Lượt chạy Cloud Worker mới nhất trên GitHub Actions bị lỗi (thường do thiếu hoặc sai <b>VAM_GAS_EXEC_URL</b> / <b>VAM_SYNC_SECRET</b> trong GitHub Secrets).<br><br><a href="' + escapeHtml(rGr.runs[0].url) + '" target="_blank" rel="noopener" class="btn btn-primary">🔗 Mở Log Đỏ Trên GitHub Actions ↗</a></div>', '<button class="btn btn-sm" data-act="closeModal">Đóng</button>'); } renderApp(); } else VamBusy.fail((rGr && rGr.message) || 'Lỗi soi GitHub!'); } catch (eGr) { VamBusy.fail(eGr.message); } return true; }
   if (act === 'chSaveNew' || act === 'ngEnqueueNow') {
@@ -6596,11 +6713,11 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
         '<div class="ng-prog-track"><div class="ng-prog-fill" style="width:' + Math.max(4, t.pct || 0) + '%;background:' + (t.status === 'DONE' ? '#16a34a' : '#dc2626') + ';"></div></div>' +
         '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">' + escapeHtml(t.stage || '') + (t.errorMsg ? (' · <span style="color:#b91c1c;">' + escapeHtml(t.errorMsg) + '</span>') : '') + '</div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">' +
-          (t.resultRecId ? '<button class="btn btn-sm btn-green" data-act="openRecord" data-id="' + escapeHtml(t.resultRecId) + '">📖 Mở 10 Khối</button>' : '') +
+          (typeof renderTaskActionBtnHtml_ === 'function' ? renderTaskActionBtnHtml_(t) : '') +
           (t.status !== 'DONE' ? '<button class="btn btn-sm btn-primary" data-act="ngRetryTask" data-id="' + escapeHtml(t.id) + '">▶ Chạy Ngay</button>' : '') +
           '<button class="btn btn-sm" data-act="b2EditUrl" data-url="' + escapeHtml(t.url) + '" data-title="' + escapeHtml(t.title || '') + '">✏️ Sửa</button>' +
           '<button class="btn btn-sm btn-red" data-act="ngDelTask" data-id="' + escapeHtml(t.id) + '">🗑️ Xóa</button>' +
-        '</div></div>';
+        '</div>' + (typeof renderPlaylistFullListHtml_ === 'function' ? renderPlaylistFullListHtml_(t) : '') + '</div>';
     }).join('') || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Trống! Dán link YouTube / TikTok ở Bước 1 phía trên rồi bấm <b>▶ Xếp Hàng &amp; Chạy Xuyên Đêm Ngay</b>.</div>';
     return fixBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(ns.heartbeat) : '') + subTabs + rowsV;
   }
@@ -7732,6 +7849,7 @@ document.addEventListener('input', function (ev) {
   else if (k === 'b1Tags') { VamState.b1Tags = ev.target.value; }
   else if (k === 'b1Body') { VamState.b1Body = ev.target.value; if (typeof updateB1SmartHintsDom_ === 'function') updateB1SmartHintsDom_(); }
   else if (k === 'b2Paste') { VamState.b2Paste = ev.target.value; clearTimeout(window._b2pTid); window._b2pTid = setTimeout(function () { if (document.activeElement && document.activeElement.id === 'b2SmartTa') { var p = document.activeElement.selectionStart; renderApp(); var el2 = document.getElementById('b2SmartTa'); if (el2) { el2.focus(); try { el2.setSelectionRange(p, p); } catch (e) {} } } }, 380); }
+  else if (k === 'ngPlSearch') { VamState.ngPlSearch = ev.target.value; renderApp(); }
   else if (k === 'disUrl') VamState.disUrl = ev.target.value;
   else if (k === 'disTitle') VamState.disTitle = ev.target.value;
   else if (k === 'disNotes') VamState.disNotes = ev.target.value;

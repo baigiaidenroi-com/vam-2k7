@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.9.1 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v4.9.2 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -63,7 +63,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": ("VAM PC Edge Worker v4.9.1 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.9.1 (3 Luồng Song Song)"),
+    "workerName": ("VAM PC Edge Worker v4.9.2 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.9.2 (3 Luồng Song Song)"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -787,6 +787,7 @@ def run_task(task: Dict[str, Any]) -> bool:
     tid, url, dom, save_mp4, ch_id = task["id"], task["url"], task.get("domainCode") or "VIBE_AI", bool(task.get("saveMp4")), task.get("channelId") or ""
     cp = task.get("checkpoint") if isinstance(task.get("checkpoint"), dict) else {}
     done_ids = set(cp.get("doneIds") or [])
+    items_map: Dict[str, Dict[str, Any]] = {str(x.get("id")): x for x in (cp.get("items") or []) if isinstance(x, dict) and x.get("id")}
 
     set_hb(isBusy=True, activeTaskId=tid, phase=f"🔍 Đang quét danh sách: {url[:45]}...", pct=5, activeSlots=[], pendingPreview=[], recentResults=[])
     pl_title, pl_ch, entries = probe_entries(url, max_items=40)
@@ -819,6 +820,7 @@ def run_task(task: Dict[str, Any]) -> bool:
                activeSlots=slots, pendingPreview=pend, recentResults=recent_res[:12])
         if push_sheet:
             cp["doneIds"] = list(done_ids)[-400:]
+            cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
             call_gas("updateTask", {
                 "taskId": tid, "title": pl_title, "stage": ph, "pct": pct,
                 "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
@@ -850,6 +852,7 @@ def run_task(task: Dict[str, Any]) -> bool:
                 active_map.pop(slot_id, None)
                 if ok:
                     done_ids.add(entry["id"])
+                    items_map[str(entry["id"])] = {"idx": idx, "id": str(entry["id"]), "title": entry["title"][:95], "recId": rec_id, "info": info[:45]}
                     done_cnt += 1
                     last_rec_id = rec_id or last_rec_id
                     recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": True, "info": info, "recId": rec_id})
@@ -871,6 +874,7 @@ def run_task(task: Dict[str, Any]) -> bool:
 
     final_st = "PARTIAL" if need_chain else ("ERROR" if done_cnt == 0 and err_cnt > 0 else "DONE")
     cp["doneIds"] = list(done_ids)[-400:]
+    cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
     call_gas("updateTask", {
         "taskId": tid, "status": final_st, "title": pl_title,
         "stage": (f"⏳ Bàn giao phiên kế tiếp ({done_cnt}/{total})" if need_chain else f"✅ Hoàn tất {done_cnt}/{total}" + (f" (lỗi {err_cnt})" if err_cnt else "")),
@@ -928,7 +932,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v4.9.1 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v4.9.2 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
