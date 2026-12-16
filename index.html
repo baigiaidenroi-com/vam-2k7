@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.8.3 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.8.4 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -737,7 +737,7 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.3</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.4</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -754,8 +754,8 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.8.3',
-  VERSION: 'v4.8.3',
+  BUILD_ID: 'BLD-20261216-VAM-V4.8.4',
+  VERSION: 'v4.8.4',
   RELEASE_DATE: '16/12/2026',
   PHASE_LABEL: 'v4.8.1 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
   WHATS_NEW: [
@@ -1518,6 +1518,25 @@ function renderFullPostPopup_() {
   var contentHtml = (typeof renderDeepRecordReader_ === 'function') ? renderDeepRecordReader_(rec, true) : ('<div class="card">' + renderRichMdHtml_(rec.bodyMd || rec.summary || '') + '</div>');
   bd.innerHTML = (badgeHtml ? ('<div style="margin-bottom:8px;">' + badgeHtml + '</div>') : '') + contentHtml;
   ov.classList.add('open');
+}
+
+
+async function openRecordById_(rid) {
+  if (!rid) return;
+  var cached = await VamIDB.get('vam_rec_' + rid);
+  if (cached) {
+    VamState.readTab = 'overview'; trackRecentRecord(rid); openFullPostPopup_(cached);
+    VamApi.get('vault', { cmd: 'getDetail', recordId: rid }, 25000, true).then(function (rf) {
+      if (rf && rf.status === 'ok' && rf.record) { VamIDB.set('vam_rec_' + rid, rf.record); if (VamState.fullPopupRec && VamState.fullPopupRec.id === rid) openFullPostPopup_(rf.record); }
+    }).catch(function () {});
+    return;
+  }
+  VamBusy.start('📖 Đang đọc hồ sơ từ Drive...', 4);
+  try {
+    var r = await VamApi.get('vault', { cmd: 'getDetail', recordId: rid }, 25000);
+    if (r && r.status === 'ok' && r.record) { VamIDB.set('vam_rec_' + rid, r.record); VamState.readTab = 'overview'; trackRecentRecord(rid); VamBusy.done('✅ Đã mở hồ sơ!'); openFullPostPopup_(r.record); }
+    else VamBusy.fail((r && r.message) || 'Không tìm thấy hồ sơ!');
+  } catch (e) { VamBusy.fail(e.message); }
 }
 
 function openFullPostPopup_(rec) {
@@ -2611,7 +2630,11 @@ function renderCloneDoneTab_(doneList) {
     '<div class="src-tabs-wrap">' + CLONE_CAT_LABELS.map(function (c) { return '<button class="pill ' + (catF === c[0] ? 'active' : '') + '" data-act="clnSetCat" data-val="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
     (topSrcs.length ? ('<div class="src-tabs-wrap"><button class="pill ' + (srcF === 'ALL' ? 'active' : '') + '" data-act="clnSetSrc" data-val="ALL">Mọi nguồn</button>' + topSrcs.map(function (sn) { return '<button class="pill ' + (srcF === sn ? 'active' : '') + '" data-act="clnSetSrc" data-val="' + escapeHtml(sn) + '">📡 ' + escapeHtml(sn) + ' (' + srcCounts[sn] + ')</button>'; }).join('') + '</div>') : '') +
     (drvLabels.length ? ('<div class="src-tabs-wrap" style="margin-bottom:0;"><button class="pill ' + (drvF === 'ALL' ? 'active' : '') + '" data-act="clnSetDrv" data-val="ALL">Mọi Drive</button>' + drvLabels.map(function (dl) { return '<button class="pill ' + (drvF === dl ? 'active' : '') + '" data-act="clnSetDrv" data-val="' + escapeHtml(dl) + '">☁️ ' + escapeHtml(dl.substring(0, 24)) + '</button>'; }).join('') + '</div>') : '') + '</div>';
+  var dTot = {}, dIdx = {};
+  shown.forEach(function (x) { var k = String(x.fromTitle || x.bundleName || ''); dTot[k] = (dTot[k] || 0) + 1; });
   var rows = shown.map(function (it) {
+    var dk = String(it.fromTitle || it.bundleName || ''); dIdx[dk] = (dIdx[dk] || 0) + 1;
+    var linkOrdBadge = dTot[dk] > 1 ? ('<span class="badge b-new">Link #' + dIdx[dk] + '/' + dTot[dk] + '</span>') : '';
     return '<div class="card" style="padding:10px;margin-bottom:7px;border-left:5px solid #059669;">' +
       '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><span class="badge b-ok">' + (it.status === 'MANUAL_DONE' ? '✓ Tải tay' : '✅ Đã Clone') + '</span><span class="badge b-info">' + escapeHtml(it.srcKind) + '</span><span class="badge b-purp">📁 ' + escapeHtml(it.catFolder) + '</span><span class="src-origin-pill">📡 ' + escapeHtml(it.srcName || 'FB') + '</span>' + (it.driveLabel ? '<span class="badge b-ok">☁️ ' + escapeHtml(it.driveLabel.split(' ')[0]) + '</span>' : '') + (it.refCount > 1 ? '<span class="badge b-info">🔗 ' + it.refCount + ' bài FB</span>' : '') + '</div>' +
       '<div style="font-weight:900;font-size:13.5px;margin-top:4px;">' + linkOrdBadge + ' ' + escapeHtml(it.fromTitle || it.bundleName) + '</div>' +
