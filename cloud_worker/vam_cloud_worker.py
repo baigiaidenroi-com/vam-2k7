@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.9.2 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v5.2 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -63,7 +63,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": ("VAM PC Edge Worker v4.9.2 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v4.9.2 (3 Luồng Song Song)"),
+    "workerName": ("VAM PC Edge Worker v5.2 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v5.2 (3 Luồng Song Song)"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -572,15 +572,15 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
                         vurl = f"https://www.youtube.com/watch?v={vid}"
                     vt = str(e.get("title") or f"Video #{i+1}")
                     if vurl and vt not in ("[Private video]", "[Deleted video]"):
-                        arr.append({"id": vid or hashlib.md5(vurl.encode()).hexdigest()[:11], "url": vurl, "title": vt[:150], "channel": str(e.get("uploader") or pl_ch)})
+                        arr.append({"id": vid or hashlib.md5(vurl.encode()).hexdigest()[:11], "url": vurl, "title": vt[:150], "channel": str(e.get("uploader") or pl_ch), "duration": int(e.get("duration") or 0), "playlist_title": pl_t})
                 if arr:
                     return pl_t, pl_ch, arr
             vid = str(d.get("id") or hashlib.md5(u.encode()).hexdigest()[:11])
-            return pl_t, pl_ch, [{"id": vid, "url": str(d.get("webpage_url") or u), "title": pl_t, "channel": pl_ch}]
+            return pl_t, pl_ch, [{"id": vid, "url": str(d.get("webpage_url") or u), "title": pl_t, "channel": pl_ch, "duration": int(d.get("duration") or 0), "playlist_title": ""}]
         except Exception:
             pass
     m_v = re.search(r"(?:v=|youtu\.be/|/shorts/)([A-Za-z0-9_-]{11})", u)
-    return u[:80], "YouTube", ([{"id": m_v.group(1), "url": u, "title": u[:90], "channel": "YouTube"}] if m_v else [])
+    return u[:80], "YouTube", ([{"id": m_v.group(1), "url": u, "title": u[:90], "channel": "YouTube", "duration": 0, "playlist_title": ""}] if m_v else [])
 
 
 def upload_drive_resumable(local_path: str, fname: str) -> str:
@@ -633,7 +633,126 @@ def fetch_yt_transcript_fast(vid: str) -> str:
     return ""
 
 
-def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, channel_id: str, on_stage, slot_id: int = 1) -> Tuple[bool, str, str]:
+
+def probe_yt_duration_fallback(vurl: str) -> int:
+    try:
+        cmd = get_ytdlp_cmd() + ["--no-warnings", "--print", "duration", "--skip-download", "--socket-timeout", "12", vurl]
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=18)
+        s = (p.stdout or "").strip().splitlines()
+        if s and re.match(r"^\d+(\.\d+)?$", s[-1].strip()):
+            return int(float(s[-1].strip()))
+    except Exception:
+        pass
+    return 0
+
+
+def parse_ts_to_sec(ts_str: str) -> int:
+    pts = [int(x) for x in str(ts_str or "").split(":") if x.isdigit()]
+    if len(pts) == 3:
+        return pts[0] * 3600 + pts[1] * 60 + pts[2]
+    if len(pts) == 2:
+        return pts[0] * 60 + pts[1]
+    return 0
+
+
+def estimate_transcript_duration(transcript: str) -> int:
+    mx = 0
+    for m in re.finditer(r"\[(\d{1,2}:\d{2}(?::\d{2})?)\]", transcript or ""):
+        s = parse_ts_to_sec(m.group(1))
+        if s > mx:
+            mx = s
+    return mx
+
+
+def build_adaptive_windows(duration_sec: int) -> Tuple[List[Tuple[int, int]], int]:
+    """Phan tang do sau tu dong theo thoi luong: <=10p -> 2p/lat; >10p -> cua so 15p (overlap 20s) -> 3p/lat!"""
+    d = max(0, int(duration_sec or 0))
+    if d <= 0:
+        return [(0, 0)], 3
+    if d <= 600:
+        return [(0, d)], 2
+    win_len, overlap, max_wins = 900, 20, 12  # 15 phut/cua so, goi dau 20s, toi da 3 gio
+    wins: List[Tuple[int, int]] = []
+    cur = 0
+    while cur < d and len(wins) < max_wins:
+        end_s = min(d, cur + win_len)
+        wins.append((cur, end_s))
+        if end_s >= d:
+            break
+        cur = end_s - overlap
+    return wins, 3
+
+
+def slice_transcript_window(transcript: str, start_s: int, end_s: int, win_idx: int, total_wins: int) -> str:
+    if total_wins <= 1 or end_s <= 0:
+        return transcript[:28000]
+    lines = (transcript or "").splitlines()
+    picked: List[str] = []
+    has_ts = False
+    cur_t = 0
+    for ln in lines:
+        m = re.search(r"\[(\d{1,2}:\d{2}(?::\d{2})?)\]", ln)
+        if m:
+            has_ts = True
+            cur_t = parse_ts_to_sec(m.group(1))
+        if has_ts and start_s <= cur_t <= end_s:
+            picked.append(ln)
+    if len(picked) >= 4:
+        return "\n".join(picked)[:24000]
+    # Fallback theo ty le ky tu neu transcript khong co moc thoi gian
+    step = max(1, len(transcript) // total_wins)
+    lo = max(0, win_idx * step - 400)
+    hi = len(transcript) if win_idx == total_wins - 1 else min(len(transcript), (win_idx + 1) * step + 400)
+    return transcript[lo:hi][:24000]
+
+
+def build_map_3m_prompt(vtitle: str, ch: str, dom_lbl: str, start_s: int, end_s: int, slice_min: int, win_idx: int, total_wins: int, is_yt_direct: bool) -> str:
+    rng = f"{format_ts(start_s)} đến {format_ts(end_s)}" if end_s > 0 else "toàn bộ video"
+    return "\n".join([
+        f"Bạn là Chuyên gia Bóc Tách Tri Thức Chuyên Sâu (ZERO-OMISSION). Hãy phân tích CHI TIẾT TỪNG MẺ {slice_min} PHÚT của đoạn video từ {rng} (Cửa sổ {win_idx + 1}/{total_wins}).",
+        f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom_lbl}',
+        "YÊU CẦU BẮT BUỘC (KHÔNG ĐƯỢC VIẾT SƠ SÀI HAY GỘP CHUNG 10-15 PHÚT THÀNH 1 CÂU):",
+        f"1. Chia chính xác thành từng lát cắt {slice_min} phút liên tiếp (VD: ### [{format_ts(start_s)} - {format_ts(start_s + slice_min*60)}] Tiêu đề ngắn của đoạn).",
+        "2. Trong MỖI lát cắt phải ghi đủ 4 ý thực chiến (bỏ qua lời chào/rác, giữ 100% kiến thức thật):",
+        "   - Luận điểm lõi: Tác giả đang giải quyết bài toán gì / dạy nguyên lý gì?",
+        "   - Cơ chế & Lý do: Giải thích tại sao làm vậy, so sánh đúng/sai hoặc kiến trúc kỹ thuật.",
+        "   - Ví dụ, Code, Lệnh, Số liệu & Công cụ: Ghi nguyên tên tool, thư viện, câu lệnh, đường dẫn hoặc ví dụ cụ thể nhắc trong đoạn.",
+        "   - Insight đắt giá / Cảnh báo rủi ro: Bẫy hay gặp hoặc mẹo thực chiến tác giả nhấn mạnh.",
+        "3. Viết 100% tiếng Việt có dấu, KHÔNG lời chào mở đầu, KHÔNG lặp lại câu hỏi." + (" Chỉ đọc đúng đoạn video đính kèm." if is_yt_direct else "")
+    ])
+
+
+def extract_meta_and_clean_md(raw_md: str) -> Tuple[str, Dict[str, Any]]:
+    meta: Dict[str, Any] = {}
+    txt = str(raw_md or "").strip()
+    m = re.search(r"<VAM_META_JSON>\s*(\{[\s\S]*?\})\s*</VAM_META_JSON>", txt, re.I)
+    if not m:
+        m = re.search(r"```json\s*(\{\s*\"densityScore\"[\s\S]*?\})\s*```", txt, re.I)
+    if m:
+        try:
+            meta = json.loads(m.group(1))
+        except Exception:
+            meta = {}
+        txt = (txt[:m.start()] + txt[m.end():]).strip()
+    return txt, meta
+
+
+def merge_10_blocks_with_deep_k2(reduce_md: str, deep_k2: str, slice_min: int) -> str:
+    """Ghep chuan xac: KHOI 1 (tu Reduce) + KHOI 2 SIEU CHI TIET TUNG 3 PHUT (tu Map) + KHOI 3..10 (tu Reduce)."""
+    k2_block = f"## KHỐI 2: BẢN ĐỒ PHÂN TÍCH CHI TIẾT TỪNG MẺ {slice_min} PHÚT (ZERO-OMISSION)\n\n{deep_k2.strip()}"
+    txt = str(reduce_md or "").strip()
+    # Tim vi tri bat dau KHOI 3 de chen KHOI 2 dung giua KHOI 1 va KHOI 3
+    m3 = re.search(r"(?m)^#{1,3}\s*KHỐI\s*3\b", txt)
+    if m3:
+        part1 = txt[:m3.start()].strip()
+        # Bo bat ky KHOI 2 ngan nao neu Reduce vo tinh sinh ra
+        part1 = re.sub(r"(?ms)^#{1,3}\s*KHỐI\s*2\b.*$", "", part1).strip()
+        part3 = txt[m3.start():].strip()
+        return f"{part1}\n\n{k2_block}\n\n{part3}".strip()
+    return f"{txt}\n\n{k2_block}".strip()
+
+
+def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, channel_id: str, on_stage, slot_id: int = 1, ep_idx: int = 0, pl_title: str = "", upgrade_rec_id: str = "", task_id: str = "") -> Tuple[str, str, str]:
     vurl, vid, vtitle, ch = entry["url"], entry["id"], entry["title"], entry.get("channel") or "Video"
     wdir = tempfile.mkdtemp(prefix="vam_v_")
     last_yt_err = ""
@@ -728,57 +847,139 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             drive_mp4_url = upload_drive_resumable(media_file, safe_fn)
 
         dom = DOMAINS_CFG.get(domain_code) or {"lbl": "Tri Thức Tổng Hợp", "blocks": "5. Khung tư duy | 6. Cơ chế | 7. Ví dụ | 8. Phản biện | 9. Checklist | 10. Active Recall"}
-        md_10, mod_used = "", ""
+        dom_lbl = str(dom.get("lbl") or "Tri Thức Tổng Hợp")
+        dur_sec = int(entry.get("duration") or 0)
+        if dur_sec <= 0 and transcript:
+            dur_sec = estimate_transcript_duration(transcript)
+        if dur_sec <= 0 and not is_tiktok(vurl) and len(vid) == 11:
+            dur_sec = probe_yt_duration_fallback(vurl)
 
-        if len(transcript.split()) < 8:
-            # TANG 3 (ZERO-BLOCK): Gui THANG link YouTube cho Gemini doc truc tiep tren may chu Google (0 can Cookie, 0 bi chan IP Cloud!)
-            if not is_tiktok(vurl) and len(vid) == 11 and LIVE_KEYS:
-                on_stage("⚡ Gemini đọc thẳng YouTube")
-                yt_canonical = f"https://www.youtube.com/watch?v={vid}"
-                direct_prompt = "\n".join([
-                    "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Hãy XEM & NGHE trực tiếp video YouTube đính kèm và xuất trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
-                    f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom.get("lbl")}',
-                    "4 KHỐI NỀN: 1. Tóm tắt 30 giây & Điểm Mật Độ (/100) | 2. Bản đồ Ý chính theo mốc thời gian | 3. Tài nguyên, Công cụ, Code & Link nhắc trong video | 4. Kế hoạch Hành động 3 bước.",
-                    f'6 KHỐI CHUYÊN NGÀNH: {dom.get("blocks")}',
-                    "Lưu ý: Bám sát nội dung thực tế trong video, ghi rõ câu lệnh / kiến trúc / tên công cụ chính xác."
-                ])
-                ok_d, md_d, mod_d = call_gemini_smart(
-                    [{"fileData": {"fileUri": yt_canonical, "mimeType": "video/mp4"}}, {"text": direct_prompt}],
-                    kind="YT_DIRECT", max_tokens=8192, prefer_groq=False
-                )
-                if ok_d and len(md_d.strip()) > 220:
-                    md_10, mod_used = md_d, f"{mod_d} (YT-Direct)"
-                    transcript = "(Đã phân tích trực tiếp từ YouTube qua Gemini Native Video Engine — không cần tải audio)"
-                else:
-                    return False, "", f"Không tải được YT ({last_yt_err or 'IP/Cookie'}) · Gemini YT-Direct: {mod_d or md_d[:90]}"
-            else:
+        windows, slice_min = build_adaptive_windows(dur_sec)
+        n_win = len(windows)
+        chunk_store: Dict[str, str] = {}
+        use_chunk_cp = bool(task_id and n_win >= 2)
+        if use_chunk_cp:
+            ld = call_gas("loadChunk", {"taskId": task_id, "vid": vid}, timeout=20)
+            if ld.get("status") == "ok" and isinstance(ld.get("chunks"), dict):
+                chunk_store = {str(k): str(v) for k, v in ld["chunks"].items() if v}
+                if chunk_store:
+                    log(f"[CHUNK RESUME] {vtitle[:32]}: khôi phục {len(chunk_store)}/{n_win} cửa sổ 15p từ Drive!")
+
+        used_models: List[str] = []
+        use_yt_direct = len(transcript.split()) < 8
+        paused_mid_video = False
+
+        # ===== PHA 1 (MAP): BOC CHI TIET TUNG ME 3 PHUT (CUA SO 15 PHUT, GOI DAU 20 GIAY + CHECKPOINT!) =====
+        if use_yt_direct:
+            if is_tiktok(vurl) or len(vid) != 11 or not LIVE_KEYS:
                 if re.search(r"Sign in to confirm|bot|cookies|age|members-only", last_yt_err, re.I):
-                    return False, "", ("🔒 YouTube Cookie hết hạn/bị chặn — dùng PC Edge 1-Click hoặc thay Cookie mới" if COOKIE_PATH else "🔒 Chưa có YouTube Cookie Base64")
-                return False, "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
+                    return "ERR", "", ("🔒 YouTube Cookie hết hạn/bị chặn" if COOKIE_PATH else "🔒 Không tải được video")
+                return "ERR", "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
+            yt_canonical = f"https://www.youtube.com/watch?v={vid}"
+            for wi, (ws, we) in enumerate(windows):
+                wkey = str(wi)
+                if wkey in chunk_store:
+                    continue
+                if n_win >= 3 and rem_sec() < 220:
+                    paused_mid_video = True
+                    break
+                on_stage(f"⚡ Map {slice_min}p ({wi+1}/{n_win} · {format_ts(ws)}-{format_ts(we) if we else 'hết'})")
+                mp = build_map_3m_prompt(vtitle, ch, dom_lbl, ws, we, slice_min, wi, n_win, True)
+                part_vid: Dict[str, Any] = {"fileData": {"fileUri": yt_canonical, "mimeType": "video/mp4"}}
+                if we > ws and n_win > 1:
+                    part_vid["videoMetadata"] = {"startOffset": f"{ws}s", "endOffset": f"{we}s"}
+                ok_m, txt_m, mod_m = call_gemini_smart([part_vid, {"text": mp}], kind="YT_DIRECT", max_tokens=6144, prefer_groq=False)
+                if not ok_m and "videoMetadata" in part_vid:
+                    part_vid2 = {"fileData": {"fileUri": yt_canonical, "mimeType": "video/mp4"}}
+                    ok_m, txt_m, mod_m = call_gemini_smart([part_vid2, {"text": mp}], kind="YT_DIRECT", max_tokens=6144, prefer_groq=False)
+                if ok_m and len(txt_m.strip()) > 80:
+                    chunk_store[wkey] = txt_m.strip()
+                    if mod_m and mod_m not in used_models:
+                        used_models.append(mod_m)
+                    if use_chunk_cp:
+                        call_gas("saveChunk", {"taskId": task_id, "vid": vid, "chunks": chunk_store}, timeout=25)
+                else:
+                    log(f"[MAP WARN] {vtitle[:30]} win {wi+1}/{n_win}: {txt_m[:80]}")
+            if paused_mid_video:
+                return "PARTIAL", "", f"⏳ Đã lưu Checkpoint {len(chunk_store)}/{n_win} cửa sổ 15p — nối tiếp ở phiên sau!"
+            if not chunk_store:
+                return "ERR", "", f"Không đọc được YT ({last_yt_err or 'IP/Cookie'}) · Gemini YT-Direct thất bại"
+            transcript = f"(Đã bóc chi tiết từng {slice_min} phút qua {len(chunk_store)}/{n_win} cửa sổ Gemini Native Video Engine)"
         else:
-            use_groq_first = len(LIVE_GROQ_KEYS) >= 1
-            on_stage("🧠 AI 10 Khối (Groq 8-Key)" if use_groq_first else "🧠 AI 10 Khối (Gemini)")
-            prompt = "\n".join([
-                "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Chuyển bản bóc băng sau thành trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
-                f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom.get("lbl")}',
-                "4 KHỐI NỀN: 1. Tóm tắt 30 giây & Điểm Mật Độ (/100) | 2. Bản đồ Ý chính theo mốc | 3. Tài nguyên, Công cụ & Link | 4. Kế hoạch Hành động 3 bước.",
-                f'6 KHỐI CHUYÊN NGÀNH: {dom.get("blocks")}',
-                "\n=== BẢN BÓC BĂNG GỐC ===\n" + transcript[:30000],
-            ])
-            ok_ai, md_10, mod_used = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=8192, prefer_groq=use_groq_first)
-            if not ok_ai:
-                return False, "", f"Lỗi AI 10 Khối: {md_10}"
+            use_groq_map = len(LIVE_GROQ_KEYS) >= 1
+            for wi, (ws, we) in enumerate(windows):
+                wkey = str(wi)
+                if wkey in chunk_store:
+                    continue
+                if n_win >= 3 and rem_sec() < 220:
+                    paused_mid_video = True
+                    break
+                seg_txt = slice_transcript_window(transcript, ws, we, wi, n_win)
+                if len(seg_txt.split()) < 10:
+                    continue
+                on_stage(f"📝 Map {slice_min}p ({wi+1}/{n_win})")
+                mp = build_map_3m_prompt(vtitle, ch, dom_lbl, ws, we, slice_min, wi, n_win, False) + "\n\n=== ĐOẠN BÓC BĂNG ===\n" + seg_txt
+                ok_m, txt_m, mod_m = call_gemini_smart([{"text": mp}], kind="DEEP", max_tokens=6144, prefer_groq=use_groq_map)
+                if ok_m and len(txt_m.strip()) > 60:
+                    chunk_store[wkey] = txt_m.strip()
+                    if mod_m and mod_m not in used_models:
+                        used_models.append(mod_m)
+                    if use_chunk_cp:
+                        call_gas("saveChunk", {"taskId": task_id, "vid": vid, "chunks": chunk_store}, timeout=25)
+            if paused_mid_video:
+                return "PARTIAL", "", f"⏳ Đã lưu Checkpoint {len(chunk_store)}/{n_win} cửa sổ 15p — nối tiếp ở phiên sau!"
+
+        map_chunks = [chunk_store[str(wi)] for wi in range(n_win) if str(wi) in chunk_store]
+        deep_k2_md = "\n\n".join(map_chunks).strip()
+        if len(deep_k2_md) < 80:
+            return "ERR", "", "Bản bóc chi tiết từng 3 phút bị trống!"
+
+        # ===== PHA 2 (REDUCE): DUNG 8 KEY GROQ (FALLBACK GEMINI) SINH KHOI 1, KHOI 3..10 + METADATA JSON =====
+        use_groq_reduce = len(LIVE_GROQ_KEYS) >= 1
+        on_stage("🧠 Reduce 10 Khối (Groq 8-Key)" if use_groq_reduce else "🧠 Reduce 10 Khối (Gemini)")
+        reduce_prompt = "\n".join([
+            "Bạn là Kiến Trúc Sư Tri Thức Thực Chiến. Dựa trên BẢN PHÂN TÍCH CHI TIẾT TỪNG MẺ 3 PHÚT bên dưới (KHÔNG viết lại Khối 2 vì hệ thống sẽ tự ghép nguyên bản Khối 2 siêu chi tiết vào giữa), hãy viết SÂU SẮC, THỰC CHIẾN, KHÔNG SƠ SÀI:",
+            f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | KHÓA/PLAYLIST: {pl_title or "Video lẻ"} | THỜI LƯỢNG: {format_ts(dur_sec) if dur_sec else "N/A"} | LĨNH VỰC: {dom_lbl}',
+            "BẮT BUỘC ĐỦ CÁC TIÊU ĐỀ SAU (100% tiếng Việt có dấu, KHÔNG lời chào):",
+            "## KHỐI 1: TÓM TẮT 30 GIÂY & ĐIỂM MẬT ĐỘ TRI THỨC (chấm điểm thực tế /10, nêu rõ video giải quyết vấn đề gì, ai nên xem, giá trị lõi)",
+            "## KHỐI 3: TÀI NGUYÊN, CÔNG CỤ, CODE, LỆNH & LINK NHẮC TRONG VIDEO (liệt kê đầy đủ thành từng mục rõ ràng)",
+            "## KHỐI 4: KẾ HOẠCH HÀNH ĐỘNG 3 BƯỚC ÁP DỤNG NGAY (cụ thể từng bước làm được ngay)",
+            f"VÀ ĐỦ 6 KHỐI CHUYÊN NGÀNH TỪ `## KHỐI 5:` ĐẾN `## KHỐI 10:` THEO KHUNG: {dom.get('blocks')}",
+            "CUỐI CÙNG, BẮT BUỘC chèn đúng 1 khối metadata JSON chuẩn ở dòng cuối cùng để hệ thống tự gắn tag & xếp hạng:",
+            '<VAM_META_JSON>{"densityScore": 8.5, "oneLiner": "1 câu tóm tắt sắc bén nhất (<=160 ký tự, không có chữ KHỐI 1)", "tags": ["Tag1", "Tag2", "Tag3", "Tag4", "Tag5"]}</VAM_META_JSON>',
+            "\n=== BẢN PHÂN TÍCH CHI TIẾT TỪNG MẺ 3 PHÚT ===\n" + deep_k2_md[:28000]
+        ])
+        ok_r, raw_red, mod_r = call_gemini_smart([{"text": reduce_prompt}], kind="DEEP", max_tokens=8192, prefer_groq=use_groq_reduce)
+        if not ok_r:
+            # Van giu nguyen ban Map 3 phut rat gia tri thay vi vut bo!
+            md_10 = f"## KHỐI 1: TÓM TẮT NHANH\n- Video: {vtitle} (Kênh: {ch})\n\n## KHỐI 2: BẢN ĐỒ PHÂN TÍCH CHI TIẾT TỪNG MẺ {slice_min} PHÚT\n\n{deep_k2_md}"
+            meta_ai: Dict[str, Any] = {}
+            mod_used = (used_models[0] if used_models else "AI") + " (Map-Only)"
+        else:
+            clean_red, meta_ai = extract_meta_and_clean_md(raw_red)
+            md_10 = merge_10_blocks_with_deep_k2(clean_red, deep_k2_md, slice_min)
+            if mod_r and mod_r not in used_models:
+                used_models.append(mod_r)
+            mod_used = " + ".join(used_models[:2]) + (f" (3m×{n_win})" if n_win > 1 else " (Deep-3m)")
 
         on_stage("💾 Lưu hồ sơ vào Drive")
         sv = call_gas("push10Block", {
             "platform": "TIKTOK" if is_tiktok(vurl) else "YOUTUBE",
             "title": vtitle, "srcUrl": vurl, "channelName": ch, "domainCode": domain_code,
+            "playlistTitle": pl_title or str(entry.get("playlist_title") or ""),
+            "episodeIdx": ep_idx, "durationSec": dur_sec,
+            "densityScore": meta_ai.get("densityScore") or 0,
+            "oneLiner": str(meta_ai.get("oneLiner") or "")[:220],
+            "techTags": meta_ai.get("tags") if isinstance(meta_ai.get("tags"), list) else [],
+            "deep3m": True, "upgradeRecordId": upgrade_rec_id,
             "modelUsed": mod_used, "reportMd": md_10, "transcript": transcript[:25000],
             "driveMediaUrl": drive_mp4_url, "channelId": channel_id,
         }, timeout=75)
         if sv.get("status") == "ok":
-            return True, str(sv.get("recordId") or ""), f"OK ({mod_used})"
-        return False, "", str(sv.get("message") or "Lỗi lưu Drive")
+            if use_chunk_cp:
+                call_gas("clearChunk", {"taskId": task_id, "vid": vid}, timeout=15)
+            return "OK", str(sv.get("recordId") or ""), f"OK ({mod_used})"
+        return "ERR", "", str(sv.get("message") or "Lỗi lưu Drive")
     finally:
         shutil.rmtree(wdir, ignore_errors=True)
 
@@ -847,21 +1048,31 @@ def run_task(task: Dict[str, Any]) -> bool:
                         active_map[slot_id]["stage"] = st_txt
                     sync_board(False)
 
-            ok, rec_id, info = process_one_video(entry, dom, save_mp4, ch_id, on_stage, slot_id=slot_id)
+            st_res, rec_id, info = process_one_video(entry, dom, save_mp4, ch_id, on_stage, slot_id=slot_id, ep_idx=idx, pl_title=(pl_title if total > 1 else ""), upgrade_rec_id=(str(cp.get("upgradeRecordId") or "") if total == 1 else ""), task_id=tid)
             with TASK_LOCK:
                 active_map.pop(slot_id, None)
-                if ok:
+                if st_res == "OK":
                     done_ids.add(entry["id"])
                     items_map[str(entry["id"])] = {"idx": idx, "id": str(entry["id"]), "title": entry["title"][:95], "recId": rec_id, "info": info[:45]}
                     done_cnt += 1
                     last_rec_id = rec_id or last_rec_id
                     recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": True, "info": info, "recId": rec_id})
                     log(f"[OK {done_cnt}/{total}] #{idx} {entry['title'][:45]} -> {info}")
+                elif st_res == "PARTIAL":
+                    need_chain = True
+                    log(f"[PARTIAL CHUNK] #{idx} {entry['title'][:45]} -> {info}")
                 else:
-                    err_cnt += 1
-                    last_err_msg = info
-                    recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": False, "info": info, "recId": ""})
-                    log(f"[ERR #{idx}/{total}] {entry['title'][:45]} -> {info}")
+                    # Tu dong xep lai vao cuoi hang 1 lan duy nhat neu la loi tam thoi (503/429/timeout)
+                    if not entry.get("_retried") and re.search(r"503|429|timeout|HTTP 5|tạm|chạm hạn mức|thất bại", info, re.I) and rem_sec() > 360:
+                        e_retry = dict(entry)
+                        e_retry["_retried"] = True
+                        todo.append((idx, e_retry))
+                        log(f"[AUTO-RETRY QUEUED] #{idx} {entry['title'][:45]} ({info[:55]})")
+                    else:
+                        err_cnt += 1
+                        last_err_msg = info
+                        recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": False, "info": info, "recId": ""})
+                        log(f"[ERR #{idx}/{total}] {entry['title'][:45]} -> {info}")
                 sync_board(True)
 
     with TASK_LOCK:
@@ -887,19 +1098,28 @@ def run_task(task: Dict[str, Any]) -> bool:
 
 
 def trigger_self_chain() -> None:
-    tok = (os.environ.get("GH_DISPATCH_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
+    """Tu dong noi phien xuyen dem 100% lien hoan: thu GH_DISPATCH_TOKEN truoc -> du phong goi thang VAM Server (khong can them Secret)!"""
+    tok = (os.environ.get("GH_DISPATCH_TOKEN") or "").strip()
     repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
     if tok and repo:
         try:
-            requests.post(
+            r = requests.post(
                 f"https://api.github.com/repos/{repo}/actions/workflows/vam-cloud-worker.yml/dispatches",
                 headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
                 json={"ref": "main", "inputs": {"trigger_reason": "self_chain"}},
                 timeout=20,
             )
-            log("[CHAIN] Da goi phien Cloud ke tiep!")
+            if r.status_code in (200, 201, 204):
+                log("[CHAIN] Da kich hoat phien Cloud ke tiep bang GH_DISPATCH_TOKEN!")
+                return
         except Exception as e:
-            log(f"[CHAIN WARN] {e}")
+            log(f"[CHAIN GH WARN] {e}")
+    # Du phong thong minh: nho VAM GAS Server goi workflow_dispatch bang VAM_GH_TOKEN_V1 da luu san trong Web App!
+    try:
+        res = call_gas("selfChain", timeout=25)
+        log(f"[CHAIN VIA VAM SERVER] {res.get('status')} - {res.get('message')}")
+    except Exception as e2:
+        log(f"[CHAIN GAS WARN] {e2}")
 
 
 def main() -> None:
@@ -932,7 +1152,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v4.9.2 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v5.2 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
