@@ -534,12 +534,15 @@ def main() -> None:
     global GEMINI_KEYS, GROQ_API_KEY, DOMAINS_CFG, COOKIE_PATH, POT_ALIVE, STOP_HB
     if not GAS_URL or not SYNC_SECRET:
         log("[ERROR] Thieu VAM_GAS_EXEC_URL hoac VAM_SYNC_SECRET trong GitHub Secrets!")
-        return
+        sys.exit(1)
     POT_ALIVE = check_pot_alive()
     pool = call_gas("fetchPool")
     if pool.get("status") != "ok":
-        log(f"[ERROR] Khong nap duoc key pool: {pool.get('message')}")
-        return
+        em = str(pool.get("message") or "")
+        log(f"[ERROR] Khong nap duoc key pool: {em}")
+        if "NODE_SECRET" in em:
+            log("[HINT] Ban dang dan nham Link /exec cua Gmail phu (VAM_DRIVE_NODE_WORKER) vao GitHub Secret VAM_GAS_EXEC_URL! Hay doi sang Link /exec cua VAM CHINH!")
+        sys.exit(1)
     GEMINI_KEYS = pool.get("geminiKeys") or []
     GROQ_API_KEY = GROQ_API_KEY or str(pool.get("groqKey") or "")
     DOMAINS_CFG = pool.get("domains") or {}
