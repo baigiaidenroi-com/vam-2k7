@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.8.6 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v4.8.7 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -38,6 +38,8 @@ PARALLEL_WORKERS = max(1, min(3, int(os.environ.get("VAM_PARALLEL_WORKERS") or "
 START_TS = time.time()
 
 GEMINI_KEYS: List[str] = []
+LIVE_KEYS: List[Dict[str, str]] = []  # [{"key": "...", "mode": "v1beta"|"vertex"}]
+DEAD_KEY_IDXS = set()
 LIVE_DEEP_MODELS: List[str] = []
 LIVE_STT_MODELS: List[str] = []
 DOMAINS_CFG: Dict[str, Dict[str, str]] = {}
@@ -52,7 +54,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": "VAM Cloud Worker v4.8.6 (3 Luồng Song Song)",
+    "workerName": "VAM Cloud Worker v4.8.7 (3 Luồng Song Song)",
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -154,43 +156,83 @@ def clean_vtt(raw: str) -> str:
     return "\n".join(out).strip()
 
 
-def discover_live_models() -> None:
-    """Tu dong do danh sach model SONG tu Google AI Studio (tranh 404 model ao!)."""
-    global LIVE_DEEP_MODELS, LIVE_STT_MODELS
-    probe_key = next((k for k in GEMINI_KEYS if k.startswith("AIza")), "")
-    found: List[str] = []
-    if probe_key:
+def probe_live_keys_and_models() -> None:
+    """Soi song song toan bo dan Key luc khoi dong: loai ngay Key chet 401/403 & do Model song that!"""
+    global LIVE_KEYS, LIVE_DEEP_MODELS, LIVE_STT_MODELS
+    LIVE_KEYS = []
+    discovered_models: List[str] = []
+    disc_lock = threading.Lock()
+
+    def test_one_key(raw_k: str) -> Optional[Dict[str, str]]:
+        k = str(raw_k or "").strip()
+        if not k:
+            return None
+        # 1. Luon thu Google AI Studio v1beta truoc (khop 100% voi 01_Vam_KeyHub.gs — dung duoc ca AIza lan AQ.!)
         try:
-            r = requests.get(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={probe_key}", timeout=12)
+            r = requests.get(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={k}", timeout=10)
             if r.status_code == 200:
-                for m in (r.json().get("models") or []):
-                    if "generateContent" not in (m.get("supportedGenerationMethods") or []):
-                        continue
-                    s = re.sub(r"^models/", "", str(m.get("name") or "")).strip()
-                    if not s or re.search(r"tts|image|imagen|veo|lyria|embedding|aqa|bison|gecko|live|audio|latest$|gemini-1\.|gemini-2\.0-", s, re.I):
-                        continue
-                    if s not in found:
-                        found.append(s)
+                ms = r.json().get("models") or []
+                with disc_lock:
+                    for m in ms:
+                        if "generateContent" not in (m.get("supportedGenerationMethods") or []):
+                            continue
+                        s = re.sub(r"^models/", "", str(m.get("name") or "")).strip()
+                        if not s or re.search(r"tts|image|imagen|veo|lyria|embedding|aqa|bison|gecko|live|audio|latest$|gemini-1\.|gemini-2\.0-", s, re.I):
+                            continue
+                        if s not in discovered_models:
+                            discovered_models.append(s)
+                # Xac nhan them generateContent khong bi 403/leaked
+                test_mod = "gemini-2.5-flash" if "gemini-2.5-flash" in discovered_models else (discovered_models[0] if discovered_models else "gemini-2.5-flash")
+                rt = requests.post(
+                    f"https://generativelanguage.googleapis.com/v1beta/models/{test_mod}:generateContent?key={k}",
+                    json={"contents": [{"role": "user", "parts": [{"text": "OK"}]}], "generationConfig": {"maxOutputTokens": 4}},
+                    timeout=12,
+                )
+                if rt.status_code in (200, 429, 503):
+                    return {"key": k, "mode": "v1beta"}
         except Exception:
             pass
+
+        # 2. Neu la Key AQ. ma v1beta khong nhan -> thu cong Vertex Express (aiplatform)
+        if k.startswith("AQ."):
+            for vmod in ("gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview"):
+                try:
+                    rv = requests.post(
+                        f"https://aiplatform.googleapis.com/v1/publishers/google/models/{vmod}:generateContent?key={k}",
+                        json={"contents": [{"role": "user", "parts": [{"text": "OK"}]}], "generationConfig": {"maxOutputTokens": 4}},
+                        timeout=12,
+                    )
+                    if rv.status_code in (200, 429, 503):
+                        return {"key": k, "mode": "vertex"}
+                except Exception:
+                    pass
+        return None
+
+    if GEMINI_KEYS:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(8, len(GEMINI_KEYS))) as ex:
+            for res in ex.map(test_one_key, GEMINI_KEYS):
+                if res:
+                    LIVE_KEYS.append(res)
+
     preferred = [
-        "gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite",
-        "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash",
-        "gemini-4-hydrogen", "gemma-4-31b-it", "gemma-3-27b-it"
+        "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3-flash-preview",
+        "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-2.5-flash-lite",
+        "gemma-4-31b-it", "gemma-3-27b-it"
     ]
-    if found:
-        ordered = [m for m in preferred if m in found] + [m for m in found if m not in preferred and ("flash" in m or m.startswith("gemma-"))]
+    if discovered_models:
+        ordered = [m for m in preferred if m in discovered_models] + [m for m in discovered_models if m not in preferred and ("flash" in m or m.startswith("gemma-"))]
     else:
         ordered = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemma-3-27b-it"]
     LIVE_DEEP_MODELS = ordered[:10]
     LIVE_STT_MODELS = [m for m in ordered if not m.startswith("gemma-")][:6] or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
-    log(f"[MODELS] Deep={LIVE_DEEP_MODELS[:5]} | STT={LIVE_STT_MODELS[:3]}")
+    log(f"[KEYS PROBE] Live={len(LIVE_KEYS)}/{len(GEMINI_KEYS)} (v1beta={sum(1 for x in LIVE_KEYS if x['mode']=='v1beta')}, vertex={sum(1 for x in LIVE_KEYS if x['mode']=='vertex')}) | DeepModels={LIVE_DEEP_MODELS[:6]}")
 
 
-def gemini_endpoint_for_key(key: str, mod: str) -> str:
-    if key.startswith("AQ."):
-        return f"https://aiplatform.googleapis.com/v1/publishers/google/models/{mod}:generateContent?key={key}"
-    return f"https://generativelanguage.googleapis.com/v1beta/models/{mod}:generateContent?key={key}"
+def gemini_endpoint_for_entry(entry: Dict[str, str], mod: str) -> str:
+    k = entry["key"]
+    if entry.get("mode") == "vertex":
+        return f"https://aiplatform.googleapis.com/v1/publishers/google/models/{mod}:generateContent?key={k}"
+    return f"https://generativelanguage.googleapis.com/v1beta/models/{mod}:generateContent?key={k}"
 
 
 def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_tokens: int = 8192) -> Tuple[bool, str, str]:
@@ -198,19 +240,22 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
     models = LIVE_STT_MODELS if kind == "STT" else LIVE_DEEP_MODELS
     if not models:
         models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
-    n, last_err = len(GEMINI_KEYS), "Chưa có Gemini Key"
+    pool = LIVE_KEYS
+    n = len(pool)
+    last_err = f"Tất cả {len(GEMINI_KEYS)} Gemini Key đều chết/403 — hãy nạp Key mới ở ⚙️→🔑 AI Key Hub hoặc dán Groq Key vào 🌙 Cloud Worker!"
     if n > 0:
         for mod in models:
             is_gemma = mod.startswith("gemma-")
-            for _ in range(min(n, 4)):
+            for _ in range(n):
                 with AI_LOCK:
                     ki = RR_IDX % n
                     RR_IDX = (RR_IDX + 1) % n
+                    is_dead = ki in DEAD_KEY_IDXS
                     cd = KEY_COOLDOWN.get((ki, mod), 0)
-                if cd > time.time():
+                if is_dead or cd > time.time():
                     continue
-                key_val = GEMINI_KEYS[ki]
-                if is_gemma and key_val.startswith("AQ."):
+                entry = pool[ki]
+                if is_gemma and entry.get("mode") == "vertex":
                     continue
                 send_parts = parts
                 if is_gemma:
@@ -220,7 +265,7 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     "generationConfig": {"temperature": 0.0 if kind == "STT" else 0.3, "maxOutputTokens": 4096 if is_gemma else max_tokens},
                 }
                 try:
-                    r = requests.post(gemini_endpoint_for_key(key_val, mod), json=body, timeout=95)
+                    r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=95)
                     if r.status_code == 200:
                         pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
                         txt = "".join(str(p.get("text") or "") for p in pts if not p.get("thought")).strip()
@@ -229,10 +274,22 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     elif r.status_code == 429:
                         with AI_LOCK:
                             KEY_COOLDOWN[(ki, mod)] = time.time() + (900 if re.search(r"daily|per_day|limit:\s*0", r.text, re.I) else 65)
+                    elif r.status_code in (401, 403):
+                        if re.search(r"leaked|invalid|expired|suspended|permission|denied|not enabled|disabled", r.text, re.I):
+                            with AI_LOCK:
+                                DEAD_KEY_IDXS.add(ki)
+                        else:
+                            with AI_LOCK:
+                                KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
                     elif r.status_code == 404:
                         with AI_LOCK:
                             KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
-                    last_err = f"{mod} HTTP {r.status_code}"
+                    err_snip = ""
+                    try:
+                        err_snip = str(((r.json().get("error") or {}).get("message")) or "")[:75]
+                    except Exception:
+                        pass
+                    last_err = f"{mod} HTTP {r.status_code}" + (f" ({err_snip})" if err_snip else "")
                 except Exception as e:
                     last_err = f"{mod}: {str(e)[:60]}"
     if kind == "DEEP" and GROQ_API_KEY:
@@ -708,8 +765,8 @@ def main() -> None:
             COOKIE_PATH = cp
         except Exception:
             pass
-    discover_live_models()
-    log(f"=== VAM CLOUD WORKER v4.8.6 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    probe_live_keys_and_models()
+    log(f"=== VAM CLOUD WORKER v4.8.7 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
