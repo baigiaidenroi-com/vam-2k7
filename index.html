@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.8.2 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.8.3 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -723,13 +723,21 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 @media (max-width: 720px) { .fr-ov { padding: 0; } .fr-box { width: 100vw; height: 100dvh; border-radius: 0; border: none; } }
 .fr-head { padding: 10px 14px; background: var(--surface); border-bottom: 2px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .fr-body { flex: 1; overflow-y: auto; padding: 14px; }
+/* v4.8.3: FULL-WIDTH TEXTAREA (.ta) & SELECT (.sel) ACROSS ALL TABS */
+.ta, .sel {
+  width: 100%; box-sizing: border-box; padding: 9px 11px;
+  border: 2px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--ink); font-family: inherit; font-size: 13px;
+}
+.ta { resize: vertical; line-height: 1.5; display: block; }
+.ta:focus, .sel:focus { outline: none; border-color: var(--primary); }
 
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.2</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.3</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -746,8 +754,8 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.8.2',
-  VERSION: 'v4.8.2',
+  BUILD_ID: 'BLD-20261216-VAM-V4.8.3',
+  VERSION: 'v4.8.3',
   RELEASE_DATE: '16/12/2026',
   PHASE_LABEL: 'v4.8.1 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
   WHATS_NEW: [
@@ -4823,6 +4831,8 @@ function renderChannelsNightView_() {
         '<div style="font-size:12.5px;font-weight:800;">🤖 Trạng thái Cloud Worker: ' + escapeHtml(hb.phase || 'Đang nghỉ chờ việc') + (hb.at ? (' <small style="color:var(--muted);">(' + escapeHtml(hb.at) + ')</small>') : '') + '</div>' +
         '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
           '<button class="btn btn-sm btn-green" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngWakeWorker">⚡ Đánh Thức Cloud</button>' +
+          '<button class="btn btn-sm btn-primary" data-act="ngCheckGhRuns">🔍 Soi GitHub LIVE</button>' +
+          '<a href="https://github.com/' + escapeHtml(cfg.ghRepo || 'baigiaidenroi-com/vam-2k7') + '/actions" target="_blank" rel="noopener" class="btn btn-sm">🔗 Actions ↗</a>' +
           '<button class="btn btn-sm" data-act="ngReload">🔄</button>' +
           '<button class="btn btn-sm" data-act="ngClearDone">🧹 Dọn Xong</button>' +
           '<button class="btn btn-sm ' + (cfg.hasGhToken ? '' : 'btn-amber') + '" data-act="openTechSub" data-sub="cloud">' + (cfg.hasGhToken ? '⚙️ Cloud' : '⚠️ Gắn GH Token') + '</button>' +
@@ -4910,6 +4920,7 @@ async function handleNightClick(act, el) {
   if (typeof handleExpiryClick === 'function' && (await handleExpiryClick(act, el))) return true;
   if (act === 'openNightChannels') { VamState.tab = 'step1'; VamState.b1Sub = 'channels'; renderApp(); loadNightState(false); return true; }
   if (act === 'ngReload') { await loadNightState(false); VamUI.toast('Đã làm mới trạng thái Cloud!'); return true; }
+  if (act === 'ngCheckGhRuns') { VamBusy.start('🔍 Đang hỏi GitHub Actions tiến độ thực tế...', 4); try { var rGr = await VamApi.post({ mode: 'night', cmd: 'checkGhRuns' }, 25000); if (rGr && rGr.status === 'ok') { if (rGr.state) VamState.nightState = rGr.state; VamBusy.done(rGr.message); VamUI.toast(rGr.message); if (rGr.runs && rGr.runs[0] && rGr.runs[0].conclusion === 'failure') { VamUI.openModal('❌ GITHUB ACTIONS RUN #' + rGr.runs[0].num + ' THẤT BẠI', '<div style="font-size:13px;line-height:1.6;">Lượt chạy Cloud Worker mới nhất trên GitHub Actions bị lỗi (thường do thiếu hoặc sai <b>VAM_GAS_EXEC_URL</b> / <b>VAM_SYNC_SECRET</b> trong GitHub Secrets).<br><br><a href="' + escapeHtml(rGr.runs[0].url) + '" target="_blank" rel="noopener" class="btn btn-primary">🔗 Mở Log Đỏ Trên GitHub Actions ↗</a></div>', '<button class="btn btn-sm" data-act="closeModal">Đóng</button>'); } renderApp(); } else VamBusy.fail((rGr && rGr.message) || 'Lỗi soi GitHub!'); } catch (eGr) { VamBusy.fail(eGr.message); } return true; }
   if (act === 'chSaveNew' || act === 'ngEnqueueNow') {
     var raw = String((document.getElementById('ngRawUrl') || {}).value || '').trim();
     if (!raw) { VamUI.toast('Hãy dán ít nhất 1 đường link Kênh / Video / Playlist!', true); return true; }
@@ -6512,7 +6523,7 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
     (hasInb ? '<button class="mf-qtab ' + (qSub === 'inbox' ? 'active' : '') + '" data-act="b2QSub" data-val="inbox">📡 Từ FB (+' + inbCnt + ')</button>' : '') + '</div>';
 
   if (qSub === 'inbox' && hasInb) {
-    return fixBar + subTabsR + renderLabInboxList_(tab === 'github' ? 'GITHUB' : 'AI_APP');
+    return fixBar + subTabsR + renderPendingInboxView_(tab === 'github' ? 'GITHUB' : 'AI_APP');
   }
   if (qSub === 'done' && (tab === 'apps' || tab === 'github') && (VamState.labAppRec || VamState.labRepoRec)) {
     return fixBar + subTabsR + (tab === 'github' ? renderGitHubRepoLab_(repoAll.length, ghInbCnt) : renderAiAppLab_(appAll.length, appInbCnt));
