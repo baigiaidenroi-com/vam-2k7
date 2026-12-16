@@ -35,7 +35,7 @@ async function ensurePool(gasUrl, syncSecret, force) {
   if (r && r.status === 'ok' && Array.isArray(r.geminiKeys) && r.geminiKeys.length) {
     POOL.keys = r.geminiKeys.map((k) => String(k || '').trim()).filter(Boolean);
     POOL.groqKey = String(r.groqKey || process.env.GROQ_API_KEY || '').trim();
-    POOL.ghRepo = String(r.ghRepo || process.env.VAM_GH_REPO || 'erjokoi-tech/vam-2k7').trim();
+    POOL.ghRepo = String(r.ghRepo || process.env.VAM_GH_REPO || 'baigiaidenroi-com/vam-2k7').trim();
     POOL.loadedAt = Date.now();
     return true;
   }
@@ -168,7 +168,7 @@ module.exports = async function (req, res) {
     if (mode === 'health') return res.status(200).json({ status: 'ok', keyCount: POOL.keys.length, hasGroq: !!POOL.groqKey, runtime: 'vam-vercel-v4.4' });
     if (mode === 'discover_models') { const d = await discoverModels(!!body.force); return res.status(200).json({ status: 'ok', discovered: d, keyCount: POOL.keys.length }); }
     if (mode === 'wake_worker') {
-      const ghTok = String(process.env.VAM_GH_TOKEN || '').trim(), ghRepo = String(process.env.VAM_GH_REPO || POOL.ghRepo || 'erjokoi-tech/vam-2k7').trim();
+      const ghTok = String(process.env.VAM_GH_TOKEN || '').trim(), ghRepo = String(process.env.VAM_GH_REPO || POOL.ghRepo || 'baigiaidenroi-com/vam-2k7').trim();
       if (!ghTok) return res.status(200).json({ status: 'error', message: 'Chưa đặt VAM_GH_TOKEN trên Vercel.' });
       const rw = await fetch('https://api.github.com/repos/' + ghRepo + '/actions/workflows/vam-cloud-worker.yml/dispatches', {
         method: 'POST', headers: { Authorization: 'Bearer ' + ghTok, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json', 'User-Agent': 'VAM-Vercel-v4.4' },
