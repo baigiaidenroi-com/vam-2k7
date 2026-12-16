@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v5.4 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v5.8 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -63,7 +63,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": ("VAM PC Edge Worker v5.4 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v5.4 (3 Luồng Song Song)"),
+    "workerName": ("VAM PC Edge Worker v5.8 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v5.8 (3 Luồng Song Song)"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -635,6 +635,29 @@ def fetch_yt_transcript_fast(vid: str) -> str:
 
 
 
+def fetch_yt_duration_html(vid: str) -> int:
+    """Lop 1 chong chan IP Cloud: doc truc tiep lengthSeconds tu HTML trang YouTube (~0.3s, 0 tai media!)."""
+    if not vid or len(vid) != 11:
+        return 0
+    try:
+        r = requests.get(
+            f"https://www.youtube.com/watch?v={vid}",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"},
+            cookies={"CONSENT": "YES+cb.20240101-01-p0.en+FX+999"},
+            timeout=12,
+        )
+        if r.status_code == 200 and r.text:
+            m1 = re.search(r'"lengthSeconds"\s*:\s*"(\d+)"', r.text)
+            if m1 and int(m1.group(1)) > 0:
+                return int(m1.group(1))
+            m2 = re.search(r'"approxDurationMs"\s*:\s*"(\d+)"', r.text)
+            if m2 and int(m2.group(1)) > 1000:
+                return int(int(m2.group(1)) // 1000)
+    except Exception:
+        pass
+    return 0
+
+
 def probe_yt_duration_fallback(vurl: str) -> int:
     try:
         cmd = get_ytdlp_cmd() + ["--no-warnings", "--print", "duration", "--skip-download", "--socket-timeout", "12", vurl]
@@ -666,13 +689,13 @@ def estimate_transcript_duration(transcript: str) -> int:
 
 
 def build_adaptive_windows(duration_sec: int) -> Tuple[List[Tuple[int, int]], int]:
-    """Zero-Omission v2: <=9p -> 2p/lat; >9p -> cua so 12 phut (overlap 15s) = dung 4 lat x 3 phut/cua so!"""
+    """Zero-Omission v2.5: <=9p -> 2p/lat; >9p -> cua so 9 phut (540s, overlap 15s) = dung 3 lat x 3 phut!"""
     d = max(0, int(duration_sec or 0))
     if d <= 0:
-        return [(0, 0)], 3
+        return [], 3
     if d <= 540:
         return [(0, d)], 2
-    win_len, overlap, max_wins = 720, 15, 15  # 12 phut/cua so, goi dau 15s, toi da 3 gio
+    win_len, overlap, max_wins = 540, 15, 20  # 9 phut/cua so = 3 lat x 3 phut, toi da 3 gio!
     wins: List[Tuple[int, int]] = []
     cur = 0
     while cur < d and len(wins) < max_wins:
@@ -706,16 +729,22 @@ def slice_transcript_window(transcript: str, start_s: int, end_s: int, win_idx: 
     return transcript[lo:hi][:24000]
 
 
-def is_map_window_shallow(txt: str, start_s: int, end_s: int) -> bool:
-    """Density Quality Gate: phat hien AI viet luot qua mong hoac quen chia moc 3 phut!"""
+def is_map_window_shallow(txt: str, start_s: int, end_s: int, slice_min: int = 3) -> bool:
+    """Bucket Count Gate v2.5: kiem dinh DO DAY & SO LAT CAT 3 PHUT THAT AI tra ve!"""
     s = str(txt or "").strip()
-    if len(s) < 420:
-        return True
     dur = max(0, end_s - start_s)
-    if dur >= 360:
-        ts_hits = len(re.findall(r"\b\d{1,2}:\d{2}\b", s))
-        if ts_hits < 2:
-            return True
+    min_chars = 480 if dur >= 360 else 280
+    if len(s) < min_chars:
+        return True
+    if dur >= 300:
+        expected_buckets = max(2, min(3, round(dur / max(120, slice_min * 60))))
+        # Dem so moc [MM:SS - MM:SS] hoac ### [MM:SS
+        bucket_hits = len(re.findall(r"(?:###\s*\[?|\[\s*)\d{1,2}:\d{2}(?::\d{2})?\s*[\-–—]\s*\d{1,2}:\d{2}", s))
+        if bucket_hits < expected_buckets:
+            # Fallback dem so dong co moc gio khac nhau
+            ts_lines = set(re.findall(r"\b\d{1,2}:\d{2}\b", s))
+            if len(ts_lines) < expected_buckets + 1:
+                return True
     return False
 
 
@@ -875,9 +904,19 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
         if dur_sec <= 0 and transcript:
             dur_sec = estimate_transcript_duration(transcript)
         if dur_sec <= 0 and not is_tiktok(vurl) and len(vid) == 11:
+            dur_sec = fetch_yt_duration_html(vid)
+        if dur_sec <= 0 and not is_tiktok(vurl) and len(vid) == 11:
             dur_sec = probe_yt_duration_fallback(vurl)
 
         windows, slice_min = build_adaptive_windows(dur_sec)
+        progressive_mode = False
+        if not windows:
+            if not is_tiktok(vurl) and len(vid) == 11 and len(transcript.split()) < 8:
+                # Lop 5 du phong: khong biet thoi luong -> tinh tien tung cua so 9 phut (dung khi [HET_VIDEO])!
+                progressive_mode = True
+                windows = [(i * 525, i * 525 + 540) for i in range(12)]
+            else:
+                windows = [(0, 0)]
         n_win = len(windows)
         chunk_store: Dict[str, str] = {}
         use_chunk_cp = bool(task_id and n_win >= 2)
@@ -907,7 +946,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                     paused_mid_video = True
                     break
                 on_stage(f"⚡ Map {slice_min}p ({wi+1}/{n_win} · {format_ts(ws)}-{format_ts(we) if we else 'hết'})")
-                mp = build_map_3m_prompt(vtitle, ch, dom_lbl, ws, we, slice_min, wi, n_win, True)
+                mp = build_map_3m_prompt(vtitle, ch, dom_lbl, ws, we, slice_min, wi, n_win, True) + ("\nNếu mốc thời gian này đã vượt quá độ dài thật của video, CHỈ trả về đúng 1 từ: [HET_VIDEO]" if progressive_mode else "")
                 part_vid: Dict[str, Any] = {"fileData": {"fileUri": yt_canonical, "mimeType": "video/mp4"}}
                 if we > ws and n_win > 1:
                     part_vid["videoMetadata"] = {"startOffset": f"{ws}s", "endOffset": f"{we}s"}
@@ -915,7 +954,10 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                 if not ok_m and "videoMetadata" in part_vid:
                     part_vid2 = {"fileData": {"fileUri": yt_canonical, "mimeType": "video/mp4"}}
                     ok_m, txt_m, mod_m = call_gemini_smart([part_vid2, {"text": mp}], kind="YT_DIRECT", max_tokens=6144, prefer_groq=False)
-                if ok_m and is_map_window_shallow(txt_m, ws, we):
+                if ok_m and progressive_mode and ("[HET_VIDEO]" in txt_m.upper() or (wi > 0 and str(wi - 1) in chunk_store and txt_m.strip()[:120] == chunk_store[str(wi - 1)][:120])):
+                    log(f"[PROGRESSIVE END] {vtitle[:30]} dung sach tai cua so {wi+1} ({format_ts(ws)})")
+                    break
+                if ok_m and is_map_window_shallow(txt_m, ws, we, slice_min):
                     on_stage(f"🔬 Đào sâu lại 3p ({wi+1}/{n_win})")
                     mp_deep = build_map_3m_prompt(vtitle, ch, dom_lbl, ws, we, slice_min, wi, n_win, True, reinforce=True)
                     ok_m2, txt_m2, mod_m2 = call_gemini_smart([part_vid, {"text": mp_deep}], kind="YT_DIRECT", max_tokens=7168, prefer_groq=False, prefer_strong=True)
@@ -1042,7 +1084,10 @@ def run_task(task: Dict[str, Any]) -> bool:
     total = len(entries)
     todo: List[Tuple[int, Dict[str, Any]]] = []
     done_cnt = 0
+    cp_dur_single = int(cp.get("durationSec") or 0)
     for idx, e in enumerate(entries, 1):
+        if len(entries) == 1 and not e.get("duration") and cp_dur_single > 0:
+            e["duration"] = cp_dur_single
         if e["id"] in done_ids:
             done_cnt += 1
         else:
@@ -1195,7 +1240,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v5.4 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v5.8 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:

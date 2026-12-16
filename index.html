@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v5.7 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v6.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -956,19 +956,123 @@ body.dark .v56-rail-it.active { background: #1e3a8a; color: #dbeafe; }
   .v57-dock-btn:disabled { opacity: .42; }
   .reader-pad-bottom { padding-bottom: 78px !important; }
 }
+/* v5.9 GIAI DOAN 2: ✨ AI REWRITE STUDIO + TOP-TIER MODEL PICKER + SIDE-BY-SIDE COMPARE */
+.rich-h2.has-rw { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.rw-blk-btn {
+  flex-shrink: 0; padding: 3px 9px; border-radius: 99px; border: 1.5px solid #a855f7;
+  background: #faf5ff; color: #6d28d9; font-size: 11px; font-weight: 900; cursor: pointer;
+}
+.rw-blk-btn:hover { background: #7c3aed; color: #fff; }
+body.dark .rw-blk-btn { background: #3b0764; color: #e9d5ff; border-color: #a855f7; }
+.rw-k2-box { background: #fffbeb; border: 1.5px solid #f59e0b; border-radius: 10px; padding: 9px 11px; margin-bottom: 10px; }
+body.dark .rw-k2-box { background: #451a03; border-color: #d97706; }
+.rw-mod-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (max-width: 720px) { .rw-mod-grid { grid-template-columns: repeat(2, 1fr); } }
+.rw-mod-card { padding: 8px 9px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface); cursor: pointer; transition: border-color .12s; }
+.rw-mod-card:hover { border-color: #7c3aed; }
+.rw-mod-card.active { border: 2px solid #7c3aed; background: #faf5ff; box-shadow: 0 3px 10px rgba(124,58,237,0.18); }
+body.dark .rw-mod-card.active { background: #2e1065; }
+.rw-cmp-stats { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 7px 10px; border-radius: 9px; background: var(--surface-alt); border: 1px solid var(--border); font-size: 12px; margin-bottom: 8px; }
+.rw-mob-tabs { display: none; gap: 6px; margin-bottom: 8px; }
+.rw-cmp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 10px; }
+.rw-cmp-pane { border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--surface); display: flex; flex-direction: column; }
+.rw-cmp-pane.is-new { border-color: #7c3aed; }
+.rw-cmp-hd { padding: 6px 10px; font-size: 11.5px; font-weight: 900; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+.rw-cmp-hd.is-new { background: #f3e8ff; color: #6d28d9; }
+body.dark .rw-cmp-hd.is-new { background: #3b0764; color: #e9d5ff; }
+.rw-cmp-scroll { padding: 9px 11px; max-height: 46vh; overflow-y: auto; font-size: 12.5px; }
+.rw-cmp-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+@media (max-width: 768px) {
+  .rw-mob-tabs { display: flex; }
+  .rw-cmp-grid { grid-template-columns: 1fr; }
+  .rw-cmp-pane:not(.mob-show) { display: none; }
+}
+/* v6.0 GIAI DOAN 3: SEMANTIC 4-COLOR CALLOUTS + ULTRA-CLEAN 3-ROW PC B3 VAULT */
+.rich-li.sem-red, .rich-p.sem-red {
+  background: #fef2f2; border-left: 4px solid #dc2626; padding: 6px 10px; border-radius: 7px; margin: 5px 0;
+}
+.rich-li.sem-gold, .rich-p.sem-gold {
+  background: #fffbeb; border-left: 4px solid #d97706; padding: 6px 10px; border-radius: 7px; margin: 5px 0;
+}
+.rich-li.sem-green, .rich-p.sem-green {
+  background: #f0fdf4; border-left: 4px solid #16a34a; padding: 6px 10px; border-radius: 7px; margin: 5px 0;
+}
+body.dark .rich-li.sem-red, body.dark .rich-p.sem-red { background: #3b1116; border-color: #ef4444; }
+body.dark .rich-li.sem-gold, body.dark .rich-p.sem-gold { background: #3b2506; border-color: #f59e0b; }
+body.dark .rich-li.sem-green, body.dark .rich-p.sem-green { background: #0d2f1e; border-color: #22c55e; }
+.sem-kw-red { color: #b91c1c; font-weight: 900; background: #fee2e2; padding: 0 4px; border-radius: 4px; }
+.sem-kw-gold { color: #92400e; font-weight: 900; background: #fef3c7; padding: 0 4px; border-radius: 4px; }
+.sem-kw-green { color: #166534; font-weight: 900; background: #dcfce7; padding: 0 4px; border-radius: 4px; }
+.kw-num { color: #1d4ed8; font-weight: 900; background: #eff6ff; padding: 0 4px; border-radius: 4px; }
+body.dark .sem-kw-red { color: #fecaca; background: #7f1d1d; }
+body.dark .sem-kw-gold { color: #fde68a; background: #78350f; }
+body.dark .sem-kw-green { color: #bbf7d0; background: #14532d; }
+body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
+
+.v60-b3-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 9px 13px; margin-bottom: 8px; border-radius: 12px;
+  background: linear-gradient(90deg, #1d4ed8, #2563eb); color: #fff;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.22);
+}
+.v60-b3-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.v60-b3-title { font-weight: 900; font-size: 14.5px; letter-spacing: 0.2px; }
+.v60-b3-title small { opacity: .88; font-weight: 800; }
+.v60-b3-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.v60-seg { display: inline-flex; background: rgba(255,255,255,0.16); padding: 2px; border-radius: 9px; gap: 2px; }
+.v60-seg.is-light { background: var(--surface-alt); border: 1.5px solid var(--border); }
+.v60-seg-btn { border: none; background: transparent; color: #fff; font-size: 12px; font-weight: 800; padding: 5px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.v60-seg-btn.active { background: #fff; color: #1d4ed8; font-weight: 900; }
+.v60-seg-btn.active.is-green { color: #15803d; }
+.v60-seg.is-light .v60-seg-btn { color: var(--ink); padding: 5px 9px; }
+.v60-seg.is-light .v60-seg-btn.active { background: #2563eb; color: #fff; }
+.v60-row2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+.v60-search { flex: 1; min-width: 210px; min-height: 36px !important; padding: 6px 11px !important; font-size: 13px !important; }
+.v60-sort-sel { width: auto !important; min-height: 36px !important; padding: 5px 9px !important; font-size: 12px !important; font-weight: 800; }
+.v60-row3 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.v60-adv-drawer { margin-top: 9px; padding-top: 9px; border-top: 1.5px dashed var(--border); }
+/* v6.1 GIAI DOAN 4 FINAL: ULTRA-SLIM MOBILE HEADER (44px) + SMART BOTTOM NAV YIELD + CLEAN CARDS */
+.v57-dock-btn.is-purp { background: #7c3aed; color: #fff; border-color: #6d28d9; }
+@media (max-width: 768px) {
+  /* Header sieu mong 44px: giu Logo VAM + Version + 3 nut chinh (🔍 🔔 ⚙️), an bot chu thua! */
+  .topbar { height: 44px !important; min-height: 44px !important; padding: 0 9px !important; }
+  .brand-logo { font-size: 15px !important; }
+  .ver-pill { font-size: 10px !important; padding: 2px 6px !important; }
+  .top-actions { gap: 4px !important; }
+  .top-actions .icon-btn, .top-actions .act-btn, .top-actions .log-btn { min-height: 30px !important; padding: 3px 7px !important; font-size: 12px !important; }
+  #vamLogBtn:not(.has-err) { display: none !important; }
+
+  /* An khung xanh bu o B3 Mobile -> giu dung 1 dong chuyen Ho So / Clone + nut ⚙️ gon 38px */
+  .v60-b3-top { padding: 6px 8px !important; margin-bottom: 6px !important; border-radius: 10px !important; }
+  .v60-b3-title { display: none !important; }
+  .v60-b3-left { flex: 1; }
+  .v60-seg { width: 100%; }
+  .v60-seg-btn { flex: 1; text-align: center; padding: 5px 6px !important; font-size: 11.5px !important; }
+
+  /* Thanh dieu huong day 5 Tab tu dong NHA CHO khi dang mo bai doc (0% de chong!) */
+  body.vam-mob-reading .bottom-nav { display: none !important; }
+  body:not(.vam-mob-reading) .shell { padding-bottom: 72px !important; }
+  body.vam-mob-reading .v56-pn-bar { display: none !important; }
+  .bottom-nav { height: 56px !important; padding-bottom: env(safe-area-inset-bottom, 0px) !important; }
+  .bnav-item { font-size: 10.5px !important; gap: 1px !important; }
+
+  /* Trang doc Mobile sieu sach: an nut 🎨 & 📚 tren top (da co trong khay •••) */
+  .v5-ep-row .btn-purple { display: none !important; }
+  .shell { padding-left: 7px !important; padding-right: 7px !important; }
+}
 
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v5.7</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v6.1</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
 <nav class="bottom-nav"><button class="bnav-item act-home" data-act="goTab" data-val="home"><span style="font-size:18px;">🏠</span><span>Trang Chủ</span></button><button class="bnav-item" data-act="goTab" data-val="step1"><span style="font-size:18px;">📥</span><span>B1 Thu</span></button><button class="bnav-item" data-act="goTab" data-val="step2"><span style="font-size:18px;">🔬</span><span>B2 Mổ AI</span></button><button class="bnav-item" data-act="goTab" data-val="step3"><span style="font-size:18px;">🗄️</span><span>B3 Kho</span></button><button class="bnav-item" data-act="goTab" data-val="step4"><span style="font-size:18px;">🧱</span><span>B4 Ý Tưởng</span></button></nav>
-<div id="vamActDrawerOv" class="act-ov"><div class="act-drawer"><div class="act-head"><span>🔔 Nhật Ký Hoạt Động &amp; Clone</span><div style="display:flex;gap:4px;"><button class="btn btn-sm" data-act="actCopyLog">📋 Copy</button><button class="btn btn-sm btn-red" data-act="actClearLog">🗑️ Xóa</button><button class="btn btn-sm" data-act="closeActLog">✕</button></div></div><div id="vamActDrawerBody" class="act-body"></div></div></div><div id="vamFullReaderOv" class="fr-ov"><div class="fr-box"><div id="vamFrHead" class="fr-head"></div><div id="vamFrBody" class="fr-body"></div></div></div><div id="vamModalOv" class="modal-ov"><div class="modal-box"><div class="modal-head"><span id="vamModalTitle"></span><button class="btn btn-sm btn-red" data-act="closeModal">✕</button></div><div id="vamModalBody" class="modal-body"></div><div id="vamModalFoot" class="modal-foot hidden"></div></div></div>
-<div id="vamDlgOv" class="modal-ov" style="z-index:9950;"><div class="modal-box" style="max-width:420px;"><div class="modal-head"><span id="vamDlgTitle">Xác nhận</span></div><div id="vamDlgBody" class="modal-body" style="font-size:13.5px;font-weight:600;"></div><div class="modal-foot"><button id="vamDlgCancel" class="btn btn-sm">Hủy</button><button id="vamDlgOk" class="btn btn-sm btn-red">Đồng ý</button></div></div></div>
+<div id="vamActDrawerOv" class="act-ov"><div class="act-drawer"><div class="act-head"><div style="display:flex;align-items:center;gap:6px;min-width:0;"><button class="btn btn-sm" style="min-height:28px;padding:2px 8px;" data-act="closeActLog">← Quay lại</button><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">🔔 Nhật Ký</span></div><div style="display:flex;gap:4px;flex-shrink:0;"><button class="btn btn-sm" data-act="actCopyLog">📋</button><button class="btn btn-sm btn-red" data-act="actClearLog">🗑️</button><button class="btn btn-sm" data-act="closeActLog">✕</button></div></div><div id="vamActDrawerBody" class="act-body"></div></div></div><div id="vamFullReaderOv" class="fr-ov"><div class="fr-box"><div id="vamFrHead" class="fr-head"></div><div id="vamFrBody" class="fr-body"></div></div></div><div id="vamModalOv" class="modal-ov"><div class="modal-box"><div class="modal-head"><div style="display:flex;align-items:center;gap:7px;min-width:0;flex:1;"><button id="vamModalBackBtn" class="btn btn-sm" style="min-height:28px;padding:2px 9px;flex-shrink:0;font-weight:900;" data-act="modalBack" title="Quay lại">← Quay lại</button><span id="vamModalTitle" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span></div><button class="btn btn-sm btn-red" style="flex-shrink:0;" data-act="closeModal" title="Đóng (ESC)">✕</button></div><div id="vamModalBody" class="modal-body"></div><div id="vamModalFoot" class="modal-foot hidden"></div></div></div>
+<div id="vamDlgOv" class="modal-ov" style="z-index:9950;"><div class="modal-box" style="max-width:420px;"><div class="modal-head"><div style="display:flex;align-items:center;gap:7px;"><button id="vamDlgBack" class="btn btn-sm" style="min-height:28px;padding:2px 8px;">← Quay lại</button><span id="vamDlgTitle">Xác nhận</span></div></div><div id="vamDlgBody" class="modal-body" style="font-size:13.5px;font-weight:600;"></div><div class="modal-foot"><button id="vamDlgCancel" class="btn btn-sm">Hủy</button><button id="vamDlgOk" class="btn btn-sm btn-red">Đồng ý</button></div></div></div>
 <script>
 // =========================================================================
 // FILE: vam_core.js | VAM CLOUD PRO v3.3 (BLD-20261215-VAM-V4.1)
@@ -979,17 +1083,19 @@ body.dark .v56-rail-it.active { background: #1e3a8a; color: #dbeafe; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V5.7',
-  VERSION: 'v5.7',
+  BUILD_ID: 'BLD-20261216-VAM-V6.1',
+  VERSION: 'v6.1',
   RELEASE_DATE: '16/12/2026',
-  PHASE_LABEL: 'v5.7 FINAL ALL-IN-ONE — GMT+7 + Bóc 3p v2 + Tag Cloud Song Ngữ + Bản Đồ 3 Tầng + Mobile Native',
+  PHASE_LABEL: 'v6.1 FINAL ALL-IN-ONE — Back Stack + Bóc 3p Thật + Viết Sâu AI S+ + Tô Sáng 4 Màu + Siêu Gọn PC & Mobile',
   WHATS_NEW: [
+    '📱 Giai đoạn 4 (v6.1 FINAL): Tinh chỉnh Mobile Native hoàn hảo — Header siêu mỏng 44px, B3 Mobile 1 dòng + Bottom Sheet, Thanh Điều Hướng Đáy tự nhường chỗ cho Dock Đọc (← Trước | ✨ AI | 🏷️ Tag | 📋 Word | Sau →) không đè chồng & Cẩm Nang A–Z v6.1!',
+    '🎨 Giai đoạn 3 (v6.0): Bộ Tô Sáng Ngữ Nghĩa 4 Màu trong 10 Khối (🔴 Cảnh báo/Bẫy · 🟡 Insight/Lưu ý · 🟢 Hành động/Cách né · 🔵 Số liệu) kèm công tắc BẬT/TẮT & Siêu Tinh Gọn PC 🟦 B3 từ 13 hàng xuống đúng 3 hàng sạch sẽ!',
+    '✨ Giai đoạn 2 (v5.9): Nút Viết Sâu AI ngay trên từng Khối (KHỐI 1..10) & Toàn bài, chỉ hiện Model Xịn đang sống kèm Tier (👑 S+ Đỉnh / ⚡ S Mạnh / 🚀 Groq), khung So Sánh 2 cột Bản Gốc vs Bản Mới, Lưu Đè (tự backup V1) / Lưu Song Song & Lịch sử khôi phục phiên bản!',
+    '🔙 Giai đoạn 1 (v5.8): Nút ← Quay Lại (Back Stack + nút Back điện thoại) trên 100% Popup, vá lỗi ẩn dur_sec=0 giúp Bóc Sâu 3 Phút chạy thật 100% (cửa sổ 9p = 3 lát × 3p + Bucket Count Gate), diệt sạch Tag rác hệ thống & vá *in nghiêng*!',
     '📱 Giai đoạn 4 (v5.7 FINAL): Tinh giản đỉnh cao cho Mobile (thanh tìm 1 dòng + 3 nút tròn, Bottom Action Sheet 1 tay, Dock đọc đáy ← Trước | 🏷️ Tag | 📋 Word | ••• | Sau →, 3 hộp tóm tắt gập gọn) & Memoization Cache mượt ở 100K+ bài!',
     '🗺️ Giai đoạn 3 (v5.6): Popup Bản Đồ Kho Tri Thức 3 Tầng Trực Quan (Nguồn → Kênh/Khóa → Tập), Khung Tóm Tắt 3 Cột Nhanh trên đầu bài, 5 Tab Nhóm Khối sạch sẽ, Bố cục Master-Detail 2 cột PC & lọc tập trong Khóa học!',
     '🏷️ Giai đoạn 2 (v5.5): Hệ thống Tag Cloud Song Ngữ (Tiếng Việt + Tiếng Anh) chuẩn MedFlow, chuẩn hóa Canonical Tag chống phình rác 100K+ bài, thanh sửa Tag trực tiếp 0ms ngay đầu bài viết & ghim nổi bật ⭐ TAG TỰ CHỈNH SỬA lên đỉnh!',
     '⚡ Giai đoạn 1 (v5.4): Hiện đủ thẻ Hạ Tầng Scale-Up & Phân Mảnh Drive, chuẩn hóa 100% ngày giờ GMT+7 Việt Nam (diệt rác 1899-...Z), nâng cấp Bóc Sâu 3 Phút v2 (cửa sổ 12p + Quality Gate + Tag song ngữ Anh–Việt) & nút 🔬 Bóc 3p Cả Khóa xuyên đêm!',
-    '🔬 Phase 1 (v5.0): Động cơ Map-Reduce cửa sổ 15p (overlap 20s) bóc sâu từng mẻ 3 phút (Zero-Omission), vá sạch lỗi ** trần, biến mốc giờ thành nút ▶ nhảy đúng giây YouTube & Thanh Nhảy Nhanh [K1…K10]!',
-    '📂 Phase 2 (v5.1): Quy hoạch 🟦 B3 Kho Hồ Sơ thành 3 Tầng (Kênh → Khóa học → Tập), Thẻ 5 chiều giàu ngữ cảnh, Bộ lọc 4 chiều, tiến độ học ⬜→🟡→✅ & nút 🩺 Chuẩn Hóa Metadata Kho Cũ 1 chạm!',
     '⚡ Phase 3 (v5.2): Scale-Up 100.000+ Video với Delta Sync (<1s) + IndexedDB, Phân mảnh chỉ mục theo năm trên Drive (Catalog_Shards), Sub-Video Chunk Checkpoint 15p & Tự Nối Phiên Xuyên Đêm 0 cần thêm Secret!',
     '📘 Phase 4 (v5.3): 1-Click Tổng Hợp Giáo Trình Cả Khóa Học, 📄 Xuất Trọn Playlist chuẩn MS Word / NotebookLM, 🧰 Bóc nhanh Công cụ & Hành động Khối 3–4 đẩy B4/B2 & 🔗 Liên Kết Tri Thức Đa Nguồn cùng #Tag!'
   ]
@@ -1015,7 +1121,7 @@ var VamState = {
   b1Body: '',
   b1Saving: false,
   // B3 Kho Ho So (4 Tu Accordion)
-  b3Sub: 'vault', cloneState: null, cloneSubTab: 'pending', clonePrivSub: 'LOCKED', clonePrivBatch: 10, b2Paste: '', b2QSub: 'wait', b2VidMp4: false, b2SelIds: [], fullPopupRec: null, nightExpIds: {}, ngPlSearch: '', v5ViewMode: 'series', v5Domain: 'ALL', v5Channel: 'ALL', v5Study: 'ALL', v5Tag: '', v5Sort: 'NEWEST', v5SeriesOpen: {}, syncStats: null, lastShardRes: null, studyMap: JSON.parse(localStorage.getItem('vam_study_map_v1') || '{}'), nightState: null, nightBusy: false, nightDomain: 'VIBE_AI', cloneFilt: 'ALL', cloneCat: 'ALL', cloneSrc: 'ALL', cloneDrv: 'ALL', cloneSearch: '', cloneLimit: 25, cloneSelIds: [], cloneBusy: false, radSelMode: false, radSelIds: [], showHiddenCmts: false, junkRules: JSON.parse(localStorage.getItem('vam_junk_rules_v1') || 'null'),
+  b3Sub: 'vault', cloneState: null, cloneSubTab: 'pending', clonePrivSub: 'LOCKED', clonePrivBatch: 10, b2Paste: '', b2QSub: 'wait', b2VidMp4: false, b2SelIds: [], fullPopupRec: null, nightExpIds: {}, ngPlSearch: '', v5ViewMode: 'series', v5Domain: 'ALL', v5Channel: 'ALL', v5Study: 'ALL', v5Tag: '', v5Sort: 'NEWEST', v5SeriesOpen: {}, syncStats: null, lastShardRes: null, semHighlight: localStorage.getItem('vam_sem_hi') !== '0', studyMap: JSON.parse(localStorage.getItem('vam_study_map_v1') || '{}'), nightState: null, nightBusy: false, nightDomain: 'VIBE_AI', cloneFilt: 'ALL', cloneCat: 'ALL', cloneSrc: 'ALL', cloneDrv: 'ALL', cloneSearch: '', cloneLimit: 25, cloneSelIds: [], cloneBusy: false, radSelMode: false, radSelIds: [], showHiddenCmts: false, junkRules: JSON.parse(localStorage.getItem('vam_junk_rules_v1') || 'null'),
   selCab: 'ALL',
   selDrawer: 'ALL',
   cabOpen: {},
@@ -1240,14 +1346,22 @@ var VamUI = (function () {
     clearTimeout(toastTid);
     toastTid = setTimeout(function () { el.classList.remove('show'); }, 5400);
   }
-  function openModal(title, bodyHtml, footHtml) {
-    document.getElementById('vamModalTitle').textContent = title || '';
-    document.getElementById('vamModalBody').innerHTML = bodyHtml || '';
-    var ft = document.getElementById('vamModalFoot');
+  function openModal(title, bodyHtml, footHtml, opts) {
+    var ov = document.getElementById('vamModalOv'), tEl = document.getElementById('vamModalTitle'), bEl = document.getElementById('vamModalBody'), ft = document.getElementById('vamModalFoot');
+    if (typeof VamModalStack !== 'undefined' && ov && ov.classList.contains('show') && !(opts && opts.replace) && tEl.textContent && tEl.textContent !== (title || '')) {
+      VamModalStack.push({ title: tEl.textContent, bodyHtml: bEl.innerHTML, footHtml: ft.innerHTML });
+    }
+    tEl.textContent = title || ''; bEl.innerHTML = bodyHtml || '';
     ft.innerHTML = footHtml || ''; ft.classList.toggle('hidden', !footHtml);
-    document.getElementById('vamModalOv').classList.add('show');
+    ov.classList.add('show');
+    if (typeof VamModalStack !== 'undefined') VamModalStack.syncBackBtn();
+  }
+  function backModal() {
+    if (typeof VamModalStack !== 'undefined' && VamModalStack.popIntoModal()) return;
+    closeModal();
   }
   function closeModal() {
+    if (typeof VamModalStack !== 'undefined') VamModalStack.clear();
     document.getElementById('vamModalOv').classList.remove('show');
     document.getElementById('vamModalBody').innerHTML = '';
     document.getElementById('vamModalFoot').innerHTML = '';
@@ -1259,11 +1373,11 @@ var VamUI = (function () {
       document.getElementById('vamDlgBody').textContent = msg || '';
       okB.textContent = okText || 'ĐỒNG Ý'; caB.classList.remove('hidden');
       okB.onclick = function () { ov.classList.remove('show'); resolve(true); };
-      caB.onclick = function () { ov.classList.remove('show'); resolve(false); };
+      var cancelFn = function () { ov.classList.remove('show'); resolve(false); }; caB.onclick = cancelFn; var bDlg = document.getElementById('vamDlgBack'); if (bDlg) bDlg.onclick = cancelFn;
       ov.classList.add('show');
     });
   }
-  return { toast: toast, openModal: openModal, closeModal: closeModal, confirm: askConfirm };
+  return { toast: toast, openModal: openModal, backModal: backModal, closeModal: closeModal, confirm: askConfirm };
 })();
 
 function compressImgVam(file) {
@@ -1483,6 +1597,33 @@ function extractDriveId_(url) {
 }
 
 // XSS-SAFE INLINE RICH FORMATTER v5.0 (FIX 100% ** BOLD + CLICKABLE YT TIMESTAMPS + TABLES + JUMP NAV!)
+function isSemanticHiOn_() {
+  return VamState.semHighlight !== false;
+}
+
+function classifySemanticLine_(rawTxt) {
+  if (!isSemanticHiOn_() || !rawTxt) return '';
+  var s = String(rawTxt);
+  if (/⚠️|🚨|❌|\b(?:cảnh báo|rủi ro|bẫy|sai lầm|chống chỉ định|tuyệt đối không|không được|lỗ hổng|nguy hiểm)\b/i.test(s)) return ' sem-red';
+  if (/💡|⭐|🔥|\b(?:insight|bí quyết|mẹo|cốt lõi|điểm ăn tiền|quan trọng|lưu ý|đắt giá|nguyên tắc vàng)\b/i.test(s)) return ' sem-gold';
+  if (/✅|🚀|🛠️|\b(?:cách né|giải pháp|hành động|bước\s*[1-5]|áp dụng ngay|khuyến nghị|nên làm)\b/i.test(s)) return ' sem-green';
+  return '';
+}
+
+function highlightSemanticInline_(htmlStr) {
+  if (!isSemanticHiOn_() || !htmlStr) return htmlStr;
+  return htmlStr.split(/(<[^>]+>)/g).map(function (seg) {
+    if (!seg || seg.charAt(0) === '<') return seg;
+    // To do tu khoa canh bao & to vang tu khoa insight (chi ngoai the HTML)
+    seg = seg.replace(/\b(Cảnh báo|Rủi ro|Bẫy|Sai lầm|Tuyệt đối không|Không được|Chống chỉ định|Lỗ hổng)\b/gi, '<span class="sem-kw-red">$1</span>');
+    seg = seg.replace(/\b(Insight|Bí quyết|Cốt lõi|Quan trọng|Lưu ý|Đắt giá)\b/gi, '<span class="sem-kw-gold">$1</span>');
+    seg = seg.replace(/\b(Cách né|Giải pháp|Áp dụng ngay)\b/gi, '<span class="sem-kw-green">$1</span>');
+    // To xanh so lieu / chi so quan trong (88/100, 750GB, 24h, 3 phút, 100%)
+    seg = seg.replace(/\b(\d+(?:[.,]\d+)?(?:\s*(?:\/\s*\d+|%|GB|TB|MB|ms|giây|phút|giờ|ngày|tuần|tháng|năm|x|X)))\b/g, '<span class="kw-num">$1</span>');
+    return seg;
+  }).join('');
+}
+
 function tsTextToSeconds_(ts) {
   var p = String(ts || '').split(':').map(function (x) { return parseInt(x, 10) || 0; });
   return p.length === 3 ? (p[0] * 3600 + p[1] * 60 + p[2]) : (p.length === 2 ? (p[0] * 60 + p[1]) : 0);
@@ -1511,8 +1652,9 @@ function formatInlineRich_(escapedLine, isInternalDrv, ytId) {
   var s = String(escapedLine || '').replace(/(?!^)(https?:\/\/)/gi, ' $1'), seenUrl = {};
   // 1. In dam **...** (khong gioi han 120 ky tu, chong sot ** tran!)
   s = s.replace(/\*\*([^\n]+?)\*\*/g, '<strong class="kw-hi">$1</strong>');
-  // Don dau ** le neu AI lo viet thieu cap
+  // Don dau ** le neu AI lo viet thieu cap + chuyen *in nghieng* sach se (het *Cách né:*)!
   s = s.replace(/\*\*/g, '');
+  s = s.replace(/(^|[\s(>])\*([^\*\n]{2,110})\*(?=[\s.,;:!?)<]|$)/g, '$1<strong style="color:var(--ink);">$2</strong>');
   // 2. Highlight tag [Ten] (bo qua moc thoi gian [00:00] de linkifyYtTimestamps_ xu ly!)
   s = s.replace(/\[((?!\d{1,2}:\d{2})[^\]\n]{2,65})\]/g, '<strong class="kw-tag">[$1]</strong>');
   // 3. Inline code `...`
@@ -1548,7 +1690,8 @@ function formatInlineRich_(escapedLine, isInternalDrv, ytId) {
     }
     return linkTag + trail;
   });
-  return ytId ? linkifyYtTimestamps_(s, ytId) : s;
+  if (ytId) s = linkifyYtTimestamps_(s, ytId);
+  return highlightSemanticInline_(s);
 }
 
 function renderRichMdHtml_(mdText, srcUrlArg) {
@@ -1605,7 +1748,8 @@ function renderRichMdHtml_(mdText, srcUrlArg) {
         var kNum = mK[1], kShort = kNum === '2' ? 'K2·3p' : (kNum === '3' ? 'K3·Link' : ('K' + kNum));
         jumpItems.push({ id: aid, lbl: kShort, title: hTxt });
       }
-      out.push('<div ' + (aid ? ('id="' + aid + '" ') : '') + 'class="rich-h2">' + formatInlineRich_(escapeHtml(hTxt), false, ytId) + '</div>');
+      var rwBlkBtn = mK ? ('<button class="rw-blk-btn" data-act="rwOpenBlock" data-k="' + mK[1] + '" title="Viết sâu lại riêng KHỐI ' + mK[1] + ' bằng Model S+ &amp; so sánh">✨ Viết sâu AI</button>') : '';
+      out.push('<div ' + (aid ? ('id="' + aid + '" ') : '') + 'class="rich-h2' + (rwBlkBtn ? ' has-rw' : '') + '"><span>' + formatInlineRich_(escapeHtml(hTxt), false, ytId) + '</span>' + rwBlkBtn + '</div>');
       continue;
     }
     var mH3 = tr.match(/^#{3,4}\s+(.+)$/);
@@ -1632,7 +1776,8 @@ function renderRichMdHtml_(mdText, srcUrlArg) {
       } else {
         restEsc = formatInlineRich_(restEsc, isIntLine, ytId);
       }
-      out.push('<div class="rich-li"><b>' + prefix + '</b> ' + restEsc + teachBtn + '</div>');
+      var semLi = classifySemanticLine_(restRaw);
+      out.push('<div class="rich-li' + semLi + '"><b>' + prefix + '</b> ' + restEsc + teachBtn + '</div>');
       continue;
     }
     var escP = escapeHtml(tr), mPLbl = tr.indexOf('**') === -1 ? escP.match(/^([^:]{2,45}?):(\s.*)$/) : null;
@@ -1641,7 +1786,8 @@ function renderRichMdHtml_(mdText, srcUrlArg) {
     } else {
       escP = formatInlineRich_(escP, isIntLine, ytId);
     }
-    out.push('<div class="rich-p">' + escP + teachBtn + '</div>');
+    var semP = classifySemanticLine_(tr);
+    out.push('<div class="rich-p' + semP + '">' + escP + teachBtn + '</div>');
   }
 
   var jumpBar = jumpItems.length >= 3 ? ('<div class="k-jump-bar"><span style="font-size:11px;font-weight:900;color:var(--muted);">⚡ Nhảy nhanh:</span>' + jumpItems.map(function (j) {
@@ -1775,7 +1921,7 @@ var VamActLog = (function () {
         return '<button class="pill ' + (filter === f[0] ? 'active' : '') + '" data-act="actSetFilt" data-val="' + f[0] + '">' + f[1] + '</button>';
       }).join('') + '</div>' + rows;
   }
-  function open() { isOpen = true; unread = 0; updateBadge_(); renderDrawer(); }
+  function open() { isOpen = true; unread = 0; updateBadge_(); renderDrawer(); if (typeof VamModalStack !== 'undefined') VamModalStack.ensureHist(); }
   function close() { isOpen = false; renderDrawer(); }
   function clear() { items = []; unread = 0; save_(); updateBadge_(); renderDrawer(); }
   function copyText() {
@@ -1788,6 +1934,57 @@ var VamActLog = (function () {
 // =========================================================================
 // FULL-SCREEN POST READER POPUP (98% VIEWPORT, ✕ / ESC, 🔗 BÀI GỐC FB!)
 // =========================================================================
+
+// =========================================================================
+// VAM MODAL BACK STACK (v5.8): NUT [← Quay lai] DONG BO 100% POPUP + MOBILE BACK!
+// =========================================================================
+var VamModalStack = (function () {
+  var stack = [], histPushed = false;
+  function push(snap) {
+    if (!snap || !snap.title) return;
+    if (stack.length && stack[stack.length - 1].title === snap.title) return;
+    stack.push(snap);
+    if (stack.length > 8) stack.shift();
+  }
+  function ensureHist_() {
+    if (histPushed) return;
+    try { history.pushState({ vamPopupLayer: true }, ''); histPushed = true; } catch (e) {}
+  }
+  function syncBackBtn() {
+    ensureHist_();
+    var btn = document.getElementById('vamModalBackBtn');
+    if (btn) btn.textContent = stack.length ? ('← Quay lại (' + stack.length + ')') : '← Quay lại';
+  }
+  function popIntoModal() {
+    if (!stack.length) return false;
+    var prev = stack.pop();
+    var tEl = document.getElementById('vamModalTitle'), bEl = document.getElementById('vamModalBody'), ft = document.getElementById('vamModalFoot');
+    if (tEl && bEl && ft) {
+      tEl.textContent = prev.title || '';
+      bEl.innerHTML = prev.bodyHtml || '';
+      ft.innerHTML = prev.footHtml || '';
+      ft.classList.toggle('hidden', !prev.footHtml);
+    }
+    syncBackBtn();
+    return true;
+  }
+  function clear() { stack = []; histPushed = false; }
+  return { push: push, popIntoModal: popIntoModal, clear: clear, syncBackBtn: syncBackBtn, ensureHist: ensureHist_, depth: function () { return stack.length; } };
+})();
+
+window.addEventListener('popstate', function () {
+  var dlg = document.getElementById('vamDlgOv');
+  if (dlg && dlg.classList.contains('show')) { var c = document.getElementById('vamDlgCancel'); if (c) c.click(); return; }
+  if (VamState.fullPopupRec) { closeFullPostPopup_(); return; }
+  if (VamActLog.isOpen()) { VamActLog.close(); return; }
+  var mOv = document.getElementById('vamModalOv');
+  if (mOv && mOv.classList.contains('show')) { VamUI.backModal(); return; }
+});
+document.addEventListener('click', function (ev) {
+  if (ev.target && ev.target.id === 'vamModalOv') VamUI.backModal();
+  else if (ev.target && ev.target.id === 'vamActDrawerOv') VamActLog.close();
+});
+
 function renderFullPostPopup_() {
   var ov = document.getElementById('vamFullReaderOv'), hd = document.getElementById('vamFrHead'), bd = document.getElementById('vamFrBody');
   if (!ov || !hd || !bd) return;
@@ -1798,7 +1995,8 @@ function renderFullPostPopup_() {
   var lks = (typeof getPostCleanLinks_ === 'function') ? getPostCleanLinks_(rec) : [];
   var badgeHtml = (typeof renderFbDriveBadgeHtml_ === 'function') ? renderFbDriveBadgeHtml_(rec, lks, drvLookup) : '';
 
-  hd.innerHTML = '<div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap;">' +
+  hd.innerHTML = '<div style="display:flex;align-items:center;gap:7px;flex:1;min-width:0;flex-wrap:wrap;">' +
+      '<button class="btn btn-sm" style="font-weight:900;padding:4px 10px;flex-shrink:0;" data-act="closeFullPostPopup">← Quay lại</button>' +
       '<span class="src-origin-pill">' + escapeHtml(src.icon + ' ' + src.kindLabel + ': ' + src.name) + '</span>' +
       '<b style="font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw;">' + escapeHtml(rec.title || 'Chi tiết bài viết') + '</b>' +
     '</div>' +
@@ -1811,6 +2009,7 @@ function renderFullPostPopup_() {
   var contentHtml = (typeof renderDeepRecordReader_ === 'function') ? renderDeepRecordReader_(rec, true) : ('<div class="card">' + renderRichMdHtml_(rec.bodyMd || rec.summary || '', rec.srcUrl || '') + '</div>');
   bd.innerHTML = (badgeHtml ? ('<div style="margin-bottom:8px;">' + badgeHtml + '</div>') : '') + contentHtml;
   ov.classList.add('open');
+  if (typeof VamModalStack !== 'undefined') VamModalStack.ensureHist();
 }
 
 
@@ -1851,7 +2050,7 @@ document.addEventListener('keydown', function (ev) {
     if (VamState.fullPopupRec) { closeFullPostPopup_(); return; }
     if (VamActLog.isOpen()) { VamActLog.close(); return; }
     var mOv = document.getElementById('vamModalOv');
-    if (mOv && mOv.classList.contains('show')) VamUI.closeModal();
+    if (mOv && mOv.classList.contains('show')) VamUI.backModal();
   }
 });
 
@@ -1862,6 +2061,7 @@ async function handleActivityLogClick(act, el) {
   if (act === 'actCopyLog') { VamActLog.copyText(); return true; }
   if (act === 'actSetFilt') { VamActLog.setFilter(el.getAttribute('data-val')); return true; }
   if (act === 'actOpenRec') { VamActLog.close(); var rid = el.getAttribute('data-id'); if (rid && typeof openRecordById_ === 'function') openRecordById_(rid); return true; }
+  if (act === 'modalBack') { VamUI.backModal(); return true; }
   if (act === 'closeFullPostPopup') { closeFullPostPopup_(); return true; }
   if (act === 'jumpBlock') { var tid = el.getAttribute('data-k'); var tgt = tid && document.getElementById(tid); if (tgt) tgt.scrollIntoView({ behavior: 'smooth', block: 'start' }); return true; }
   if (act === 'actCopyPopupWord') { var pr = VamState.fullPopupRec; if (pr) { var plain = String(pr.bodyMd || pr.summary || '').replace(/\*\*/g, '').replace(/^#+\s*/gm, ''); copyPlainText((pr.title || '') + '\n' + (pr.srcUrl ? ('Link goc: ' + pr.srcUrl + '\n\n') : '\n') + plain, '✅ Đã copy nội dung Plain Text chuẩn MS Word!'); } return true; }
@@ -3335,11 +3535,12 @@ var V55_BILINGUAL_DICT = [
   [/fullstack|backend|api|rest|crud|multer/i, 'Kiến Trúc Fullstack', 'Fullstack API']
 ];
 
-var V55_JUNK_TAG_RX = /^(10-khoi|10-khoi-auto|deep-3m|radar-live|VIBE_AI|EDU_LANG|PARENTING|MARKETING|GENERAL|vam-cu|video|youtube|tiktok|ai-app|github|gemini-|groq\/|giao-trinh-tong-hop|course-master|ke-hoach|idea-plan|blueprint)$/i;
+var V55_JUNK_TAG_RX = /^(?:10-khoi(?:-[a-z0-9]+)?|deep-3m|radar-live|video-radar|fb-radar|social-radar|tab\d+[-_a-z0-9]*|cat[_-]?\d+[a-z0-9_-]*|vibe_ai|edu_lang|parenting|marketing|general|vam-cu|vam_[a-z0-9_]+|video|youtube|tiktok|ai-app|github|giao-trinh-tong-hop|course-master|ke-hoach|idea-plan|blueprint|auto[-_]?[a-z0-9]+|batch[-_]?[a-z0-9]+|nguon[-_]?\d+|phase\d+.*)$/i;
+var V58_MODEL_TAG_RX = /(?:gemini[-\s]?\d|groq\/|gemma[-\s]?\d|yt-dir|flash-lite|flash-preview|llama-\d|qwen\d|gpt-oss|map-only|3m×|\(yt-)/i;
 
 function normalizeCanonicalTag_(raw) {
   var s = String(raw || '').trim().replace(/^#+/, '').replace(/\s+/g, ' ').substring(0, 30);
-  if (!s || s.length < 2 || V55_JUNK_TAG_RX.test(s)) return '';
+  if (!s || s.length < 2 || V55_JUNK_TAG_RX.test(s) || V58_MODEL_TAG_RX.test(s) || /[\(\)\/]/.test(s)) return '';
   var norm = stripVN(s).toLowerCase();
   if (V55_TAG_ALIASES[norm]) return V55_TAG_ALIASES[norm];
   return s;
@@ -3880,7 +4081,7 @@ function pickBulletsFromMd_(mdStr, maxN) {
   String(mdStr || '').split(/\r?\n/).forEach(function (ln) {
     var tr = ln.trim();
     if (!tr || /^#{1,4}\s/.test(tr) || /^[-=]{3,}$/.test(tr)) return;
-    var cl = tr.replace(/^(?:\d+[\.\)]|\-|\*|•)\s+/, '').replace(/\*\*/g, '').replace(/`+/g, '').trim();
+    var cl = tr.replace(/^(?:\d+[\.\)]|\-|\*|•)\s+/, '').replace(/\*+/g, '').replace(/`+/g, '').trim();
     if (cl.length >= 14 && out.length < (maxN || 3)) out.push(cl.substring(0, 145));
   });
   return out;
@@ -3893,7 +4094,8 @@ function renderSummary3BoxesHtml_(rec, parsed) {
   var b = (parsed && parsed.blocks) || {};
 
   // Cot 1: Cot loi 30s & Mat do
-  var c1Text = m5.cleanSum || (b[1] ? pickBulletsFromMd_(b[1], 2).join(' • ') : (rec.summary || 'Chạm tab bên dưới để đọc toàn văn.'));
+  var c1Raw = m5.cleanSum || (b[1] ? pickBulletsFromMd_(b[1], 2).join(' • ') : (rec.summary || 'Chạm tab bên dưới để đọc toàn văn.'));
+  var c1Text = c1Raw.replace(/^(?:\(\/\d+\)|\d+(?:\.\d+)?\/\d+)\s*[:\-–]*\s*/i, '').replace(/^(?:Tóm\s*tắt(?:\s*nhanh|\s*30s)?\s*[:\-–]\s*)+/i, '').replace(/\*+/g, '').trim() || c1Raw;
   var c1Meta = '<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;">' +
     (m5.density ? '<span class="badge" style="background:#ffedd5;color:#9a3412;">🔥 ' + m5.density + '/10</span>' : '') +
     (m5.channel ? '<span class="badge b-info">👤 ' + escapeHtml(m5.channel) + '</span>' : '') +
@@ -3911,7 +4113,7 @@ function renderSummary3BoxesHtml_(rec, parsed) {
   if (!warnBullets.length && rec.bodyMd) {
     String(rec.bodyMd).split(/\r?\n/).forEach(function (ln) {
       if (warnBullets.length < 3 && /(?:⚠️|💡|bẫy|rủi ro|cảnh báo|sai lầm|lưu ý|insight)/i.test(ln)) {
-        var c = ln.trim().replace(/^[\-*•\d.\)\s]+/, '').replace(/\*\*/g, '').trim();
+        var c = ln.trim().replace(/^[\-*•\d.\)\s]+/, '').replace(/\*+/g, '').trim();
         if (c.length >= 16) warnBullets.push(c.substring(0, 145));
       }
     });
@@ -4222,7 +4424,10 @@ function openReaderQuickSheet_(recId) {
     '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:9px;background:var(--surface-alt);border:1px solid var(--border);">' +
       '<b style="font-size:12.5px;">🔠 Cỡ chữ trang đọc (' + (VamState.readFontPx || 15) + 'px)</b>' +
       '<div style="display:flex;gap:6px;"><button class="btn btn-sm" data-act="readFontStep" data-d="-1">A-</button><button class="btn btn-sm" data-act="readFontStep" data-d="1">A+</button></div></div>' +
-    (isVid ? '<button class="btn btn-purple" data-act="v57SheetUpgrade3m" data-id="' + escapeHtml(rec.id) + '">🔬 Bóc Sâu Từng Mẻ 3 Phút (Xuyên Đêm)</button>' : '') +
+    '<button class="btn btn-purple" data-act="v57SheetRwFull" data-id="' + escapeHtml(rec.id) + '">✨ Viết Sâu Toàn Bài Bằng AI (Model S+)</button>' +
+    '<button class="btn ' + (VamState.semHighlight !== false ? 'btn-amber' : '') + '" data-act="v57SheetToggleSem">🎨 ' + (VamState.semHighlight !== false ? 'Tô Sáng 4 Màu: ĐANG BẬT' : 'Tô Sáng 4 Màu: ĐANG TẮT') + '</button>' +
+    ((Array.isArray(rec.versions) && rec.versions.length) ? '<button class="btn" data-act="v57SheetVersions" data-id="' + escapeHtml(rec.id) + '">📚 Lịch Sử Phiên Bản (' + rec.versions.length + ' bản)</button>' : '') +
+    (isVid ? '<button class="btn btn-amber" data-act="v57SheetUpgrade3m" data-id="' + escapeHtml(rec.id) + '">🔬 Bóc Sâu Từng Mẻ 3 Phút (Xuyên Đêm)</button>' : '') +
     '<button class="btn btn-orange" data-act="openSaveIdea" data-rec="' + escapeHtml(rec.id) + '" data-name="' + escapeHtml(rec.title) + '" data-url="' + escapeHtml(rec.srcUrl || '') + '">🧱 Lưu Viên Gạch Ý Tưởng Vào B4</button>' +
     '<button class="btn btn-amber" data-act="toggleFocusRec" data-id="' + escapeHtml(rec.id) + '">' + (isFoc ? '🎯 Bỏ Focus Hôm Nay' : '🎯 Ghim Focus Hôm Nay') + '</button>' +
     (rec.srcUrl ? '<a href="' + escapeHtml(rec.srcUrl) + '" target="_blank" rel="noopener" class="btn">🔗 Mở Link Nguồn Gốc ↗</a>' : '') +
@@ -4239,9 +4444,9 @@ function renderMobileReaderDock_(rec) {
   var prevR = idx > 0 ? list[idx - 1] : null, nextR = (idx >= 0 && idx < list.length - 1) ? list[idx + 1] : null;
   return '<div class="v57-mob-dock">' +
     '<button class="v57-dock-btn" ' + (prevR ? ('data-act="v56JumpRec" data-id="' + escapeHtml(prevR.id) + '"') : 'disabled') + '>← Trước</button>' +
+    '<button class="v57-dock-btn is-purp" data-act="rwOpenFull" data-id="' + escapeHtml(rec.id) + '">✨ AI</button>' +
     '<button class="v57-dock-btn" data-act="tcToggleInline" data-id="' + escapeHtml(rec.id) + '">🏷️ Tag</button>' +
     '<button class="v57-dock-btn is-green" data-act="copyRecPlain">📋 Word</button>' +
-    '<button class="v57-dock-btn" data-act="v57OpenReaderSheet" data-id="' + escapeHtml(rec.id) + '">•••</button>' +
     '<button class="v57-dock-btn is-pri" ' + (nextR ? ('data-act="v56JumpRec" data-id="' + escapeHtml(nextR.id) + '"') : 'disabled') + '>Sau →</button>' +
   '</div>';
 }
@@ -4256,8 +4461,269 @@ async function handleMobileUxClick(act, el) {
   if (act === 'v57SheetToggleSer') { VamUI.closeModal(); if (typeof handleVaultV5Click === 'function') await handleVaultV5Click('v5ToggleSeries', el); return true; }
   if (act === 'v57SheetAct') { var sub = el.getAttribute('data-sub'); VamUI.closeModal(); if (sub && typeof handlePhase4Click === 'function') await handlePhase4Click(sub, el); return true; }
   if (act === 'v57SheetUpgrade3m') { VamUI.closeModal(); if (typeof handleNightClick === 'function') await handleNightClick('ngUpgrade3m', el); return true; }
+  if (act === 'v57SheetRwFull') { VamUI.closeModal(); if (typeof handleAiRewriteClick === 'function') await handleAiRewriteClick('rwOpenFull', el); return true; }
+  if (act === 'v57SheetVersions') { VamUI.closeModal(); if (typeof handleAiRewriteClick === 'function') await handleAiRewriteClick('rwOpenVersions', el); return true; }
+  if (act === 'v57SheetToggleSem') { VamState.semHighlight = (VamState.semHighlight === false); try { localStorage.setItem('vam_sem_hi', VamState.semHighlight ? '1' : '0'); } catch (e) {} openReaderQuickSheet_((VamState.activeRecord && VamState.activeRecord.id) || ''); renderApp(); return true; }
   return false;
 }
+
+
+// =========================================================================
+// FILE: vam_ai_rewrite_studio.js | VAM CLOUD PRO v5.9 (BLD-20261216-VAM-V5.9)
+// MO TA: Giai Doan 2 — ✨ Viet Sau Lai Bang AI Tung Khoi & Toan Bai:
+//        1. Chi hien Model XIN dang song kem huy hieu Tier (👑 S+, ⚡ S, 🚀 Groq)
+//        2. Khung So Sanh truc quan Ban Goc vs Ban Moi (PC 2 cot / Mobile 2 tab)
+//        3. 4 nut quyet dinh: Luu De (tu backup V1) | Luu Song Song (V2/V3) |
+//           Thu Model Khac | Quay Lai + Modal Lich Su Phien Ban (Khoi phuc 1 cham)!
+// =========================================================================
+
+function getTopTierLiveModels_(includeLight) {
+  var kh = VamState.keyHub || {}, keys = kh.keys || [], catalog = kh.models || [];
+  var out = [], seen = {};
+
+  // 1. Dem so Key song (200) cho tung model Gemini
+  var gemMods = catalog.length ? catalog.map(function (m) { return m.id; }) : [
+    'gemini-4-hydrogen', 'gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3-flash-preview',
+    'gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemma-4-31b-it'
+  ];
+  gemMods.forEach(function (mid) {
+    var pm = (typeof getModelPowerMeta_ === 'function') ? getModelPowerMeta_(mid) : { rank: 60, tier: 'A', tCls: 't-a', powerLbl: 'A' };
+    var isTop = (pm.tier === 'S+' || pm.tier === 'S' || /2\.5-flash$/i.test(mid));
+    if (!includeLight && !isTop) return;
+    var liveCnt = 0;
+    keys.forEach(function (k) {
+      if (k.provider === 'GEMINI' && k.matrix && k.matrix[mid] && k.matrix[mid].status === 'OK') liveCnt++;
+    });
+    if (seen[mid]) return;
+    seen[mid] = true;
+    var badge = pm.tier === 'S+' ? '👑 S+ Đỉnh' : (pm.tier === 'S' ? '⚡ S Mạnh' : (/2\.5-flash$/i.test(mid) ? '⚡ S Ổn' : ('🔹 ' + pm.tier + ' Nhẹ')));
+    out.push({ id: mid, label: mid, tier: pm.tier, badge: badge, rank: pm.rank + (liveCnt > 0 ? 500 : 0), liveCnt: liveCnt, provider: 'GEMINI' });
+  });
+
+  // 2. Them Groq Top-Tier (70B / Qwen 32B) neu co Key Groq song!
+  var groqLive = 0;
+  keys.forEach(function (k) {
+    if (k.provider === 'GROQ' && (!k.matrix || !k.matrix.GROQ || k.matrix.GROQ.status === 'OK' || k.matrix.GROQ.code === 200)) groqLive++;
+  });
+  if (groqLive > 0) {
+    out.push({ id: 'groq/llama-3.3-70b-versatile', label: 'Groq Llama 3.3 70B', tier: 'S', badge: '🚀 S·Groq', rank: 582, liveCnt: groqLive, provider: 'GROQ' });
+    out.push({ id: 'groq/qwen/qwen3-32b', label: 'Groq Qwen3 32B', tier: 'S', badge: '🚀 S·Groq', rank: 576, liveCnt: groqLive, provider: 'GROQ' });
+  }
+
+  out.sort(function (a, b) { return (b.rank - a.rank) || (b.liveCnt - a.liveCnt); });
+  // Uu tien model co Key song; neu chua soi KeyHub thi giu nguyen danh sach Top-Tier!
+  var hasAnyProbed = keys.some(function (k) { return k.probedCount > 0; });
+  if (hasAnyProbed && !includeLight) {
+    var onlyLive = out.filter(function (m) { return m.liveCnt > 0; });
+    if (onlyLive.length >= 2) out = onlyLive;
+  }
+  return out;
+}
+
+function wordCountVN_(str) {
+  var s = String(str || '').replace(/[#*`_\[\]()]+/g, ' ').trim();
+  return s ? s.split(/\s+/).length : 0;
+}
+
+function getActiveRewriteRec_(recId) {
+  if (VamState.activeRecord && (!recId || VamState.activeRecord.id === recId)) return VamState.activeRecord;
+  if (VamState.fullPopupRec && (!recId || VamState.fullPopupRec.id === recId)) return VamState.fullPopupRec;
+  return (VamState.records || []).find(function (x) { return x.id === recId; }) || null;
+}
+
+function buildRewriteStudioBody_() {
+  var st = VamState.rwStudio || {};
+  var rec = getActiveRewriteRec_(st.recId);
+  if (!rec) return '<div style="padding:18px;text-align:center;color:var(--muted);">Không tìm thấy hồ sơ!</div>';
+
+  // GIAI DOAN B: KHUNG SO SANH BAN GOC vs BAN AI MOI!
+  if (st.result) {
+    var res = st.result;
+    var oldW = wordCountVN_(res.oldPiece), newW = wordCountVN_(res.newPiece);
+    var pct = oldW > 0 ? Math.round(((newW - oldW) / oldW) * 100) : 100;
+    var pctTxt = (pct >= 0 ? '+' : '') + pct + '%';
+    var mobTab = st.cmpTab || 'new';
+    var oldHtml = (typeof renderRichMdHtml_ === 'function') ? renderRichMdHtml_(res.oldPiece, rec.srcUrl || '') : escapeHtml(res.oldPiece);
+    var newHtml = (typeof renderRichMdHtml_ === 'function') ? renderRichMdHtml_(res.newPiece, rec.srcUrl || '') : escapeHtml(res.newPiece);
+
+    var statsBar = '<div class="rw-cmp-stats">' +
+      '<span>📄 Bản gốc: <b>' + oldW + ' từ</b></span>' +
+      '<span>→</span>' +
+      '<span>✨ Bản mới (<b style="color:#6d28d9;">' + escapeHtml(res.model) + '</b>): <b>' + newW + ' từ</b> <span class="badge ' + (pct >= 0 ? 'b-ok' : 'b-warn') + '">' + pctTxt + '</span></span>' +
+    '</div>';
+
+    var mobSwitch = '<div class="rw-mob-tabs">' +
+      '<button class="pill ' + (mobTab === 'old' ? 'active' : '') + '" style="flex:1;" data-act="rwCmpTab" data-val="old">📄 Bản Gốc (' + oldW + ' từ)</button>' +
+      '<button class="pill ' + (mobTab === 'new' ? 'active' : '') + '" style="flex:1;" data-act="rwCmpTab" data-val="new">✨ Bản Mới (' + newW + ' từ)</button>' +
+    '</div>';
+
+    var grid = '<div class="rw-cmp-grid">' +
+      '<div class="rw-cmp-pane ' + (mobTab === 'old' ? 'mob-show' : '') + '"><div class="rw-cmp-hd">📄 BẢN GỐC HIỆN TẠI</div><div class="rw-cmp-scroll">' + oldHtml + '</div></div>' +
+      '<div class="rw-cmp-pane is-new ' + (mobTab === 'new' ? 'mob-show' : '') + '"><div class="rw-cmp-hd is-new">✨ BẢN AI VIẾT SÂU (' + escapeHtml(res.model) + ')</div><div class="rw-cmp-scroll">' + newHtml + '</div></div>' +
+    '</div>';
+
+    var actions = '<div class="rw-cmp-actions">' +
+      '<button class="btn btn-green" style="flex:1;min-width:170px;" data-act="rwCommitStudio" data-main="1">✅ Lưu Đè Làm Bản Chính (Tự Backup V1)</button>' +
+      '<button class="btn btn-primary" style="flex:1;min-width:155px;" data-act="rwCommitStudio" data-main="0">📚 Lưu Song Song (' + escapeHtml(res.draft.ver) + ')</button>' +
+      '<button class="btn btn-amber" data-act="rwBackToPick">🔄 Thử Model Khác</button>' +
+    '</div>';
+    return statsBar + mobSwitch + grid + actions;
+  }
+
+  // GIAI DOAN A: CHON MODEL XIN KEM TIER & YEU CAU VIET SAU!
+  var models = getTopTierLiveModels_(!!st.showLight);
+  if (!st.model || !models.some(function (m) { return m.id === st.model; })) st.model = (models[0] && models[0].id) || 'AUTO';
+  var isYtK2 = (st.target === '2' && rec.srcUrl && /youtube\.com|youtu\.be/i.test(rec.srcUrl));
+
+  var k2Notice = isYtK2 ? ('<div class="rw-k2-box">' +
+    '<div style="font-size:12px;font-weight:900;color:#9a3412;margin-bottom:5px;">🎬 Lựa chọn tối ưu cho KHỐI 2 (Video YouTube):</div>' +
+    '<div style="font-size:11.5px;color:var(--ink);margin-bottom:7px;">• <b>Cách A (ngay bên dưới — 20s):</b> Dùng Model S+ đào sâu từ dữ liệu văn bản hiện có.<br>• <b>Cách B (khuyên dùng nếu mốc giờ bị gộp 20p):</b> Gửi Cloud Worker đọc lại video gốc chuẩn từng mẻ <b>3 phút</b> (0% bịa thông tin).</div>' +
+    '<button class="btn btn-sm btn-amber" data-act="rwRunCloud3m" data-id="' + escapeHtml(rec.id) + '">🔬 Cách B: Bóc Lại Thật Từ Video Gốc Từng Mẻ 3 Phút</button></div>') : '';
+
+  var modCards = models.map(function (m) {
+    var sel = st.model === m.id;
+    return '<button class="rw-mod-card ' + (sel ? 'active' : '') + '" data-act="rwPickModel" data-val="' + escapeHtml(m.id) + '">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><span class="badge ' + (m.tier === 'S+' ? 'b-err' : (m.provider === 'GROQ' ? 'b-ok' : 'b-purp')) + '">' + escapeHtml(m.badge) + '</span>' +
+        (m.liveCnt ? ('<span style="font-size:10.5px;font-weight:900;color:#15803d;">🟢 ' + m.liveCnt + ' key</span>') : '<span style="font-size:10.5px;color:var(--muted);">Auto</span>') + '</div>' +
+      '<div style="font-weight:900;font-size:12px;margin-top:4px;text-align:left;">' + escapeHtml(m.label) + '</div></button>';
+  }).join('');
+
+  var presets = [
+    ['🔬 Đào sâu cơ chế & ví dụ', 'Đào sâu bản chất kỹ thuật, giải thích cơ chế TẠI SAO và bổ sung ví dụ thực chiến cụ thể, tuyệt đối không viết chung chung.'],
+    ['💻 Thêm bảng so sánh & Code', 'Bổ sung bảng so sánh Markdown (ưu/nhược, khi nào dùng), trích rõ tên công cụ, thư viện và câu lệnh thực hành.'],
+    ['⚠️ Tập trung Bẫy & Insight', 'Tô đậm các ý tưởng đắt giá (💡 Insight), làm rõ các bẫy kỹ thuật chết người (⚠️ Rủi ro) và cách phòng tránh cụ thể.'],
+    ['🎯 Sắc nét chuẩn thực chiến', 'Tái cấu trúc mạch lạc, loại bỏ câu chữ sáo rỗng, mỗi gạch đầu dòng phải chứa thông tin hành động được ngay.']
+  ];
+  var presetPills = presets.map(function (p) {
+    return '<button class="pill" style="font-size:11.5px;" data-act="rwPresetChip" data-val="' + escapeHtml(p[1]) + '">' + p[0] + '</button>';
+  }).join('');
+
+  return k2Notice +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+      '<b style="font-size:12.5px;">👑 Chọn Model AI Xịn Đang Sống (Sắp theo Tier):</b>' +
+      '<label style="font-size:11.5px;font-weight:700;color:var(--muted);display:flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" data-chg="rwShowLight" ' + (st.showLight ? 'checked' : '') + '> Hiện thêm model nhẹ (A/B)</label></div>' +
+    '<div class="rw-mod-grid">' + modCards + '</div>' +
+    '<div style="font-size:12px;font-weight:800;margin:9px 0 5px;">💡 Gợi ý hướng viết sâu (bấm chọn nhanh hoặc tự gõ):</div>' +
+    '<div class="pill-bar" style="margin-bottom:7px;">' + presetPills + '</div>' +
+    '<textarea id="vamRwInstrTa" class="ta" data-in="rwStudioInstr" style="min-height:66px;font-size:12.5px;margin-bottom:9px;" placeholder="Yêu cầu riêng cho AI (tùy chọn — để trống sẽ tự đào sâu toàn diện)...">' + escapeHtml(st.instr || '') + '</textarea>' +
+    '<button class="btn btn-purple" style="width:100%;padding:10px;font-size:13.5px;font-weight:900;" ' + (st.running ? 'disabled' : '') + ' data-act="rwExecuteStudio">' + (st.running ? '⏳ Đang viết sâu bằng AI (~15–30s)...' : ('✨ Viết Sâu Ngay Bằng ' + escapeHtml(st.model) + ' → So Sánh')) + '</button>';
+}
+
+function openAiRewriteStudio_(recId, targetBlock) {
+  var rec = getActiveRewriteRec_(recId);
+  if (!rec) { VamUI.toast('Hãy mở hồ sơ trước khi viết sâu!', true); return; }
+  var tgt = String(targetBlock || 'FULL').toUpperCase();
+  VamState.rwStudio = { recId: rec.id, target: tgt, model: '', showLight: false, instr: '', running: false, result: null, cmpTab: 'new' };
+  var tit = tgt === 'FULL' ? ('✨ Viết Sâu Toàn Bài — ' + rec.title.substring(0, 32)) : ('✨ Viết Sâu KHỐI ' + tgt + ' — ' + rec.title.substring(0, 28));
+  VamUI.openModal(tit, '<div id="vamRwStudioBody">' + buildRewriteStudioBody_() + '</div>', '');
+}
+
+function refreshRewriteStudioDom_() {
+  var el = document.getElementById('vamRwStudioBody');
+  if (el) el.innerHTML = buildRewriteStudioBody_();
+}
+
+function openVersionHistoryModal_(recId) {
+  var rec = getActiveRewriteRec_(recId);
+  if (!rec) return;
+  var vers = Array.isArray(rec.versions) ? rec.versions : [];
+  if (!vers.length) { VamUI.toast('Hồ sơ này mới chỉ có 1 bản gốc (chưa có phiên bản AI viết lại).'); return; }
+  var rows = vers.slice().reverse().map(function (v, revI) {
+    var origIdx = vers.length - 1 - revI;
+    var wCnt = wordCountVN_(v.bodyMd);
+    return '<div class="card" style="padding:10px;margin-bottom:7px;border-left:4px solid ' + (origIdx === 0 ? '#64748b' : '#7c3aed') + ';">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+        '<div><span class="badge ' + (origIdx === 0 ? 'b-info' : 'b-purp') + '">' + escapeHtml(v.ver || ('V' + (origIdx + 1))) + '</span> <b>' + escapeHtml(v.preset || 'Phiên bản') + '</b></div>' +
+        '<small style="color:var(--muted);">' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(v.createdAt, false) : (v.createdAt || '')) + '</small></div>' +
+      '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;">Model: <b>' + escapeHtml(v.model || 'Original') + '</b> · Độ dài: <b>' + wCnt + ' từ</b></div>' +
+      '<div style="display:flex;gap:5px;margin-top:7px;">' +
+        '<button class="btn btn-sm btn-green" data-act="rwRestoreVer" data-id="' + escapeHtml(rec.id) + '" data-idx="' + origIdx + '">↺ Khôi Phục Làm Bản Chính</button>' +
+      '</div></div>';
+  }).join('');
+  VamUI.openModal('📚 Lịch Sử Phiên Bản (' + vers.length + ' bản)', '<div style="max-height:60vh;overflow-y:auto;">' + rows + '</div>', '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+}
+
+async function handleAiRewriteClick(act, el) {
+  if (act === 'rwOpenBlock') { openAiRewriteStudio_(el.getAttribute('data-id') || '', el.getAttribute('data-k') || 'FULL'); return true; }
+  if (act === 'rwOpenFull') { openAiRewriteStudio_(el.getAttribute('data-id') || '', 'FULL'); return true; }
+  if (act === 'rwOpenVersions') { openVersionHistoryModal_(el.getAttribute('data-id') || ''); return true; }
+  if (act === 'rwPickModel' && VamState.rwStudio) { VamState.rwStudio.model = el.getAttribute('data-val') || 'AUTO'; refreshRewriteStudioDom_(); return true; }
+  if (act === 'rwPresetChip' && VamState.rwStudio) { VamState.rwStudio.instr = el.getAttribute('data-val') || ''; refreshRewriteStudioDom_(); return true; }
+  if (act === 'rwCmpTab' && VamState.rwStudio) { VamState.rwStudio.cmpTab = el.getAttribute('data-val') || 'new'; refreshRewriteStudioDom_(); return true; }
+  if (act === 'rwBackToPick' && VamState.rwStudio) { VamState.rwStudio.result = null; refreshRewriteStudioDom_(); return true; }
+  if (act === 'rwRunCloud3m') {
+    VamUI.closeModal();
+    if (typeof handleNightClick === 'function') await handleNightClick('ngUpgrade3m', el);
+    return true;
+  }
+  if (act === 'rwExecuteStudio' && VamState.rwStudio) {
+    var st = VamState.rwStudio;
+    if (st.running) return true;
+    var ta = document.getElementById('vamRwInstrTa');
+    if (ta) st.instr = ta.value;
+    st.running = true; refreshRewriteStudioDom_();
+    VamBusy.start('✨ Đang viết sâu bằng ' + st.model + ' (~15–30s)...', 20);
+    try {
+      var r = await VamApi.post({ mode: 'dissect', cmd: 'rewriteBlockOrFull', recordId: st.recId, targetBlock: st.target, model: st.model, customInstruction: st.instr }, 115000);
+      st.running = false;
+      if (r && r.status === 'ok') { st.result = r; VamBusy.done(r.message); refreshRewriteStudioDom_(); }
+      else { VamBusy.fail((r && r.message) || 'Lỗi gọi AI!'); refreshRewriteStudioDom_(); }
+    } catch (e) { st.running = false; VamBusy.fail(e.message); refreshRewriteStudioDom_(); }
+    return true;
+  }
+  if (act === 'rwCommitStudio' && VamState.rwStudio && VamState.rwStudio.result) {
+    var stC = VamState.rwStudio, resC = stC.result, setMain = el.getAttribute('data-main') === '1';
+    VamBusy.start('💾 Đang lưu phiên bản lên App & Google Drive...', 5);
+    try {
+      var rSv = await VamApi.post({ mode: 'dissect', cmd: 'commitVersion', recordId: resC.recordId, draft: resC.draft, setAsMain: setMain }, 45000);
+      if (rSv && rSv.status === 'ok') {
+        var recU = getActiveRewriteRec_(resC.recordId);
+        if (recU) {
+          recU.versions = rSv.versions || recU.versions;
+          if (setMain && resC.draft && resC.draft.bodyMd) recU.bodyMd = resC.draft.bodyMd;
+          VamIDB.set('vam_rec_' + recU.id, recU);
+        }
+        VamState.rwStudio = null; VamUI.closeModal();
+        VamBusy.done(rSv.message); VamUI.toast(rSv.message);
+        if (VamState.fullPopupRec && typeof openFullPostPopup_ === 'function') openFullPostPopup_(VamState.fullPopupRec);
+        else renderApp();
+      } else VamBusy.fail((rSv && rSv.message) || 'Lỗi lưu phiên bản!');
+    } catch (eSv) { VamBusy.fail(eSv.message); }
+    return true;
+  }
+  if (act === 'rwRestoreVer') {
+    var ridV = el.getAttribute('data-id'), idxV = parseInt(el.getAttribute('data-idx'), 10);
+    VamBusy.start('↺ Đang khôi phục phiên bản làm Bản Chính...', 5);
+    try {
+      var rRs = await VamApi.post({ mode: 'dissect', cmd: 'restoreVersion', recordId: ridV, verIdx: idxV }, 40000);
+      if (rRs && rRs.status === 'ok') {
+        var recR = getActiveRewriteRec_(ridV);
+        if (recR && rRs.bodyMd) { recR.bodyMd = rRs.bodyMd; VamIDB.set('vam_rec_' + recR.id, recR); }
+        VamUI.closeModal(); VamBusy.done(rRs.message); VamUI.toast(rRs.message);
+        if (VamState.fullPopupRec && typeof openFullPostPopup_ === 'function') openFullPostPopup_(VamState.fullPopupRec);
+        else renderApp();
+      } else VamBusy.fail((rRs && rRs.message) || 'Lỗi khôi phục!');
+    } catch (eRs) { VamBusy.fail(eRs.message); }
+    return true;
+  }
+  return false;
+}
+
+function handleAiRewriteChange(target) {
+  var k = target && target.getAttribute('data-chg');
+  if (k === 'rwShowLight' && VamState.rwStudio) {
+    VamState.rwStudio.showLight = !!target.checked;
+    refreshRewriteStudioDom_(); return true;
+  }
+  return false;
+}
+
+document.addEventListener('input', function (ev) {
+  var k = ev.target && ev.target.getAttribute('data-in');
+  if (k === 'rwStudioInstr' && VamState.rwStudio) {
+    VamState.rwStudio.instr = ev.target.value;
+  }
+});
 
 
 // =========================================================================
@@ -4354,7 +4820,7 @@ function computeRecMeta5D_(r, plLookup) {
     .replace(/^[\s#*\-]*KHỐI\s*1\s*[:\-]?\s*/i, '')
     .replace(/^(?:Tóm\s*tắt\s*(?:30\s*giây|nhanh)\s*(?:&\s*Điểm\s*Mật\s*Độ(?:\s*Tri\s*Thức)?)?\s*[:\-–]*\s*)+/i, '')
     .replace(/^\s*Tóm\s*tắt(?:\s*30s)?\s*[:\-]\s*/i, '')
-    .replace(/\*\*/g, '').trim();
+    .replace(/^(?:\(\/\d+\)|\d+(?:\.\d+)?\/\d+|Điểm\s*Mật\s*Độ[^:\-]*[:\-]?)\s*[:\-–]*\s*/i, '').replace(/^(?:Tóm\s*tắt(?:\s*nhanh|\s*30s)?\s*[:\-–]\s*)+/i, '').replace(/\*+/g, '').trim();
 
   var bt = (typeof extractBilingualTags_ === 'function') ? extractBilingualTags_(r) : { custom: [], vi: [], en: [], all: [] };
   var customTags = bt.custom || [], tags = bt.all || [];
@@ -4415,7 +4881,7 @@ function renderRichVaultCard_(r, plLookup) {
       '</div></div></div>';
 }
 
-function renderVault4AxisFilterBar_(baseRecs, plLookup) {
+function renderVault4AxisFilterBar_(baseRecs, plLookup, advExtraHtml) {
   var chCnt = {}, tagCnt = {}, cusCnt = {}, domCnt = {};
   baseRecs.forEach(function (r) {
     var m5 = extractRecMeta5D_(r, plLookup);
@@ -4427,47 +4893,63 @@ function renderVault4AxisFilterBar_(baseRecs, plLookup) {
   var topChs = Object.keys(chCnt).sort(function (a, b) { return chCnt[b] - chCnt[a]; }).slice(0, 40);
   var cusTop = Object.keys(cusCnt).sort(function (a, b) { return cusCnt[b] - cusCnt[a]; });
   var aiTop = Object.keys(tagCnt).filter(function (k) { return !cusCnt[k]; }).sort(function (a, b) { return tagCnt[b] - tagCnt[a]; });
-  var topTags = cusTop.concat(aiTop).slice(0, 14);
-  var vMode = VamState.v5ViewMode || 'series';
-  var hasActive4 = (VamState.v5Domain && VamState.v5Domain !== 'ALL') || (VamState.v5Channel && VamState.v5Channel !== 'ALL') || (VamState.v5Study && VamState.v5Study !== 'ALL') || !!VamState.v5Tag;
+  var topTags = cusTop.concat(aiTop).slice(0, 6);
+  var vMode = VamState.v5ViewMode || 'series', advOpen = !!VamState.v60AdvOpen;
 
-  var topRow = '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
-    '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-      '<button class="pill ' + (vMode === 'series' ? 'active' : '') + '" data-act="v5SetMode" data-val="series">📂 Gom Khóa Học (3 Tầng)</button>' +
-      '<button class="pill ' + (vMode === 'flat' ? 'active' : '') + '" data-act="v5SetMode" data-val="flat">📄 Danh Sách Phẳng</button>' +
-      '<button class="pill" style="background:#eff6ff;border-color:#2563eb;color:#1d4ed8;font-weight:900;" data-act="openKnowledgeAtlas">🗺️ Bản Đồ 3 Tầng</button>' +
-      '<button class="pill" style="background:#fffbeb;border-color:#d97706;color:#92400e;font-weight:900;" data-act="openTagCloud">🏷️ Tag Cloud Song Ngữ</button>' +
+  var advCnt = 0;
+  if (VamState.v5Domain && VamState.v5Domain !== 'ALL') advCnt++;
+  if (VamState.v5Channel && VamState.v5Channel !== 'ALL') advCnt++;
+  if (VamState.v5Study && VamState.v5Study !== 'ALL') advCnt++;
+  if (VamState.selCab && VamState.selCab !== 'ALL') advCnt++;
+  if (VamState.selDrawer && VamState.selDrawer !== 'ALL') advCnt++;
+  if (VamState.smartView && VamState.smartView !== 'NONE') advCnt++;
+  if (VamState.statusFilter && VamState.statusFilter !== 'ALL') advCnt++;
+  var hasAnyFilt = advCnt > 0 || !!VamState.v5Tag || (VamState.recFilter && VamState.recFilter !== 'ALL') || !!VamState.recSearch;
+
+  // HANG 2 (PC): Tim kiem + Che do xem + Bo Loc Nang Cao (an mac dinh) + Sap xep!
+  var row2 = '<div class="v60-row2">' +
+    '<input class="inp v60-search" data-in="recSearch" value="' + escapeHtml(VamState.recSearch || '') + '" placeholder="🔍 Tìm nhanh không dấu (tiêu đề, kênh, khóa học, tag)...">' +
+    '<div class="v60-seg is-light">' +
+      '<button class="v60-seg-btn ' + (vMode === 'series' ? 'active' : '') + '" data-act="v5SetMode" data-val="series">📚 Khóa Học</button>' +
+      '<button class="v60-seg-btn ' + (vMode === 'flat' ? 'active' : '') + '" data-act="v5SetMode" data-val="flat">📄 Phẳng</button>' +
     '</div>' +
-    (hasActive4 ? '<button class="btn btn-sm btn-red" style="min-height:26px;padding:2px 9px;" data-act="v5ResetFilters">✕ Xóa bộ lọc</button>' : '') + '</div>';
-
-  var selects = '<div class="v5-4axis-grid">' +
-    '<select class="sel" style="padding:6px 8px;font-size:12px;" data-chg="v5Domain">' +
-      '<option value="ALL">🌐 Mọi lĩnh vực (' + baseRecs.length + ')</option>' +
-      Object.keys(V5_DOMAIN_META).map(function (k) {
-        return '<option value="' + k + '"' + (VamState.v5Domain === k ? ' selected' : '') + '>' + V5_DOMAIN_META[k].lbl + ' (' + (domCnt[k] || 0) + ')</option>';
-      }).join('') + '</select>' +
-    '<select class="sel" style="padding:6px 8px;font-size:12px;" data-chg="v5Channel">' +
-      '<option value="ALL">👤 Mọi Kênh / Tác giả (' + topChs.length + ')</option>' +
-      topChs.map(function (c) {
-        return '<option value="' + escapeHtml(c) + '"' + (VamState.v5Channel === c ? ' selected' : '') + '>👤 ' + escapeHtml(c) + ' (' + chCnt[c] + ')</option>';
-      }).join('') + '</select>' +
-    '<select class="sel" style="padding:6px 8px;font-size:12px;" data-chg="v5Study">' +
-      [['ALL', '🎯 Mọi tiến độ học'], ['NONE', '⬜ Chưa học'], ['STUDYING', '🟡 Đang học'], ['MASTERED', '✅ Đã nắm vững'], ['DEEP3M', '🔬 Đã bóc sâu 3 phút']].map(function (o) {
-        return '<option value="' + o[0] + '"' + ((VamState.v5Study || 'ALL') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
-      }).join('') + '</select>' +
-    '<select class="sel" style="padding:6px 8px;font-size:12px;" data-chg="v5Sort">' +
-      [['NEWEST', '🕒 Mới nhất'], ['RATING', '🔥 Điểm Mật Độ cao nhất'], ['EPISODE', '🔢 Thứ tự tập (#1 → #N)']].map(function (o) {
+    '<button class="btn btn-sm ' + (advOpen || advCnt ? 'btn-primary' : '') + '" style="min-height:36px;" data-act="v60ToggleAdv">🎛️ Bộ Lọc' + (advCnt ? (' (' + advCnt + ')') : '') + ' ' + (advOpen ? '▲' : '▾') + '</button>' +
+    '<select class="sel v60-sort-sel" data-chg="v5Sort">' +
+      [['NEWEST', '🕒 Mới nhất'], ['RATING', '🔥 Điểm cao'], ['EPISODE', '🔢 Tập #1→#N']].map(function (o) {
         return '<option value="' + o[0] + '"' + ((VamState.v5Sort || 'NEWEST') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
-      }).join('') + '</select></div>';
+      }).join('') + '</select>' +
+    (hasAnyFilt ? '<button class="btn btn-sm btn-red" style="min-height:36px;" data-act="v5ResetFilters" title="Xóa tất cả bộ lọc">✕</button>' : '') +
+  '</div>';
 
-  var tagBar = topTags.length ? ('<div class="v5-tag-cloud">' + topTags.map(function (tg) {
-    var act = stripVN(VamState.v5Tag || '') === stripVN(tg);
-    var isC = !!cusCnt[tg];
-    return '<button class="v5-tag ' + (isC ? 'is-custom ' : '') + (act ? 'active' : '') + '" data-act="v5PickTag" data-val="' + escapeHtml(tg) + '">' + (isC ? '⭐ #' : '#') + escapeHtml(tg) + ' <span>' + (cusCnt[tg] || tagCnt[tg]) + '</span></button>';
-  }).join('') + '</div>') : '';
+  // HANG 3 (PC): 1 dai loc nhanh duy nhat (Nguon + 6 Tag sach noi bat nhat)!
+  var quickSrcs = [['ALL', 'Tất cả'], ['VIDEO', '🎬 Video'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GitHub'], ['AI_APP', '📱 AI App'], ['PINNED', '📌 Ghim']];
+  var row3 = '<div class="v60-row3">' +
+    quickSrcs.map(function (f) {
+      return '<button class="pill ' + (VamState.recFilter === f[0] ? 'active' : '') + '" style="font-size:11.5px;padding:3px 9px;" data-act="recFilt" data-val="' + f[0] + '">' + f[1] + '</button>';
+    }).join('') +
+    '<button class="pill ' + (VamState.v5Study === 'DEEP3M' ? 'active' : '') + '" style="font-size:11.5px;padding:3px 9px;" data-act="v60ToggleDeep3m">🔬 Bóc 3p</button>' +
+    (topTags.length ? '<span style="opacity:.35;margin:0 2px;">|</span>' : '') +
+    topTags.map(function (tg) {
+      var act = stripVN(VamState.v5Tag || '') === stripVN(tg), isC = !!cusCnt[tg];
+      return '<button class="v5-tag ' + (isC ? 'is-custom ' : '') + (act ? 'active' : '') + '" data-act="v5PickTag" data-val="' + escapeHtml(tg) + '">' + (isC ? '⭐ #' : '#') + escapeHtml(tg) + '</button>';
+    }).join('') +
+  '</div>';
+
+  // Ngan keo Bo Loc Nang Cao (an mac dinh — bam 🎛️ moi bung 4 Dropdown + 4 Tu + Smart Views!)
+  var advDrawer = advOpen ? ('<div class="v60-adv-drawer">' +
+    '<div class="v5-4axis-grid" style="grid-template-columns:repeat(3,1fr);">' +
+      '<select class="sel" style="padding:6px 8px;font-size:12px;" data-chg="v5Domain"><option value="ALL">🌐 Mọi lĩnh vực (' + baseRecs.length + ')</option>' +
+        Object.keys(V5_DOMAIN_META).map(function (k) { return '<option value="' + k + '"' + (VamState.v5Domain === k ? ' selected' : '') + '>' + V5_DOMAIN_META[k].lbl + ' (' + (domCnt[k] || 0) + ')</option>'; }).join('') + '</select>' +
+      '<select class="sel" style="padding:6px 8px;font-size:12px;" data-chg="v5Channel"><option value="ALL">👤 Mọi Kênh / Tác giả (' + topChs.length + ')</option>' +
+        topChs.map(function (c) { return '<option value="' + escapeHtml(c) + '"' + (VamState.v5Channel === c ? ' selected' : '') + '>👤 ' + escapeHtml(c) + ' (' + chCnt[c] + ')</option>'; }).join('') + '</select>' +
+      '<select class="sel" style="padding:6px 8px;font-size:12px;" data-chg="v5Study">' +
+        [['ALL', '🎯 Mọi tiến độ học'], ['NONE', '⬜ Chưa học'], ['STUDYING', '🟡 Đang học'], ['MASTERED', '✅ Đã nắm vững'], ['DEEP3M', '🔬 Đã bóc sâu 3 phút']].map(function (o) {
+          return '<option value="' + o[0] + '"' + ((VamState.v5Study || 'ALL') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') + '</select></div>' +
+    (advExtraHtml || '') + '</div>') : '';
 
   var mobBar = (typeof renderMobileVaultBar_ === 'function') ? renderMobileVaultBar_() : '';
-  return mobBar + '<div class="v57-desk-only">' + topRow + selects + tagBar + '</div>';
+  return mobBar + '<div class="v57-desk-only">' + row2 + row3 + advDrawer + '</div>';
 }
 
 function applyVault4AxisFilters_(recs, plLookup) {
@@ -4600,6 +5082,8 @@ function renderVaultMorePager_(lim, total) {
 }
 
 async function handleVaultV5Click(act, el) {
+  if (act === 'v60ToggleAdv') { VamState.v60AdvOpen = !VamState.v60AdvOpen; renderApp(); return true; }
+  if (act === 'v60ToggleDeep3m') { VamState.v5Study = (VamState.v5Study === 'DEEP3M') ? 'ALL' : 'DEEP3M'; VamState.vaultLimit = 25; renderApp(); return true; }
   if (act === 'v5SetMode') { VamState.v5ViewMode = el.getAttribute('data-val') || 'series'; renderApp(); return true; }
   if (act === 'v5SetEpFilt') { var fk = el.getAttribute('data-k'); if (fk) { VamState.v5EpFilt = VamState.v5EpFilt || {}; VamState.v5EpFilt[fk] = el.getAttribute('data-val') || 'ALL'; renderApp(); } return true; }
   if (act === 'v5ToggleSeries') { var k = el.getAttribute('data-k'); if (k) { VamState.v5SeriesOpen = VamState.v5SeriesOpen || {}; VamState.v5SeriesOpen[k] = !VamState.v5SeriesOpen[k]; renderApp(); } return true; }
@@ -4906,51 +5390,56 @@ function renderVaultView_() {
     : (VamState.selDrawer !== 'ALL' ? ((VamState.drawers.find(function (d) { return d.id === VamState.selDrawer; }) || {}).name || VamState.selDrawer)
       : (VamState.selCab !== 'ALL' ? ((cabs.find(function (c) { return c.code === VamState.selCab; }) || {}).name || VamState.selCab) : 'Toàn Bộ Kho Hồ Sơ'));
 
-  var expMgr = !!VamState.expOpen.b3Mgr;
-
+  var expMgr = !!VamState.expOpen.b3Mgr, advOpen = !!VamState.v60AdvOpen;
   var b3Sub = VamState.b3Sub || 'vault';
   var clnCnt = (VamState.cloneState && VamState.cloneState.items) ? VamState.cloneState.items.length : 0;
-  var b3Bar = '<div class="step-hero">' +
-      '<div><div class="step-hero-title">🟦 BƯỚC 3: KHO HỒ SƠ &amp; AUTO-CLONE GOOGLE DRIVE</div><div class="step-hero-sub">' + (b3Sub === 'clone' ? 'Xoay vòng nhiều Drive (#1→#2→#3), phân loại 7 chuyên mục &amp; tra cứu tập trung 1 nơi' : ('Đang xem: ' + escapeHtml(curScopeLabel) + ' (' + filtered.length + ' hồ sơ)')) + '</div></div>' +
-      '<div style="display:flex;gap:6px;">' +
-        (b3Sub !== 'clone' && (VamState.selDrawer !== 'ALL' || VamState.selCab !== 'ALL' || VamState.recFilter === 'TRASHED') ? '<button class="btn btn-sm" style="background:rgba(255,255,255,0.22);color:#fff;border-color:#fff;" data-act="pickCab" data-val="ALL">Xem tất cả</button>' : '') +
-        '<button class="btn btn-sm" style="background:#fef08a;color:#0f172a;border-color:#facc15;font-weight:900;" data-act="openKnowledgeAtlas">🗺️ Bản Đồ Kho</button>' +
-        (VamState.rootUrl ? '<a href="' + escapeHtml(VamState.rootUrl) + '" target="_blank" class="btn btn-sm" style="background:#fff;color:#1d4ed8;border-color:#fff;">📂 Drive</a>' : '') +
-      '</div></div>' +
-    '<div class="card card-b3" style="padding:8px;margin-bottom:9px;"><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">' +
-      '<button class="btn ' + (b3Sub !== 'clone' ? 'btn-primary' : '') + '" data-act="b3Sub" data-val="vault">🗄️ Kho Hồ Sơ (13 Ngăn)</button>' +
-      '<button class="btn ' + (b3Sub === 'clone' ? 'btn-green' : '') + '" data-act="b3Sub" data-val="clone">☁️ Kho Auto-Clone Drive' + (clnCnt ? (' (' + clnCnt + ')') : '') + '</button>' +
-    '</div></div>';
-  if (b3Sub === 'clone' && typeof renderDriveCloneHub_ === 'function') return b3Bar + renderDriveCloneHub_();
+
+  // HANG 1 (SIEU GON 46px): Tieu de + Switch Ho So / Auto-Clone + 3 nut chuc nang chinh!
+  var b3CompactTop = '<div class="v60-b3-top">' +
+      '<div class="v60-b3-left">' +
+        '<span class="v60-b3-title">🟦 KHO HỒ SƠ <small>(' + filtered.length + ')</small></span>' +
+        '<div class="v60-seg">' +
+          '<button class="v60-seg-btn ' + (b3Sub !== 'clone' ? 'active' : '') + '" data-act="b3Sub" data-val="vault">🗄️ Hồ Sơ</button>' +
+          '<button class="v60-seg-btn ' + (b3Sub === 'clone' ? 'active is-green' : '') + '" data-act="b3Sub" data-val="clone">☁️ Clone' + (clnCnt ? (' (' + clnCnt + ')') : '') + '</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="v60-b3-acts">' +
+        (b3Sub !== 'clone' && (VamState.selDrawer !== 'ALL' || VamState.selCab !== 'ALL' || VamState.recFilter === 'TRASHED') ? '<button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;" data-act="pickCab" data-val="ALL">✕ ' + escapeHtml(curScopeLabel.substring(0, 18)) + '</button>' : '') +
+        (b3Sub !== 'clone' ? '<button class="btn btn-sm v57-desk-inline" style="background:#fef08a;color:#0f172a;border-color:#facc15;font-weight:900;" data-act="openKnowledgeAtlas">🗺️ Bản Đồ 3 Tầng</button>' : '') +
+        (b3Sub !== 'clone' ? '<button class="btn btn-sm v57-desk-inline" style="background:#fffbeb;color:#92400e;border-color:#f59e0b;font-weight:900;" data-act="openTagCloud">🏷️ Tag Cloud</button>' : '') +
+        (b3Sub !== 'clone' ? '<button class="btn btn-sm ' + (expMgr ? 'btn-amber' : '') + '" style="' + (expMgr ? '' : 'background:rgba(255,255,255,0.18);color:#fff;border-color:rgba(255,255,255,0.5);') + '" data-act="toggleExp" data-k="b3Mgr">⚙️ Quản Lý ' + (expMgr ? '▲' : '▾') + '</button>' : '') +
+        (VamState.rootUrl ? '<a href="' + escapeHtml(VamState.rootUrl) + '" target="_blank" class="btn btn-sm v57-desk-inline" style="background:#fff;color:#1d4ed8;border-color:#fff;">📂 Drive</a>' : '') +
+      '</div></div>';
+
+  if (b3Sub === 'clone' && typeof renderDriveCloneHub_ === 'function') return b3CompactTop + renderDriveCloneHub_();
+
   var plLookup = (typeof buildNightPlaylistLookup_ === 'function') ? buildNightPlaylistLookup_() : {};
-  var bar4Axis = (typeof renderVault4AxisFilterBar_ === 'function') ? renderVault4AxisFilterBar_(filtered, plLookup) : '';
   var finalFiltered = (typeof applyVault4AxisFilters_ === 'function') ? applyVault4AxisFilters_(filtered, plLookup) : filtered;
-  return b3Bar +
-    cabBlocks +
-    '<div class="card card-b3" style="padding:11px;">' + bar4Axis +
-      '<div class="v57-desk-only">' +
-      '<input class="inp" data-in="recSearch" value="' + escapeHtml(VamState.recSearch) + '" style="margin-bottom:8px;min-height:38px;padding:7px 11px;font-size:13px;" placeholder="Tìm nhanh không dấu trong ngăn này...">' +
-      '<div class="pill-bar" style="margin-bottom:6px;">' + filters.map(function (f) { return '<button class="pill ' + (VamState.recFilter === f[0] ? 'active' : '') + '" data-act="recFilt" data-val="' + f[0] + '">' + f[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="pill-bar" style="margin-bottom:6px;">' +
-        [['APP_NEW', '⚡ App chưa mổ'], ['HIGH_RATE', '⭐ Điểm >= 8'], ['DISSECTED_ONLY', '🔬 Đã mổ 4-Pass'], ['VAM_OLD', '📦 Từ VAM cũ'], ['APPLIED_ONLY', '✅ Đã áp dụng']].map(function (v) {
-          return '<button class="pill ' + (sv === v[0] ? 'active' : '') + '" data-act="pickSmartView" data-val="' + v[0] + '">' + v[1] + '</button>';
-        }).join('') + '</div>' +
-      '<div class="pill-bar" style="margin-bottom:0;">' +
-        [['ALL', 'Mọi trạng thái'], ['NEW', 'Mới thu'], ['DISSECTED', 'Đã mổ AI'], ['IDEATED', 'Đã lấy ý tưởng'], ['APPLIED', 'Đã áp dụng']].map(function (s) {
-          return '<button class="pill ' + (sf === s[0] ? 'active' : '') + '" style="font-size:11px;" data-act="pickStatusFilt" data-val="' + s[0] + '">' + s[1] + '</button>';
-        }).join('') + '</div></div>' +
-      (VamState.vaultSelMode ? '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;padding:8px;background:var(--c-b3-soft);border:2px dashed var(--c-b3);border-radius:9px;align-items:center;"><b style="font-size:12px;">Đã chọn: ' + (VamState.vaultSelIds || []).length + '</b><button class="btn btn-sm btn-primary" data-act="vaultBulkCompare">⚖️ So Sánh (2–3)</button><button class="btn btn-sm btn-red" data-act="vaultBulkTrash">🗑️ Xóa Loạt</button><button class="btn btn-sm" data-act="toggleVaultSel">Hủy chọn</button></div>' : '') +
-    '</div>' +
-    '<div class="exp-block">' +
-      '<div class="exp-head" data-act="toggleExp" data-k="b3Mgr"><span>▾ MỞ RỘNG: Quản Lý Kho (Chọn Nhiều, Xuất NotebookLM, Quét Trùng, Tạo Ngăn, Thùng Rác)</span><span>' + (expMgr ? '▲ Thu gọn' : '▼ Mở ra') + '</span></div>' +
-      (expMgr ? ('<div class="exp-body">' +
-        '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
-          '<button class="btn btn-sm btn-amber" data-act="v5NormalizeOldMeta" title="Gắn lại Kênh, Khóa học/Playlist, Tag &amp; làm sạch tóm tắt cho các video đã thu cũ">🩺 Chuẩn Hóa Metadata Kho Cũ (1 Chạm)</button>' +
-          '<button class="btn btn-sm btn-primary" data-act="toggleVaultSel">☑️ Chọn Nhiều Hồ Sơ</button>' +
-          '<button class="btn btn-sm btn-green" data-act="openNewDrawer">+ Tạo Ngăn Drive Mới</button>' +
-          '<button class="btn btn-sm btn-red" data-act="recFilt" data-val="TRASHED">🗑️ Mở Thùng Rác 30 Ngày</button>' +
-        '</div>' + (typeof renderNotebookDedupeFactory_ === 'function' ? renderNotebookDedupeFactory_() : '') + '</div>') : '') +
-    '</div>' +
+  var advExtraHtml = cabBlocks +
+    '<div class="pill-bar" style="margin-bottom:6px;"><span style="font-size:11px;font-weight:900;color:var(--muted);align-self:center;">⚡ Lọc thông minh:</span>' +
+      [['APP_NEW', '⚡ App chưa mổ'], ['HIGH_RATE', '⭐ Điểm >= 8'], ['DISSECTED_ONLY', '🔬 Đã mổ 4-Pass'], ['VAM_OLD', '📦 Từ VAM cũ'], ['APPLIED_ONLY', '✅ Đã áp dụng']].map(function (v) {
+        return '<button class="pill ' + (sv === v[0] ? 'active' : '') + '" style="font-size:11px;" data-act="pickSmartView" data-val="' + v[0] + '">' + v[1] + '</button>';
+      }).join('') + '</div>' +
+    '<div class="pill-bar" style="margin-bottom:0;"><span style="font-size:11px;font-weight:900;color:var(--muted);align-self:center;">📌 Trạng thái:</span>' +
+      [['ALL', 'Mọi trạng thái'], ['NEW', 'Mới thu'], ['DISSECTED', 'Đã mổ AI'], ['IDEATED', 'Đã lấy ý tưởng'], ['APPLIED', 'Đã áp dụng']].map(function (s) {
+        return '<button class="pill ' + (sf === s[0] ? 'active' : '') + '" style="font-size:11px;" data-act="pickStatusFilt" data-val="' + s[0] + '">' + s[1] + '</button>';
+      }).join('') + '</div>';
+
+  var bar3Rows = (typeof renderVault4AxisFilterBar_ === 'function') ? renderVault4AxisFilterBar_(filtered, plLookup, advExtraHtml) : '';
+
+  var mgrPanel = expMgr ? ('<div class="card card-b3" style="padding:10px;margin-bottom:9px;border:2px solid #2563eb;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="font-size:12.5px;">⚙️ Quản Lý Kho Hồ Sơ (Chọn Nhiều · Chuẩn Hóa · NotebookLM · Quét Trùng · Thùng Rác)</b><button class="btn btn-sm" data-act="toggleExp" data-k="b3Mgr">✕</button></div>' +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;">' +
+      '<button class="btn btn-sm btn-amber" data-act="v5NormalizeOldMeta">🩺 Chuẩn Hóa Metadata Kho Cũ</button>' +
+      '<button class="btn btn-sm btn-primary" data-act="toggleVaultSel">☑️ Chọn Nhiều Hồ Sơ</button>' +
+      '<button class="btn btn-sm btn-green" data-act="openNewDrawer">+ Tạo Ngăn Drive Mới</button>' +
+      '<button class="btn btn-sm btn-red" data-act="recFilt" data-val="TRASHED">🗑️ Thùng Rác 30 Ngày</button>' +
+    '</div>' + (typeof renderNotebookDedupeFactory_ === 'function' ? renderNotebookDedupeFactory_() : '') + '</div>') : '';
+
+  var selBar = VamState.vaultSelMode ? '<div class="card" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;padding:8px 10px;background:var(--c-b3-soft);border:2px dashed var(--c-b3);align-items:center;"><b style="font-size:12px;">Đã chọn: ' + (VamState.vaultSelIds || []).length + '</b><button class="btn btn-sm btn-primary" data-act="vaultBulkCompare">⚖️ So Sánh (2–3)</button><button class="btn btn-sm btn-red" data-act="vaultBulkTrash">🗑️ Xóa Loạt</button><button class="btn btn-sm" data-act="toggleVaultSel">Hủy chọn</button></div>' : '';
+
+  return b3CompactTop + mgrPanel + selBar +
+    '<div class="card card-b3" style="padding:9px 11px;margin-bottom:9px;">' + bar3Rows + '</div>' +
     (typeof renderVaultSeriesOrFlat_ === 'function' ? renderVaultSeriesOrFlat_(finalFiltered, plLookup) : '');
 }
 
@@ -5534,12 +6023,16 @@ function renderDeepRecordReader_(rec, isEmbedded) {
 
   var headCard = '<div class="card" style="margin-bottom:8px;">' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
-      (isEmbedded ? '<span class="badge b-info">📖 Đang xem chi tiết</span>' : '<button class="btn btn-sm" data-act="closeRecord">← Danh sách</button>') +
-      '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+      (isEmbedded ? '<span class="badge b-info">📖 Đang xem chi tiết</span>' : '<button class="btn btn-sm" style="font-weight:900;" data-act="closeRecord">← Danh sách</button>') +
+      '<button class="btn btn-sm v57-mob-only" style="font-weight:900;" data-act="v57OpenReaderSheet" data-id="' + escapeHtml(rec.id) + '">••• Công cụ</button>' +
+      '<div class="v57-desk-inline" style="gap:5px;flex-wrap:wrap;">' +
         (rec.srcUrl ? '<a href="' + escapeHtml(rec.srcUrl) + '" target="_blank" class="btn btn-sm btn-primary">🔗 Nguồn</a>' : '') +
         (rec.srcUrl && /youtube\.com|youtu\.be|tiktok\.com/i.test(rec.srcUrl) ? '<button class="btn btn-sm btn-purple" data-act="ngUpgrade3m" data-id="' + escapeHtml(rec.id) + '" title="Bóc băng chi tiết từng mẻ 3 phút (Map-Reduce Zero-Omission) &amp; nâng cấp hồ sơ này">🔬 ' + (rec.meta && rec.meta.deep3m ? 'Bóc Lại 3p' : 'Bóc Sâu 3 Phút') + '</button>' : '') +
         (rec.driveUrl ? '<a href="' + escapeHtml(rec.driveUrl) + '" target="_blank" class="btn btn-sm">📂 Drive</a>' : '') +
         (isSoft ? '<button class="btn btn-sm btn-amber" data-act="mtRunAllMissing" title="Chạy song song tất cả 6 Tab AI chưa tạo">🚀 Chạy Song Song</button>' : '<button class="btn btn-sm btn-orange" data-act="openSaveIdea" data-rec="' + escapeHtml(rec.id) + '" data-name="' + escapeHtml(rec.title) + '" data-url="' + escapeHtml(rec.srcUrl || '') + '">🧱 Lưu Ý Tưởng</button>') +
+        '<button class="btn btn-sm btn-purple" data-act="rwOpenFull" data-id="' + escapeHtml(rec.id) + '" title="Viết sâu lại toàn bài bằng Model S+ &amp; so sánh 2 bản">✨ Viết Sâu AI</button>' +
+        (vers.length ? '<button class="btn btn-sm" data-act="rwOpenVersions" data-id="' + escapeHtml(rec.id) + '" title="Xem &amp; khôi phục các phiên bản đã lưu">📚 Ver (' + vers.length + ')</button>' : '') +
+        '<button class="btn btn-sm ' + (VamState.semHighlight !== false ? 'btn-amber' : '') + '" data-act="toggleSemHi" title="Bật/tắt tô sáng ngữ nghĩa 4 màu (Đỏ cảnh báo · Vàng Insight · Xanh hành động · Số liệu)">🎨 ' + (VamState.semHighlight !== false ? 'Tô Sáng: BẬT' : 'Tô Sáng: TẮT') + '</button>' +
         '<button class="btn btn-sm btn-green" data-act="copyRecPlain">📋 Copy Word</button>' +
         '<button class="btn btn-sm" data-act="openMoveDrwModal" data-id="' + escapeHtml(rec.id) + '" title="Chuyển sang Ngăn Drive khác">📂 Đổi Ngăn</button>' +
         '<button class="btn btn-sm" data-act="pinRec" data-id="' + escapeHtml(rec.id) + '">' + (rec.pinned ? '📌' : 'Ghim') + '</button>' +
@@ -6222,7 +6715,7 @@ async function handleOpsClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_manual_ui.js | VAM CLOUD PRO v5.7 FINAL (BLD-20261216-VAM-V5.7)
+// FILE: vam_manual_ui.js | VAM CLOUD PRO v6.1 FINAL (BLD-20261216-VAM-V6.1)
 // MO TA: Cam Nang Su Dung Full A-Z (v4.6 -> v5.3 FINAL ALL-IN-ONE:
 //        Phase 1 3-Min Map-Reduce, Phase 2 Smart Vault 3-Tier,
 //        Phase 3 Scale 100K+ Delta Sync & Self-Chaining, Phase 4 Knowledge Synthesis).
@@ -6230,20 +6723,21 @@ async function handleOpsClick(act, el) {
 
 var VAM_MANUAL_SECTIONS = [
   {
-    id: 'm0', isNew: true, ver: 'v5.7',
-    title: '0. Toàn Cảnh VAM Cloud Pro v5.7 FINAL — Hệ Điều Hành Tri Thức 100.000+ Video (PC + Mobile Native)',
+    id: 'm0', isNew: true, ver: 'v6.1',
+    title: '0. Toàn Cảnh VAM Cloud Pro v6.1 FINAL — Hệ Điều Hành Tri Thức 100.000+ Video (Full PC + Mobile Native)',
     intro: 'Trọn bộ 4 Phase nâng cấp lớn (v5.0 → v5.3) biến VAM từ kho lưu link thành Hệ Điều Hành Tri Thức quy mô lớn chạy xuyên đêm 0đ trên GitHub Actions + Google Drive 5 TB + Vercel.',
     items: [
       ['Phase 1 (v5.0) — Bóc Sâu Từng Mẻ 3 Phút & Click Mốc Giờ', 'Động cơ Map-Reduce cửa sổ 15 phút (overlap 20s) bóc chi tiết từng lát 3 phút (Zero-Omission), vá sạch dấu ** trần, biến mọi mốc [33:55] thành nút ▶ nhảy đúng giây YouTube & Thanh Nhảy Nhanh [K1…K10].'],
       ['Phase 2 (v5.1) — Quy Hoạch 🟦 B3 Kho Hồ Sơ 3 Tầng + Lọc 4 Chiều', 'Gom gọn mọi Playlist thành 1 Thẻ Khóa Học (Kênh → Khóa → Tập), Thẻ 5 chiều (Kênh, Lĩnh vực, Thời lượng, Điểm mật độ thật, #Tag), đánh dấu tiến độ học ⬜→🟡→✅ & nút 🩺 Chuẩn Hóa Metadata Kho Cũ.'],
       ['Phase 3 (v5.2) — Scale-Up 100K+ Video & Xuyên Đêm Liên Hoàn', 'Delta Sync (<1s) + IndexedDB Cache, Phân mảnh chỉ mục theo năm trên Drive (VAM_CATALOG_SHARD_YYYY.json), Sub-Video Chunk Checkpoint 15p cho video 2–3 tiếng & Tự Nối Phiên Xuyên Đêm 0 cần thêm Secret!'],
+      ['Đợt 2 (v5.8→v6.1 FINAL) — Back Stack + Bóc 3p Thật + Viết Sâu AI Model S+ + Tô Sáng 4 Màu + Siêu Gọn PC/Mobile', 'Nút ← Quay Lại (Back Stack + nút Back điện thoại) trên 100% Popup; vá lỗi ẩn dur_sec=0 giúp Bóc Sâu 3p chạy thật 100% (cửa sổ 9p = 3 lát × 3p + Bucket Count Gate); nút ✨ Viết Sâu AI từng Khối/Toàn bài chỉ hiện Model S+/Groq sống kèm So Sánh 2 cột & Lịch sử phiên bản; Tô Sáng Ngữ Nghĩa 4 màu (Đỏ cảnh báo · Vàng Insight · Xanh hành động · Số liệu); Siêu tinh gọn PC B3 còn 3 hàng & Mobile Header 44px + Dock đọc 1 tay không đè đáy!'],
       ['Giai đoạn 1–4 (v5.4→v5.7) — GMT+7 + Bóc 3p v2 + Tag Cloud Song Ngữ + Bản Đồ 3 Tầng + Mobile Native', 'Chuẩn hóa 100% giờ GMT+7 (diệt rác 1899), Bóc sâu 3p v2 cửa sổ 12p + Quality Gate + Bóc cả khóa xuyên đêm, Tag Cloud Song Ngữ Anh–Việt (sửa 0ms + ⭐ ghim đỉnh), Bản Đồ Kho 3 Tầng, Master-Detail 2 cột PC, 3 hộp Tóm tắt + 5 Tab Khối & Mobile Bottom Sheet + Dock đáy 1 tay!'],
       ['Phase 4 (v5.3) — Khai Thác Tri Thức & Liên Kết Đa Nguồn', 'Tổng hợp 📘 Giáo Trình Cả Khóa Học 1 chạm, 📄 Xuất Trọn Playlist chuẩn Plain Text MS Word & NotebookLM, 🧰 Bóc nhanh Công cụ/Hành động Khối 3–4 đẩy sang B4/B2 & 🔗 Bài Liên Quan Cùng Tag xuyên YouTube–FB–GitHub–App!']
     ],
     example: 'Ví dụ: Dán 1 Playlist 31 tập → tắt máy đi ngủ → sáng mở 🟦 B3 thấy gọn đúng 1 Thẻ Khóa Học → bấm 📘 Giáo Trình Cả Khóa để AI viết lộ trình A–Z & bấm 📄 Word / NLM xuất sạch sang NotebookLM!'
   },
   {
-    id: 'm1', isNew: true, ver: 'v5.7',
+    id: 'm1', isNew: true, ver: 'v6.1',
     title: '1. 🟪 BƯỚC 2 Chuẩn MedFlow + 🌙 Cloud Worker 3 Luồng Song Song (Map-Reduce 3 Phút)',
     intro: 'Dán 1 video, 1 Playlist 100 tập hay kênh YouTube/TikTok → chạy 3 luồng song song hoàn toàn trên GitHub Actions ngay cả khi tắt máy tính.',
     items: [
@@ -6254,7 +6748,7 @@ var VAM_MANUAL_SECTIONS = [
     example: 'Ví dụ: Vào 🟪 B2 → 🎬 Video & Kênh dán link Playlist → bấm ▶ Xếp Hàng & Chạy Xuyên Đêm Ngay → đóng máy đi ngủ, hệ thống tự nối phiên liên hoàn đến khi xong 100%.'
   },
   {
-    id: 'm2', isNew: true, ver: 'v5.7',
+    id: 'm2', isNew: true, ver: 'v6.1',
     title: '2. 🟦 BƯỚC 3: Kho Hồ Sơ 3 Tầng, Giáo Trình Cả Khóa & Liên Kết Tri Thức',
     intro: 'Tổ chức khoa học cho hàng chục nghìn video & bài viết mà mở trang vẫn tức thì dưới 1 giây.',
     items: [
@@ -7390,6 +7884,8 @@ function openProjectPlanModal_() {
 }
 
 async function handlePhaseCClick(act, el) {
+  if (act === 'toggleSemHi') { VamState.semHighlight = (VamState.semHighlight === false); try { localStorage.setItem('vam_sem_hi', VamState.semHighlight ? '1' : '0'); } catch (e) {} if (VamState.fullPopupRec && typeof openFullPostPopup_ === 'function') openFullPostPopup_(VamState.fullPopupRec); else renderApp(); return true; }
+  if (typeof handleAiRewriteClick === 'function' && (await handleAiRewriteClick(act, el))) return true;
   if (typeof handleMobileUxClick === 'function' && (await handleMobileUxClick(act, el))) return true;
   if (typeof handleAtlasClick === 'function' && (await handleAtlasClick(act, el))) return true;
   if (typeof handleReaderV5Click === 'function' && (await handleReaderV5Click(act, el))) return true;
@@ -7486,6 +7982,7 @@ async function handlePhaseCClick(act, el) {
 }
 
 async function handlePhaseCChange(target) {
+  if (typeof handleAiRewriteChange === 'function' && handleAiRewriteChange(target)) return true;
   if (typeof handleVaultV5Change === 'function' && handleVaultV5Change(target)) return true;
   var k = target && target.getAttribute('data-chg');
   if (k === 'recStatusChg') {
@@ -9438,7 +9935,7 @@ async function handleBrainClick(act, el) {
 
 function updateTopAndNavState_() {
   document.body.classList.toggle('dark', VamState.dark);
-  document.body.setAttribute('data-step', VamState.tab || 'home');
+  document.body.setAttribute('data-step', VamState.tab || 'home'); document.body.classList.toggle('vam-mob-reading', !!(VamState.tab === 'step3' && VamState.activeRecord));
 
   // Cap nhat huy hieu Version top-left & cham den Key Hub tren nut ⚙️
   var vp = document.getElementById('vamVerPill');
