@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.5.3 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.5.4 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -678,7 +678,7 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.5.3</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.5.4</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -695,8 +695,8 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.5.3',
-  VERSION: 'v4.5.3',
+  BUILD_ID: 'BLD-20261216-VAM-V4.5.4',
+  VERSION: 'v4.5.4',
   RELEASE_DATE: '15/12/2026',
   PHASE_LABEL: 'v4.5 FINAL ALL-IN-ONE — Multi-Drive, 4 Tab Clone, Xuyên Đêm 10 Khối, PC Edge >1.8GB & Mục Lục Toàn Kho',
   WHATS_NEW: [
@@ -2155,7 +2155,7 @@ async function handleCloneRunnerClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_clone_ui.js | VAM CLOUD PRO v4.5.1 (BLD-20261216-VAM-V4.5.1)
+// FILE: vam_clone_ui.js | VAM CLOUD PRO v4.5.4 (BLD-20261216-VAM-V4.5.4)
 // MO TA: Trung Tam Auto-Clone Google Drive 4 Tab Khoa Hoc:
 //        1. 📥 PENDING (Hop Dan Da Link + Tick chon chay non-blocking)
 //        2. 🔒 PRIVATE / LOI (Nguon FB + Tac gia + Van tat + 2 Link doi chieu)
@@ -2177,6 +2177,7 @@ async function loadDriveCloneState(showBusy) {
     var r = await VamApi.get('driveClone', { cmd: 'getState' }, 25000, !showBusy);
     if (r && r.status === 'ok') {
       VamState.cloneState = r;
+      if (typeof renderGlobalExpiryBanner_ === 'function') renderGlobalExpiryBanner_();
       if (showBusy && typeof VamBusy !== 'undefined') VamBusy.done('✅ Đã tải Kho Clone Drive (' + (r.items || []).length + ' tài nguyên)!');
       renderApp();
     } else if (showBusy && typeof VamBusy !== 'undefined') { VamBusy.fail((r && r.message) || 'Lỗi tải Kho Clone!'); }
@@ -2335,7 +2336,7 @@ function renderCloneHeavyTab_(ovList, fbFileList) {
         '<button class="btn btn-sm btn-primary" ' + (VamState.cloneBusy ? 'disabled' : '') + ' data-act="clnScanFbFiles">🔍 Quét File FB Đính Kèm</button>' +
         '<button class="btn btn-sm btn-green" data-act="clnUploadDirectFree">📤 Upload Tệp Từ Máy Lên Multi-Drive (≤25MB)</button>' +
       '</div></div>' +
-    '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Link <code>facebook.com/download/...pdf</code> yêu cầu phiên đăng nhập Facebook thật. Bạn bấm <b>⬇️ Tải Bằng Trình Duyệt</b> rồi bấm <b>📤 Nạp Lên Drive</b> để lưu bản copy độc lập vĩnh viễn vào Bể Multi-Drive (#1→#2→#3)!</div>' +
+    '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;"><b style="color:#b91c1c;">⚠️ Link tải Facebook hết hạn rất nhanh (vài giờ–vài ngày)!</b> Link <code>facebook.com/download/...pdf</code> yêu cầu phiên đăng nhập Facebook thật — hãy tải sớm! Bạn bấm <b>⬇️ Tải Bằng Trình Duyệt</b> rồi bấm <b>📤 Nạp Lên Drive</b> để lưu bản copy độc lập vĩnh viễn vào Bể Multi-Drive (#1→#2→#3)!</div>' +
     (fbFileList.map(function (fb) {
       return '<div class="ov-row" style="border-color:#c4b5fd;"><div style="flex:1;min-width:180px;"><span class="badge b-purp">📎 FILE FB</span> <span class="src-origin-pill">' + escapeHtml(fb.srcName || 'FB') + '</span><div style="font-weight:800;font-size:12.5px;margin-top:3px;">' + escapeHtml(fb.fromTitle || fb.bundleName) + '</div></div>' +
         '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
@@ -2402,6 +2403,7 @@ function openDriveEditModal_(drvObj) {
     '<div class="grid-2"><input id="drvMin" type="number" class="inp" value="' + (d.minFreeMB || 500) + '" placeholder="Ngưỡng dự phòng (MB) — VD: 500 (15GB) hoặc 51200 (50GB cho 5TB)"><label style="display:flex;align-items:center;gap:6px;font-weight:800;"><input id="drvEn" type="checkbox" ' + (d.enabled ? 'checked' : '') + '> Bật trong vòng xoay</label></div>' +
     '<select id="drvShMode" class="sel"><option value="LINK"' + ((!d.shareMode || d.shareMode === 'LINK') ? ' selected' : '') + '>🔗 Quyền copy: Mở xem qua Link (tiện nhất mọi máy)</option><option value="EMAIL"' + (d.shareMode === 'EMAIL' ? ' selected' : '') + '>🔒 Quyền copy: Riêng tư — chỉ chia sẻ Gmail chính</option><option value="NONE"' + (d.shareMode === 'NONE' ? ' selected' : '') + '>🔐 Quyền copy: Chỉ chủ Drive này xem</option></select>' +
     '<input id="drvShEm" class="inp" value="' + escapeHtml(d.shareEmail || '') + '" placeholder="Gmail chính nhận quyền xem (chỉ điền nếu chọn Riêng tư)">' +
+    '<div class="grid-2"><input id="drvExp" type="date" class="inp" value="' + escapeHtml(d.expDate || '') + '" title="Ngày hết hạn gói Drive 5TB/2TB (để trống nếu gói vĩnh viễn 15GB)"><input id="drvRNote" class="inp" value="' + escapeHtml(d.renewNote || '') + '" placeholder="Ghi chú gia hạn gói (VD: Shop X, Google One...)"></div>' +
     '<input type="hidden" id="drvId" value="' + escapeHtml(d.id) + '"></div>';
   VamUI.openModal(isNew ? '+ THÊM GOOGLE DRIVE (15GB / 100GB / 2TB / 5TB)' : ('⚙️ CẤU HÌNH: ' + d.label), html, '<button class="btn btn-green" style="width:100%;" data-act="clnSaveDrv">💾 Lưu &amp; Soi Dung Lượng</button>');
 }
@@ -2461,6 +2463,8 @@ async function handleCloneClick(act, el) {
       enabled: !!(document.getElementById('drvEn') && document.getElementById('drvEn').checked),
       shareMode: (document.getElementById('drvShMode') || {}).value || 'LINK',
       shareEmail: ((document.getElementById('drvShEm') || {}).value || '').trim(),
+      expDate: ((document.getElementById('drvExp') || {}).value || '').trim(),
+      renewNote: ((document.getElementById('drvRNote') || {}).value || '').trim(),
       resetStatus: true
     };
     if (!payloadD.driveId && payloadD.workerUrl.indexOf('https://script.google.com/') !== 0) {
@@ -4050,7 +4054,7 @@ function buildManualPlainText_() {
 
 
 // =========================================================================
-// FILE: vam_multidrive_ui.js | VAM CLOUD PRO v4.5.1 (BLD-20261216-VAM-V4.5.1)
+// FILE: vam_multidrive_ui.js | VAM CLOUD PRO v4.5.4 (BLD-20261216-VAM-V4.5.4)
 // MO TA: Tab ☁️ Multi-Drive (15GB / 100GB / 2TB / 5TB / Unlimited):
 //        - Nhan dien tu dong loai Drive & dung luong TB/GB/MB
 //        - Dan hang loat THONG MINH (dan lung tung thu tu van boc dung 100%!)
@@ -4103,7 +4107,7 @@ function renderMultiDriveTechView_() {
 
     return '<div class="drw-row" style="flex-direction:column;align-items:stretch;gap:5px;cursor:default;' + (idx === 0 ? 'border:2px solid #16a34a;background:rgba(22,163,74,0.04);' : '') + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-        '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' + priBadge + ' ' + driveTierBadge_(d) + ' <b>' + escapeHtml(d.label) + '</b> ' + (d.type === 'LOCAL' ? '<span class="badge b-new">Drive Gốc VAM</span>' : '') + ' ' + stBadge + '</div>' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' + priBadge + ' ' + driveTierBadge_(d) + ' <b>' + escapeHtml(d.label) + '</b> ' + (d.type === 'LOCAL' ? '<span class="badge b-new">Drive Gốc VAM</span>' : '') + ' ' + stBadge + ' ' + ((typeof renderDriveExpPill_ === 'function') ? renderDriveExpPill_(d) : '') + '</div>' +
         '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
           '<button class="btn btn-sm btn-green" data-act="mdTestWrite" data-id="' + escapeHtml(d.id) + '" title="Tạo file test 10 byte rồi tự xóa để xác nhận ghi thật 100%">🧪 Test Ghi</button>' +
           (idx > 0 ? '<button class="btn btn-sm btn-amber" data-act="clnMoveDrv" data-id="' + escapeHtml(d.id) + '" data-dir="top" title="Đẩy thẳng lên ưu tiên số #1">⏫ #1</button>' : '') +
@@ -4184,13 +4188,14 @@ async function handleMultiDriveClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_expiry_ui.js | VAM CLOUD PRO v4.5.2 (BLD-20261216-VAM-V4.5.2)
-// MO TA: He Thong Dem Nguoc & Canh Bao Het Han Toan App (#vamExpBanner):
-//        - Theo doi moi hang muc co han (GitHub Token, Vercel Env, YouTube
-//          Cookie, Sao Luu Lanh, Goi Drive 5TB / tuy chon...)
-//        - Gan nhan dem nguoc NOI BAT ngay canh tung thong so
-//        - Canh bao toan app khi con <= 14 ngay (vang) / <= 3 ngay (do nhay)
-//        - Bam vao mo Cam Nang Gia Han Chi Tiet A-Z (link truc tiep tung buoc!)
+// FILE: vam_expiry_ui.js | VAM CLOUD PRO v4.5.4 (BLD-20261216-VAM-V4.5.4)
+// MO TA: He Thong Dem Nguoc & Canh Bao Het Han TOAN DIEN 100% APP:
+//        1. GitHub Token (Cloud Worker + B2 Repo 5000/h + Vercel + .bat)
+//        2. GitHub Actions 60-Day Inactivity Schedule Guard (tu soi commit!)
+//        3. Han Goi Luu Tru Tung Drive (5TB / 2TB / 100GB trong Multi-Drive)
+//        4. YouTube Cookies Base64 (45 ngay) & Phien Edge PC Bridge (45 ngay)
+//        5. Sao Luu Lanh (>14 ngay chua backup) & Thung Rac Tam (xoa sau 30 ngay)
+//        6. Cac Moc Tu Them (Google Cloud Trial 90d AQ., ten mien, goi AI...)
 // =========================================================================
 
 function calcDaysLeft_(expDate) {
@@ -4201,8 +4206,7 @@ function calcDaysLeft_(expDate) {
   var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   if (!m) return { kind: 'UNKNOWN', days: null, label: '❓ ' + s };
   var target = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), 23, 59, 59);
-  var now = new Date();
-  var diff = Math.ceil((target.getTime() - now.getTime()) / 86400000);
+  var diff = Math.ceil((target.getTime() - Date.now()) / 86400000);
   if (diff < 0) return { kind: 'EXPIRED', days: diff, label: '🔴 HẾT HẠN ' + Math.abs(diff) + ' ngày' };
   if (diff === 0) return { kind: 'DANGER', days: 0, label: '🔴 HẾT HẠN HÔM NAY!' };
   if (diff <= 3) return { kind: 'DANGER', days: diff, label: '🔴 Còn ' + diff + ' ngày (' + s + ')' };
@@ -4211,35 +4215,94 @@ function calcDaysLeft_(expDate) {
 }
 
 function getAllExpiryItems_() {
-  var ns = VamState.nightState || {}, exp = ns.expiry || {}, cfg = ns.cfg || {};
+  var ns = VamState.nightState || {}, exp = ns.expiry || {}, cfg = ns.cfg || {}, sh = ns.sysHealth || {};
   var repo = cfg.ghRepo || 'baigiaidenroi-com/vam-2k7';
   var out = [];
 
-  // 1. GitHub Personal Access Token (dung chung cho Cloud Worker + Vercel + file .bat!)
+  // 1. GitHub Personal Access Token (dung chung 4 noi: Cloud Worker + B2 Repo 5000/h + Vercel + .bat!)
   var ghMeta = exp.ghToken || {};
   var ghCalc = cfg.hasGhToken ? calcDaysLeft_(ghMeta.expDate || 'UNKNOWN') : { kind: 'WARN', days: 0, label: '⚠️ Chưa gắn Token' };
   out.push({
-    key: 'ghToken', icon: '🔑', name: 'GitHub Personal Access Token (Cloud Worker + Vercel + .bat)',
-    expDate: cfg.hasGhToken ? (ghMeta.expDate || 'UNKNOWN') : '',
-    calc: ghCalc, urgent: cfg.hasGhToken && (ghCalc.kind === 'EXPIRED' || ghCalc.kind === 'DANGER' || ghCalc.kind === 'WARN'),
-    metaTxt: cfg.hasGhToken ? ((ghMeta.login ? ('@' + ghMeta.login + ' · ') : '') + (ghMeta.scopes ? ('Quyền: ' + ghMeta.scopes) : 'Bấm Soi Hạn để đọc ngày thật từ GitHub')) : 'Chưa dán Token vào tab 🌙 Cloud Worker',
+    key: 'ghToken', icon: '🔑', name: 'GitHub Token (Cloud Worker + B2 Mổ Repo 5.000/h + Vercel + .bat)',
+    expDate: cfg.hasGhToken ? (ghMeta.expDate || 'UNKNOWN') : '', calc: ghCalc,
+    urgent: cfg.hasGhToken && (ghCalc.kind === 'EXPIRED' || ghCalc.kind === 'DANGER' || ghCalc.kind === 'WARN'),
+    metaTxt: cfg.hasGhToken ? ((ghMeta.login ? ('@' + ghMeta.login + ' · ') : '') + (ghMeta.scopes ? ('Quyền: ' + ghMeta.scopes) : 'Bấm Soi Hạn Thật để đọc từ GitHub')) : 'Chưa dán Token vào tab 🌙 Cloud Worker',
     repo: repo
   });
 
-  // 2. YouTube Cookies Base64 (chi theo doi khi user co dan cookie)
-  if (cfg.hasYtCookie || (exp.ytCookie && exp.ytCookie.expDate)) {
-    var ytMeta = exp.ytCookie || {};
-    var ytCalc = calcDaysLeft_(ytMeta.expDate || 'UNKNOWN');
+  // 2. GitHub Actions 60-Day Inactivity Schedule Guard
+  var actMeta = exp.ghActions60d || {};
+  if (cfg.hasGhToken || actMeta.expDate) {
+    var actCalc = actMeta.expDate ? calcDaysLeft_(actMeta.expDate) : { kind: 'UNKNOWN', days: null, label: '❓ Bấm Soi Hạn Thật' };
     out.push({
-      key: 'ytCookie', icon: '🍪', name: 'YouTube Cookies (video 18+ / chống chặn)',
-      expDate: ytMeta.expDate || '', calc: ytCalc,
-      urgent: (ytCalc.kind === 'EXPIRED' || ytCalc.kind === 'DANGER' || ytCalc.kind === 'WARN'),
-      metaTxt: ytMeta.updatedAt ? ('Cập nhật: ' + ytMeta.updatedAt) : 'Nên thay mới sau mỗi 45 ngày',
+      key: 'ghActions60d', icon: '⏱️', name: 'GitHub Actions — Lịch Tự Chạy 60 Ngày Không Commit',
+      expDate: actMeta.expDate || '', calc: actCalc,
+      urgent: (actCalc.kind === 'EXPIRED' || actCalc.kind === 'DANGER' || actCalc.kind === 'WARN'),
+      metaTxt: actMeta.lastCommit ? ('Commit gần nhất: ' + actMeta.lastCommit + ' (GitHub tự tắt lịch cron nếu >60 ngày không có commit)') : 'Bấm 🔍 Soi Hạn Thật để đọc ngày commit cuối của kho ' + repo,
       repo: repo
     });
   }
 
-  // 3. Cac muc hen gio gia han tuy chon (VD: Goi Drive 5TB, Google One, ten mien...)
+  // 3. Han goi thue cua TUNG Google Drive trong Be Multi-Drive (5TB / 2TB / 100GB)
+  var pool = (VamState.cloneState && VamState.cloneState.pool) || [];
+  pool.forEach(function (d, idx) {
+    if (!d.expDate) return;
+    var dc = calcDaysLeft_(d.expDate);
+    out.push({
+      key: 'drive:' + d.id, driveId: d.id, icon: '☁️',
+      name: 'Gói Drive #' + (idx + 1) + ': ' + d.label + (d.gmail ? (' (' + d.gmail + ')') : ''),
+      expDate: d.expDate, calc: dc,
+      urgent: (dc.kind === 'EXPIRED' || dc.kind === 'DANGER' || dc.kind === 'WARN'),
+      metaTxt: d.renewNote || 'Hạn gói lưu trữ (5TB / 2TB / Google One) — bấm xem hướng dẫn gia hạn!',
+      repo: repo
+    });
+  });
+
+  // 4. YouTube Cookies Base64 (45 ngay)
+  if (cfg.hasYtCookie || (exp.ytCookie && exp.ytCookie.expDate)) {
+    var ytMeta = exp.ytCookie || {}, ytCalc = calcDaysLeft_(ytMeta.expDate || 'UNKNOWN');
+    out.push({
+      key: 'ytCookie', icon: '🍪', name: 'YouTube Cookies (tải video 18+ / chống chặn bot)',
+      expDate: ytMeta.expDate || '', calc: ytCalc,
+      urgent: (ytCalc.kind === 'EXPIRED' || ytCalc.kind === 'DANGER' || ytCalc.kind === 'WARN'),
+      metaTxt: ytMeta.updatedAt ? ('Cập nhật: ' + ytMeta.updatedAt) : 'Nên xuất lại từ Edge mỗi 45 ngày', repo: repo
+    });
+  }
+
+  // 5. Phien Dang Nhap Microsoft Edge (PC Bridge — FB & Google)
+  var edMeta = exp.edgeSession || {};
+  if (edMeta.expDate) {
+    var edCalc = calcDaysLeft_(edMeta.expDate);
+    out.push({
+      key: 'edgeSession', icon: '🌐', name: 'Phiên Đăng Nhập Microsoft Edge (PC Bridge >1.8GB & File FB)',
+      expDate: edMeta.expDate, calc: edCalc,
+      urgent: (edCalc.kind === 'EXPIRED' || edCalc.kind === 'DANGER' || edCalc.kind === 'WARN'),
+      metaTxt: edMeta.updatedAt ? ('Kiểm tra gần nhất: ' + edMeta.updatedAt) : 'Mở Edge kiểm tra đăng nhập FB/Google định kỳ mỗi 45 ngày', repo: repo
+    });
+  }
+
+  // 6. Bao Tri He Thong: Thung Rac 30 Ngay & Sao Luu Lanh (tu dong do tu Server!)
+  if (sh.trashCount > 0) {
+    var trDays = sh.oldestTrashDaysLeft !== null ? sh.oldestTrashDaysLeft : 30;
+    var trCalc = trDays <= 0 ? { kind: 'EXPIRED', days: trDays, label: '🔴 Sắp xóa vĩnh viễn!' } : (trDays <= 7 ? { kind: 'WARN', days: trDays, label: '⚠️ Còn ' + trDays + ' ngày trước khi xóa' } : { kind: 'OK', days: trDays, label: '⏳ Còn ' + trDays + ' ngày (' + sh.trashCount + ' tệp)' });
+    out.push({
+      key: 'trash30d', icon: '🗑️', name: 'Thùng Rác Tạm Google Drive (' + sh.trashCount + ' hồ sơ — tự xóa sau 30 ngày)',
+      expDate: '', calc: trCalc, urgent: trDays <= 7,
+      metaTxt: 'Hồ sơ trong 99_THUNG_RAC_TAM sẽ tự xóa vĩnh viễn sau 30 ngày vào lịch Chủ Nhật 2h sáng', repo: repo
+    });
+  }
+  if (!sh.weeklyCronOn || (sh.lastSnapDaysAgo !== null && sh.lastSnapDaysAgo >= 14)) {
+    var snCalc = !sh.weeklyCronOn
+      ? { kind: 'WARN', days: 0, label: '⚠️ Chưa bật Backup tự động' }
+      : { kind: 'WARN', days: 0, label: '⚠️ ' + sh.lastSnapDaysAgo + ' ngày chưa Backup' };
+    out.push({
+      key: 'coldSnap', icon: '💾', name: 'Sao Lưu Lạnh Toàn Kho (Chủ Nhật 2h sáng — giữ 8 bản)',
+      expDate: '', calc: snCalc, urgent: false,
+      metaTxt: sh.weeklyCronOn ? ('Bản gần nhất cách đây ' + sh.lastSnapDaysAgo + ' ngày') : 'Nên bật lịch tự động chụp dự phòng trong tab 💾 Sao Lưu', repo: repo
+    });
+  }
+
+  // 7. Cac moc gia han tuy chon (Google Cloud Trial 90d AQ., ten mien, goi AI...)
   (exp.custom || []).forEach(function (c) {
     var cc = calcDaysLeft_(c.expDate);
     out.push({
@@ -4260,20 +4323,25 @@ function renderExpPill_(key) {
   return '<button class="' + cls + '" data-act="expOpenGuide" data-key="' + escapeHtml(key) + '" title="Bấm xem hướng dẫn gia hạn chi tiết A-Z">' + escapeHtml(c.label) + ' · 📖 Gia hạn</button>';
 }
 
+function renderDriveExpPill_(d) {
+  if (!d || !d.expDate) return '<span class="badge" style="opacity:.75;">♾️ Không đặt EXP</span>';
+  var c = calcDaysLeft_(d.expDate);
+  var cls = c.kind === 'EXPIRED' || c.kind === 'DANGER' ? 'exp-pill is-red' : (c.kind === 'WARN' ? 'exp-pill is-warn' : 'exp-pill is-info');
+  return '<button class="' + cls + '" data-act="expOpenGuide" data-key="drive:' + escapeHtml(d.id) + '" title="Bấm xem hướng dẫn gia hạn gói Drive này">' + escapeHtml(c.label) + '</button>';
+}
+
 function renderGlobalExpiryBanner_() {
   var el = document.getElementById('vamExpBanner'); if (!el) return;
   if (VamState.expBannerDismissed) { el.className = 'exp-banner hidden'; el.innerHTML = ''; return; }
-  var items = getAllExpiryItems_();
-  var alerts = items.filter(function (x) { return x.urgent; });
+  var alerts = getAllExpiryItems_().filter(function (x) { return x.urgent; });
   if (!alerts.length) { el.className = 'exp-banner hidden'; el.innerHTML = ''; return; }
   alerts.sort(function (a, b) { return (a.calc.days === null ? 99 : a.calc.days) - (b.calc.days === null ? 99 : b.calc.days); });
-  var top = alerts[0];
-  var isRed = top.calc.kind === 'EXPIRED' || top.calc.kind === 'DANGER';
+  var top = alerts[0], isRed = top.calc.kind === 'EXPIRED' || top.calc.kind === 'DANGER';
   el.className = 'exp-banner ' + (isRed ? 'is-danger' : 'is-warn');
   el.innerHTML = '<div class="exp-banner-txt">' +
       '<span>' + (isRed ? '🚨 KHẨN CẤP HẾT HẠN: ' : '⏰ SẮP HẾT HẠN: ') + '<b>' + escapeHtml(top.name) + '</b> — ' + escapeHtml(top.calc.label) + (alerts.length > 1 ? (' (+' + (alerts.length - 1) + ' mục khác)') : '') + '</span>' +
       '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
-        '<button class="btn btn-sm" style="background:#fff;color:#111;border:none;font-weight:900;" data-act="expOpenGuide" data-key="' + escapeHtml(top.key) + '">🛠️ Xem Hướng Dẫn Gia Hạn A–Z</button>' +
+        '<button class="btn btn-sm" style="background:#fff;color:#111;border:none;font-weight:900;" data-act="expOpenGuide" data-key="' + escapeHtml(top.key) + '">🛠️ Hướng Dẫn Gia Hạn A–Z</button>' +
         '<button class="td-x" style="color:#fff;" data-act="expHideBanner" title="Ẩn tạm phiên này">✕</button>' +
       '</div></div>';
 }
@@ -4289,72 +4357,72 @@ function renderExpiryDashboardCard_() {
         '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;">' + escapeHtml(it.metaTxt) + '</div>' +
       '</div>' +
       '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-        (it.key === 'ghToken' ? '<button class="btn btn-sm btn-primary" data-act="expProbeGh">🔍 Soi Hạn Thật</button>' : '') +
-        '<button class="btn btn-sm btn-amber" data-act="expOpenGuide" data-key="' + escapeHtml(it.key) + '">📖 Hướng Dẫn Gia Hạn A–Z</button>' +
+        ((it.key === 'ghToken' || it.key === 'ghActions60d') ? '<button class="btn btn-sm btn-primary" data-act="expProbeGh">🔍 Soi Thật</button>' : '') +
+        '<button class="btn btn-sm btn-amber" data-act="expOpenGuide" data-key="' + escapeHtml(it.key) + '">📖 Hướng Dẫn A–Z</button>' +
         (it.customId ? '<button class="btn btn-sm btn-red" data-act="expDelCustom" data-id="' + escapeHtml(it.customId) + '">✕</button>' : '') +
       '</div></div>';
   }).join('');
 
   return '<div class="card card-tech" style="border-left:5px solid #d97706;">' +
-      '<div class="card-title"><span>⏰ Radar Đếm Ngược &amp; Gia Hạn Toàn Hệ Thống (0 Bao Giờ Gián Đoạn)</span>' +
-        '<button class="btn btn-sm btn-green" data-act="expAddCustomModal">+ Thêm Mốc Hết Hạn (VD: Drive 5TB)</button></div>' +
-      '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Mọi mục có ngày hết hạn đều tự đếm ngược và bật <b>Banner Cảnh Báo Toàn App</b> trước 14 ngày (vàng) &amp; trước 3 ngày (đỏ). Bấm vào bất kỳ nút <b>📖 Hướng Dẫn Gia Hạn A–Z</b> nào để xem đủ từng bước chi tiết kể cả khi đã quên sạch cách cài!</div>' +
+      '<div class="card-title"><span>⏰ Radar Đếm Ngược &amp; Gia Hạn Toàn App (' + items.length + ' hạng mục)</span>' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+          '<button class="btn btn-sm btn-primary" data-act="expProbeGh">🔍 Soi GitHub &amp; 60d</button>' +
+          '<button class="btn btn-sm btn-green" data-act="expAddCustomModal">+ Thêm Mốc EXP</button>' +
+        '</div></div>' +
+      '<div style="font-size:12px;color:var(--muted);margin-bottom:8px;">Tự động đếm ngược mọi thành phần có hạn dùng trên toàn hệ thống và bật <b>Banner Cảnh Báo Toàn App</b> trước 14 ngày (vàng) / 3 ngày (đỏ). Bấm <b>📖 Hướng Dẫn A–Z</b> cạnh bất kỳ mục nào để xem từng bước chi tiết!</div>' +
       rows +
       '<div style="font-size:11.5px;color:var(--muted);margin-top:6px;padding:7px 9px;background:var(--bg);border-radius:8px;">' +
-        '💡 <b>Lưu ý hay nhầm:</b> Mục <i>"Check, workflow run, status, artifact and log retention: 90 days"</i> trong GitHub Settings <b>KHÔNG PHẢI hạn dùng hệ thống</b> — nó chỉ tự xóa nhật ký chạy cũ quá 90 ngày, hệ thống vẫn chạy vĩnh viễn! Riêng <b>Multi-Drive Worker</b> &amp; <b>VAM_PC_SYNC_SECRET</b> cũng chạy vĩnh viễn ♾️ không hết hạn.' +
+        '♾️ <b>Các thành phần VĨNH VIỄN (KHÔNG bao giờ hết hạn):</b> Google Apps Script <code>/exec</code> · Mini Worker Drive Phụ (<code>VAM_DRIVE_NODE_WORKER.gs</code>) · Mã <code>VAM_PC_SYNC_SECRET</code> · Trigger 5 phút Auto-Radar/Clone · Mục <i>"90 days log retention"</i> trên GitHub (chỉ dọn nhật ký cũ, không tắt hệ thống).' +
       '</div></div>';
 }
 
 function openRenewalGuideModal_(key) {
   var items = getAllExpiryItems_(), it = items.find(function (x) { return x.key === key; }) || items[0];
-  var repo = (it && it.repo) || 'baigiaidenroi-com/vam-2k7';
-  var body = '';
+  var repo = (it && it.repo) || 'baigiaidenroi-com/vam-2k7', body = '';
 
   if (key === 'ghToken') {
     body = '<div style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;gap:9px;">' +
-      '<div style="background:#fef3c7;border:1.5px solid #d97706;border-radius:8px;padding:9px;color:#78350f;"><b>⚠️ Nếu GitHub Token hết hạn thì bị gì?</b><br>• Nút <b>⚡ Đánh Thức Cloud Worker</b> trên Web App sẽ báo lỗi 401 (không tự bật chạy xuyên đêm YouTube/TikTok).<br>• Tệp <b>1_CLICK_DAY_FULL_LEN_GITHUB_VAM.bat</b> đẩy code lên GitHub sẽ báo lỗi 401.<br>• <i>Lưu ý: Toàn bộ Kho Hồ Sơ, Multi-Drive, Social Radar FB vẫn chạy bình thường, KHÔNG mất dữ liệu!</i></div>' +
-      '<div><b>BƯỚC 1 — Tạo Token GitHub mới (30 giây):</b><br>' +
-        '1. Bấm mở thẳng: <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" class="btn btn-sm btn-primary" style="margin:2px 0;">🔗 Mở Trang Tạo Token GitHub ↗</a><br>' +
-        '2. Bấm <b>Generate new token</b> → chọn <b>Generate new token (classic)</b>.<br>' +
-        '3. Ô <b>Note</b>: gõ <code>VAM_Cloud_Pro</code>.<br>' +
-        '4. Ô <b>Expiration</b>: khuyên chọn <b>No expiration</b> (để chạy vĩnh viễn ♾️ không phải gia hạn nữa!) — hoặc chọn <b>90 days</b>.<br>' +
-        '5. Mục <b>Select scopes</b>: tick đúng <b>2 ô</b>: <code>repo</code> và <code>workflow</code>.<br>' +
-        '6. Kéo xuống đáy bấm xanh <b>Generate token</b> → <b>Copy</b> chuỗi bắt đầu bằng <code>ghp_...</code>.</div>' +
-      '<div><b>BƯỚC 2 — Dán Token mới vào 2 nơi (để đồng bộ 100%):</b><br>' +
-        '• <b>Nơi 1 (Bắt buộc — ngay trên App VAM này):</b> Dán chuỗi <code>ghp_...</code> vào ô 2 trong tab <b>⚙️ Kỹ Thuật → 🌙 Cloud Worker</b> → bấm <b>💾 Lưu Cấu Hình</b> (App sẽ TỰ ĐỘNG đọc ngày hết hạn mới từ GitHub!).<br>' +
-        '• <b>Nơi 2 (Trên Vercel — nếu có dùng /api/ai-proxy):</b> <a href="https://vercel.com/dashboard" target="_blank" rel="noopener" class="btn btn-sm">🔗 Mở Vercel Dashboard ↗</a> → dự án <code>vam-2k7</code> → <b>Settings → Environment Variables</b> → sửa biến <code>VAM_GH_TOKEN</code> dán chuỗi mới → <b>Deployments → Redeploy</b>.<br>' +
-        '• <b>Nơi 3 (File .bat trên Windows):</b> Lần sau nhấp đúp <code>1_CLICK_DAY_FULL_LEN_GITHUB_VAM.bat</code>, nó tự phát hiện Token cũ hết hạn (401), tự xóa và hỏi dán Token mới 1 lần là xong!</div>' +
-      '<div><b>BƯỚC 3 — Kiểm tra hoạt động:</b> Bấm nút <b>⚡ Test Đánh Thức Cloud Worker Ngay</b> và mở <a href="https://github.com/' + escapeHtml(repo) + '/actions" target="_blank" rel="noopener">GitHub Actions</a> thấy luồng quay xanh là hoàn tất!</div>' +
-      '<div style="border-top:1px dashed var(--line);padding-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">' +
-        '<input id="expManDate" type="date" class="inp" style="flex:1;min-width:140px;" value="' + (/^\d{4}-\d{2}-\d{2}$/.test(it.expDate) ? it.expDate : '') + '">' +
-        '<button class="btn btn-sm btn-green" data-act="expSaveMan" data-key="ghToken">💾 Lưu Ngày Hết Hạn</button>' +
-        '<button class="btn btn-sm btn-primary" data-act="expSetNever" data-key="ghToken">♾️ Đặt Vĩnh Viễn</button>' +
-      '</div></div>';
+      '<div style="background:#fef3c7;border:1.5px solid #d97706;border-radius:8px;padding:9px;color:#78350f;"><b>⚠️ Nếu GitHub Token hết hạn thì bị gì?</b><br>• Nút <b>⚡ Đánh Thức Cloud Worker</b> (xuyên đêm YT/TikTok) &amp; tệp <code>.bat</code> đẩy code báo 401.<br>• Phòng <b>Mổ GitHub Repo ở B2</b> tụt từ 5.000 lượt/giờ xuống 60 lượt/giờ.<br>• <i>Kho Hồ Sơ, Multi-Drive, Social Radar FB vẫn chạy bình thường, không mất dữ liệu!</i></div>' +
+      '<div><b>BƯỚC 1 — Tạo Token mới (30 giây):</b><br>1. Bấm mở: <a href="https://github.com/settings/tokens" target="_blank" rel="noopener" class="btn btn-sm btn-primary">🔗 github.com/settings/tokens ↗</a><br>2. <b>Generate new token → Generate new token (classic)</b>.<br>3. Note: <code>VAM_Cloud_Pro</code> · Expiration: chọn <b>No expiration</b> (khuyên dùng để vĩnh viễn ♾️) hoặc 90 days.<br>4. Tick đủ 2 ô: <b><code>repo</code></b> và <b><code>workflow</code></b> → bấm <b>Generate token</b> → Copy chuỗi <code>ghp_...</code>.</div>' +
+      '<div><b>BƯỚC 2 — Dán vào 2 nơi:</b><br>• <b>Nơi 1 (Web App VAM):</b> Vào <b>⚙️ Kỹ Thuật → 🌙 Cloud Worker</b> → dán vào ô GitHub Token → bấm <b>💾 Lưu</b> (tự đồng bộ luôn cả B2 Mổ Repo &amp; tự đọc hạn dùng thật!).<br>• <b>Nơi 2 (Vercel):</b> <a href="https://vercel.com/dashboard" target="_blank" rel="noopener" class="btn btn-sm">🔗 Vercel Dashboard ↗</a> → dự án <code>vam-2k7</code> → <b>Settings → Environment Variables</b> → sửa <code>VAM_GH_TOKEN</code> → <b>Deployments → Redeploy</b>.<br>• <i>File <code>.bat</code> trên PC tự hỏi dán Token mới ở lần chạy kế tiếp.</i></div>' +
+      '<div style="border-top:1px dashed var(--line);padding-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><input id="expManDate" type="date" class="inp" style="flex:1;" value="' + (/^\d{4}-\d{2}-\d{2}$/.test(it.expDate) ? it.expDate : '') + '"><button class="btn btn-sm btn-green" data-act="expSaveMan" data-key="ghToken">💾 Lưu Ngày</button><button class="btn btn-sm btn-primary" data-act="expSetNever" data-key="ghToken">♾️ Vĩnh Viễn</button></div></div>';
+  } else if (key === 'ghActions60d') {
+    body = '<div style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;gap:9px;">' +
+      '<div style="background:#fef3c7;border:1.5px solid #d97706;border-radius:8px;padding:9px;color:#78350f;"><b>⚠️ Quy luật 60 ngày của GitHub Actions:</b> Nếu kho <code>' + escapeHtml(repo) + '</code> không có bất kỳ commit nào suốt 60 ngày liên tiếp, GitHub tự tạm dừng lịch cron định kỳ (<code>0 */6 * * *</code>).</div>' +
+      '<div><b>CÁCH GIA HẠN THÊM 60 NGÀY (15 GIÂY — CHỌN 1 TRONG 2 CÁCH):</b><br>' +
+        '• <b>Cách 1 (Trên web GitHub — nhanh nhất):</b> Bấm <a href="https://github.com/' + escapeHtml(repo) + '/actions/workflows/vam-cloud-worker.yml" target="_blank" rel="noopener" class="btn btn-sm btn-primary">🔗 Mở GitHub Actions Workflow ↗</a> → nếu thấy thanh vàng <i>"This scheduled workflow is disabled"</i> bấm nút xanh <b>Enable workflow</b>. Sau đó bấm <b>Run workflow</b>.<br>' +
+        '• <b>Cách 2 (Tạo 1 commit nhỏ để reset hẳn 60 ngày):</b> Mở tệp bất kỳ (VD <code>README.md</code>) trên GitHub → bấm cây bút chì → thêm 1 dấu cách → bấm <b>Commit changes</b> → quay lại đây bấm <b>🔍 Soi Thật</b>!</div></div>';
+  } else if (key.indexOf('drive:') === 0) {
+    body = '<div style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;gap:9px;">' +
+      '<div style="background:#fef3c7;border:1.5px solid #d97706;border-radius:8px;padding:9px;color:#78350f;"><b>⚠️ Gia hạn gói dung lượng:</b> ' + escapeHtml(it.name) + ' — <b>' + escapeHtml(it.calc.label) + '</b>.<br>Nếu gói 5TB/Workspace hết hạn, Google khóa ghi tệp mới và có thể xóa dữ liệu sau thời gian ân hạn!</div>' +
+      '<div><b>HƯỚNG DẪN GIA HẠN A–Z:</b><br>1. Kiểm tra tình trạng gói trên <a href="https://one.google.com/storage" target="_blank" rel="noopener" class="btn btn-sm btn-primary">🔗 Google One / Storage ↗</a> hoặc liên hệ nơi cấp gói Workspace 5TB.<br>2. <b>Ghi chú riêng bạn đã lưu cho Drive này:</b><div style="background:var(--bg);padding:8px;border-radius:8px;margin:4px 0;white-space:pre-wrap;">' + escapeHtml(it.metaTxt) + '</div>3. Nếu muốn chuyển sang Drive khác trước khi hết hạn: vào <b>⚙️ Kỹ Thuật → ☁️ Multi-Drive</b> bấm <b>⏫ #1</b> ở Drive dự phòng để đẩy lên ghi chính!<br>4. Gia hạn xong, vào <b>⚙️ Multi-Drive → ⚙️ Sửa</b> trên Drive này để cập nhật ngày EXP mới.</div></div>';
   } else if (key === 'ytCookie') {
     body = '<div style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;gap:9px;">' +
-      '<div><b>BƯỚC 1 — Xuất lại file cookies.txt từ Microsoft Edge (30 giây):</b><br>1. Mở Microsoft Edge đã đăng nhập YouTube → dùng extension <i>Get cookies.txt LOCALLY</i> bấm <b>Export</b>.<br>2. Mã hóa file thành Base64 (trên PowerShell Windows chạy: <code>[Convert]::ToBase64String([IO.File]::ReadAllBytes("cookies.txt")) | Set-Clipboard</code>).</div>' +
-      '<div><b>BƯỚC 2 — Dán vào VAM:</b> Mở <b>⚙️ Kỹ Thuật → 🌙 Cloud Worker</b> → dán vào ô 4 (YouTube cookies Base64) → bấm <b>💾 Lưu Cấu Hình</b> (tự gia hạn bộ đếm thêm 45 ngày!).</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;"><button class="btn btn-sm btn-green" data-act="expRenewDays" data-key="ytCookie" data-days="45">✅ Đã thay Cookie (+45 ngày)</button></div></div>';
+      '<div><b>BƯỚC 1 — Xuất lại cookies.txt từ Microsoft Edge:</b> Mở Edge đã đăng nhập YouTube → dùng tiện ích <i>Get cookies.txt LOCALLY</i> bấm <b>Export</b>.<br><b>BƯỚC 2 — Mã hóa Base64:</b> Mở PowerShell chạy: <code>[Convert]::ToBase64String([IO.File]::ReadAllBytes("cookies.txt")) | Set-Clipboard</code>.<br><b>BƯỚC 3 — Dán vào VAM:</b> Tab <b>🌙 Cloud Worker</b> → ô YouTube Cookies Base64 → bấm <b>💾 Lưu</b> (tự gia hạn +45 ngày!).</div>' +
+      '<button class="btn btn-sm btn-green" data-act="expRenewDays" data-key="ytCookie" data-days="45">✅ Đã thay Cookie (+45 ngày)</button></div>';
+  } else if (key === 'trash30d') {
+    body = '<div style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;gap:9px;">' +
+      '<div><b>🗑️ Thùng Rác Tạm (30 Ngày):</b> Hiện có hồ sơ trong thư mục <code>99_THUNG_RAC_TAM</code> sẽ bị xóa vĩnh viễn khi đủ 30 ngày.<br>• Muốn cứu lại bài xóa nhầm: vào <b>🟦 B3: Kho Hồ Sơ → chọn bộ lọc 🗑️ Thùng Rác → bấm Khôi Phục</b> trước khi hết hạn!<br>• Nếu chắc chắn bỏ luôn thì không cần làm gì, lịch Chủ Nhật 2h sáng tự dọn sạch.</div></div>';
+  } else if (key === 'coldSnap') {
+    body = '<div style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;gap:9px;">' +
+      '<div><b>💾 Bật Sao Lưu Lạnh Tự Động (10 giây):</b><br>1. Bấm mở tab <b>⚙️ Kỹ Thuật → 💾 Sao Lưu &amp; Cầu Nối PC</b>.<br>2. Bấm nút xanh lá <b>⏰ Bật Lịch CN 2h Sáng</b> và bấm <b>💾 Sao Lưu Ngay</b> để tạo ngay 1 bản JSON dự phòng toàn bộ kho trên Google Drive (tự giữ 8 bản gần nhất).</div>' +
+      '<button class="btn btn-sm btn-primary" data-act="openTechSub" data-sub="ops">💾 Mở Tab Sao Lưu Ngay</button></div>';
   } else {
     body = '<div style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;gap:9px;">' +
-      '<div><b>Hạng mục:</b> ' + escapeHtml(it.name) + '<br><b>Trạng thái hiện tại:</b> ' + escapeHtml(it.calc.label) + '<br><b>Ghi chú hướng dẫn bạn đã lưu:</b><br><div style="background:var(--bg);padding:9px;border-radius:8px;white-space:pre-wrap;margin-top:4px;">' + escapeHtml(it.metaTxt || '(Chưa ghi chú)') + '</div></div>' +
+      '<div><b>Hạng mục:</b> ' + escapeHtml(it.name) + '<br><b>Trạng thái:</b> ' + escapeHtml(it.calc.label) + '<br><b>Ghi chú các bước gia hạn:</b><div style="background:var(--bg);padding:9px;border-radius:8px;white-space:pre-wrap;margin-top:4px;">' + escapeHtml(it.metaTxt || '(Chưa ghi chú)') + '</div></div>' +
       (it.renewUrl ? ('<a href="' + escapeHtml(it.renewUrl) + '" target="_blank" rel="noopener" class="btn btn-primary">🔗 Mở Trang Gia Hạn Trực Tiếp ↗</a>') : '') +
-      '<div style="border-top:1px dashed var(--line);padding-top:8px;display:flex;gap:6px;flex-wrap:wrap;">' +
-        '<input id="expManDate" type="date" class="inp" style="flex:1;min-width:140px;" value="' + (/^\d{4}-\d{2}-\d{2}$/.test(it.expDate) ? it.expDate : '') + '">' +
-        '<button class="btn btn-sm btn-green" data-act="expSaveMan" data-key="' + escapeHtml(key) + '">💾 Cập Nhật Ngày Mới</button>' +
-      '</div></div>';
+      '<div style="border-top:1px dashed var(--line);padding-top:8px;display:flex;gap:6px;flex-wrap:wrap;"><input id="expManDate" type="date" class="inp" style="flex:1;" value="' + (/^\d{4}-\d{2}-\d{2}$/.test(it.expDate) ? it.expDate : '') + '"><button class="btn btn-sm btn-green" data-act="expSaveMan" data-key="' + escapeHtml(key) + '">💾 Cập Nhật Ngày Mới</button></div></div>';
   }
-  VamUI.openModal('🛠️ HƯỚNG DẪN GIA HẠN CHI TIẾT A–Z', body, '<button class="btn btn-sm btn-primary" data-act="openTechSub" data-sub="cloud">⚙️ Mở Tab Cloud Worker</button><button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+  VamUI.openModal('🛠️ HƯỚNG DẪN GIA HẠN CHI TIẾT A–Z', body, '<button class="btn btn-sm btn-primary" data-act="openTechSub" data-sub="cloud">🌙 Tab Cloud Worker</button><button class="btn btn-sm" data-act="closeModal">Đóng</button>');
 }
 
 function openAddCustomExpiryModal_() {
   var d90 = new Date(Date.now() + 90 * 86400000).toISOString().slice(0, 10);
   var html = '<div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">' +
-    '<input id="expCName" class="inp" placeholder="Tên hạng mục (VD: Gói Google Drive 5TB #1, Tên miền, Tài khoản AI...)">' +
+    '<input id="expCName" class="inp" placeholder="Tên hạng mục (VD: Google Cloud Trial $300 Key AQ., Gói AI, Tên miền...)">' +
     '<div><label style="font-size:11.5px;font-weight:800;">Ngày hết hạn (EXP Date):</label><input id="expCDate" type="date" class="inp" value="' + d90 + '"></div>' +
-    '<input id="expCUrl" class="inp" placeholder="Link mở trang gia hạn trực tiếp (VD: https://one.google.com/...)">' +
-    '<textarea id="expCNote" class="ta" style="min-height:76px;" placeholder="Ghi chú chi tiết các bước gia hạn cho bản thân sau này (VD: Đăng nhập Gmail X -> thanh toán -> báo shop Y...)"></textarea>' +
-  '</div>';
+    '<input id="expCUrl" class="inp" placeholder="Link mở trang gia hạn trực tiếp (VD: https://console.cloud.google.com/billing)">' +
+    '<textarea id="expCNote" class="ta" style="min-height:76px;" placeholder="Ghi chú chi tiết các bước gia hạn cho bản thân sau 3 tháng..."></textarea></div>';
   VamUI.openModal('📌 + THÊM MỐC CẢNH BÁO HẾT HẠN', html, '<button class="btn btn-green" style="width:100%;" data-act="expSaveCustom">💾 Lưu &amp; Bật Đếm Ngược Toàn App</button>');
 }
 
@@ -4363,7 +4431,7 @@ async function handleExpiryClick(act, el) {
   if (act === 'expOpenGuide') { openRenewalGuideModal_(el.getAttribute('data-key') || 'ghToken'); return true; }
   if (act === 'expAddCustomModal') { openAddCustomExpiryModal_(); return true; }
   if (act === 'expProbeGh') {
-    VamBusy.start('🔍 Đang hỏi GitHub ngày hết hạn thật của Token...', 4);
+    VamBusy.start('🔍 Đang hỏi GitHub hạn thật của Token & mốc 60 ngày Actions...', 4);
     var rP = await VamApi.post({ mode: 'night', cmd: 'checkTokenExpiry' }, 25000);
     if (rP && rP.state) VamState.nightState = rP.state;
     if (rP && rP.status === 'ok') { VamBusy.done(rP.message); VamUI.toast(rP.message); }
@@ -4665,7 +4733,7 @@ async function handleNightClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_tech_hub.js | VAM CLOUD PRO v4.4 (BLD-20261216-VAM-V4.4)
+// FILE: vam_tech_hub.js | VAM CLOUD PRO v4.5.4 (BLD-20261216-VAM-V4.5.4)
 // MO TA: Ngan Keo Ky Thuat An (⚙️): Cam Nang A-Z, AI Key Hub, Multi-Drive,
 //        Sao Luu & Cau Noi PC, He Thong & Cap Nhat.
 // =========================================================================
