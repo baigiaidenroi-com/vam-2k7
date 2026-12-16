@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.5 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.5.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -667,7 +667,7 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.5</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.5.1</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi hiển thị & ngầm">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -684,8 +684,8 @@ body.dark .priv-vault-box { background: #450a0a; border-color: #ef4444; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.5',
-  VERSION: 'v4.5',
+  BUILD_ID: 'BLD-20261216-VAM-V4.5.1',
+  VERSION: 'v4.5.1',
   RELEASE_DATE: '15/12/2026',
   PHASE_LABEL: 'v4.5 FINAL ALL-IN-ONE — Multi-Drive, 4 Tab Clone, Xuyên Đêm 10 Khối, PC Edge >1.8GB & Mục Lục Toàn Kho',
   WHATS_NEW: [
@@ -2144,7 +2144,7 @@ async function handleCloneRunnerClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_clone_ui.js | VAM CLOUD PRO v4.5 FINAL (BLD-20261216-VAM-V4.5)
+// FILE: vam_clone_ui.js | VAM CLOUD PRO v4.5.1 (BLD-20261216-VAM-V4.5.1)
 // MO TA: Trung Tam Auto-Clone Google Drive 4 Tab Khoa Hoc:
 //        1. 📥 PENDING (Hop Dan Da Link + Tick chon chay non-blocking)
 //        2. 🔒 PRIVATE / LOI (Nguon FB + Tac gia + Van tat + 2 Link doi chieu)
@@ -2172,7 +2172,7 @@ async function loadDriveCloneState(showBusy) {
   } catch (e) { if (showBusy && typeof VamBusy !== 'undefined') VamBusy.fail(e.message); }
 }
 
-function fmtGb_(mb) { var n = parseInt(mb, 10) || 0; return n >= 1024 ? ((n / 1024).toFixed(1) + ' GB') : (n + ' MB'); }
+function fmtGb_(mb, isUnlim) { if (isUnlim) return '∞ Không giới hạn'; var n = parseInt(mb, 10) || 0; if (n >= 1048576) return (n / 1048576).toFixed(2) + ' TB'; return n >= 1024 ? ((n / 1024).toFixed(1) + ' GB') : (n + ' MB'); }
 
 function renderDriveCloneHub_() {
   var cs = VamState.cloneState;
@@ -2383,16 +2383,16 @@ function renderCloneDoneTab_(doneList) {
 function openDriveEditModal_(drvObj) {
   var isNew = !drvObj, d = drvObj || { id: '', label: 'Drive #' + (((VamState.cloneState && VamState.cloneState.pool) || []).length + 1), gmail: '', type: 'REMOTE', workerUrl: '', rootFolderId: '', minFreeMB: 500, enabled: true, shareMode: 'LINK', shareEmail: '' };
   var html = '<div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;">' +
-    (d.type === 'REMOTE' ? '<div class="sc-box" style="margin:0;"><b>45 giây mở thêm 15GB riêng cho Gmail phụ:</b><br>1. Đăng nhập Gmail phụ → vào <b>script.google.com</b> → dán <code>worker_drive_node/VAM_DRIVE_NODE_WORKER.gs</code>.<br>2. <b>Triển khai → Ứng dụng web → Thực thi: Tôi → Truy cập: Bất kỳ ai</b> → Copy link <code>/exec</code> dán dưới đây!</div>' : '') +
+    (d.type === 'REMOTE' ? '<div class="sc-box" style="margin:0;"><b>45 giây gắn thêm 1 Drive (15GB / 100GB / 2TB / 5TB — vĩnh viễn 0 hết hạn Token):</b><br>1. Đăng nhập Gmail phụ → vào <b>script.google.com</b> → dán <code>worker_drive_node/VAM_DRIVE_NODE_WORKER.gs</code>.<br>2. <b>Triển khai → Ứng dụng web → Thực thi: Tôi → Truy cập: Bất kỳ ai</b> → Copy link <code>/exec</code> dán dưới đây!</div>' : '') +
     '<input id="drvLbl" class="inp" value="' + escapeHtml(d.label) + '" placeholder="Tên gợi nhớ (VD: Drive #2 — Kho AI)">' +
     '<input id="drvGm" class="inp" value="' + escapeHtml(d.gmail) + '" placeholder="Email Gmail của Drive này">' +
     '<input id="drvFld" class="inp" value="' + escapeHtml(d.rootFolderId) + '" placeholder="Link hoặc ID Thư mục đích chỉ định (bỏ trống tự tạo VAM_CLONE_VAULT)">' +
-    (d.type === 'REMOTE' ? '<input id="drvUrl" class="inp" value="' + escapeHtml(d.workerUrl) + '" placeholder="Link Web App /exec của Worker trên Gmail phụ"><input id="drvSec" class="inp" placeholder="Mã NODE_SECRET (mặc định: VAM_NODE_2026_SECRET)">' : '') +
-    '<div class="grid-2"><input id="drvMin" type="number" class="inp" value="' + (d.minFreeMB || 500) + '" placeholder="Ngưỡng nhảy Drive (MB)"><label style="display:flex;align-items:center;gap:6px;font-weight:800;"><input id="drvEn" type="checkbox" ' + (d.enabled ? 'checked' : '') + '> Bật trong vòng xoay</label></div>' +
+    (d.type === 'REMOTE' ? '<input id="drvUrl" class="inp" value="' + escapeHtml(d.workerUrl) + '" placeholder="Link Web App /exec của Worker trên Gmail phụ"><input id="drvSec" class="inp" placeholder="Mật khẩu NODE_SECRET tự đặt (bỏ trống tự dùng: VAM_NODE_2026_SECRET)">' : '') +
+    '<div class="grid-2"><input id="drvMin" type="number" class="inp" value="' + (d.minFreeMB || 500) + '" placeholder="Ngưỡng dự phòng (MB) — VD: 500 (15GB) hoặc 51200 (50GB cho 5TB)"><label style="display:flex;align-items:center;gap:6px;font-weight:800;"><input id="drvEn" type="checkbox" ' + (d.enabled ? 'checked' : '') + '> Bật trong vòng xoay</label></div>' +
     '<select id="drvShMode" class="sel"><option value="LINK"' + ((!d.shareMode || d.shareMode === 'LINK') ? ' selected' : '') + '>🔗 Quyền copy: Mở xem qua Link (tiện nhất mọi máy)</option><option value="EMAIL"' + (d.shareMode === 'EMAIL' ? ' selected' : '') + '>🔒 Quyền copy: Riêng tư — chỉ chia sẻ Gmail chính</option><option value="NONE"' + (d.shareMode === 'NONE' ? ' selected' : '') + '>🔐 Quyền copy: Chỉ chủ Drive này xem</option></select>' +
     '<input id="drvShEm" class="inp" value="' + escapeHtml(d.shareEmail || '') + '" placeholder="Gmail chính nhận quyền xem (chỉ điền nếu chọn Riêng tư)">' +
     '<input type="hidden" id="drvId" value="' + escapeHtml(d.id) + '"></div>';
-  VamUI.openModal(isNew ? '+ THÊM GOOGLE DRIVE PHỤ (15GB RIÊNG)' : ('⚙️ CẤU HÌNH: ' + d.label), html, '<button class="btn btn-green" style="width:100%;" data-act="clnSaveDrv">💾 Lưu &amp; Soi Dung Lượng</button>');
+  VamUI.openModal(isNew ? '+ THÊM GOOGLE DRIVE (15GB / 100GB / 2TB / 5TB)' : ('⚙️ CẤU HÌNH: ' + d.label), html, '<button class="btn btn-green" style="width:100%;" data-act="clnSaveDrv">💾 Lưu &amp; Soi Dung Lượng</button>');
 }
 
 async function handleCloneClick(act, el) {
@@ -2438,9 +2438,29 @@ async function handleCloneClick(act, el) {
     return true;
   }
   if (act === 'clnSaveDrv') {
-    VamUI.closeModal(); VamBusy.start('☁️ Đang lưu Drive & soi dung lượng...', 5);
-    var r = await VamApi.post({ mode: 'driveClone', cmd: 'saveDrive', driveId: (document.getElementById('drvId') || {}).value, label: (document.getElementById('drvLbl') || {}).value, gmail: (document.getElementById('drvGm') || {}).value, rootFolderId: (document.getElementById('drvFld') || {}).value, workerUrl: (document.getElementById('drvUrl') || {}).value, secret: (document.getElementById('drvSec') || {}).value, minFreeMB: (document.getElementById('drvMin') || {}).value, enabled: !!(document.getElementById('drvEn') && document.getElementById('drvEn').checked), shareMode: (document.getElementById('drvShMode') || {}).value || 'LINK', shareEmail: ((document.getElementById('drvShEm') || {}).value || '').trim(), resetStatus: true }, 35000);
-    if (r && r.status === 'ok') { VamState.cloneState = r.state; VamBusy.done(r.message); renderApp(); } else VamBusy.fail((r && r.message) || 'Lỗi lưu!');
+    var payloadD = {
+      mode: 'driveClone', cmd: 'saveDrive',
+      driveId: ((document.getElementById('drvId') || {}).value || '').trim(),
+      label: ((document.getElementById('drvLbl') || {}).value || '').trim(),
+      gmail: ((document.getElementById('drvGm') || {}).value || '').trim(),
+      rootFolderId: ((document.getElementById('drvFld') || {}).value || '').trim(),
+      workerUrl: ((document.getElementById('drvUrl') || {}).value || '').trim(),
+      secret: ((document.getElementById('drvSec') || {}).value || '').trim(),
+      minFreeMB: ((document.getElementById('drvMin') || {}).value || '500').trim(),
+      enabled: !!(document.getElementById('drvEn') && document.getElementById('drvEn').checked),
+      shareMode: (document.getElementById('drvShMode') || {}).value || 'LINK',
+      shareEmail: ((document.getElementById('drvShEm') || {}).value || '').trim(),
+      resetStatus: true
+    };
+    if (!payloadD.driveId && payloadD.workerUrl.indexOf('https://script.google.com/') !== 0) {
+      VamUI.toast('Hãy dán đúng Link Web App (/exec) bắt đầu bằng https://script.google.com/...!', true); return true;
+    }
+    VamUI.closeModal(); VamBusy.start('☁️ Đang lưu Drive & soi dung lượng thật (15GB / 2TB / 5TB)...', 5);
+    try {
+      var r = await VamApi.post(payloadD, 45000);
+      if (r && r.status === 'ok') { VamState.cloneState = r.state; VamBusy.done(r.message); VamUI.toast(r.message); renderApp(); }
+      else { var em = (r && r.message) || 'Lỗi lưu Drive!'; VamBusy.fail(em); VamUI.toast(em, true); }
+    } catch (eSv) { VamBusy.fail(eSv.message); VamUI.toast('Lỗi mạng: ' + eSv.message, true); }
     return true;
   }
   if (act === 'clnProbeDrives') {
@@ -4019,9 +4039,12 @@ function buildManualPlainText_() {
 
 
 // =========================================================================
-// FILE: vam_multidrive_ui.js | VAM CLOUD PRO v4.5 FINAL (BLD-20261216-VAM-V4.5)
-// MO TA: Tab ☁️ Multi-Drive trong ⚙️ Ky Thuat (thu tu #1->#2->#3, dan hang
-//        loat, Test Ghi That) + Bo xu ly share_target Android PWA.
+// FILE: vam_multidrive_ui.js | VAM CLOUD PRO v4.5.1 (BLD-20261216-VAM-V4.5.1)
+// MO TA: Tab ☁️ Multi-Drive (15GB / 100GB / 2TB / 5TB / Unlimited):
+//        - Nhan dien tu dong loai Drive & dung luong TB/GB/MB
+//        - Dan hang loat THONG MINH (dan lung tung thu tu van boc dung 100%!)
+//        - Sap xep truc quan: ⏫ Len #1 | ▲/▼ | ↕️ Xep Trong Nhieu Len Dau (5TB ↑)
+//        - Nut 🧪 Test Ghi That + Bo xu ly share_target Android PWA.
 // =========================================================================
 
 function applyPwaShareTarget_() {
@@ -4036,6 +4059,15 @@ function applyPwaShareTarget_() {
   } catch (eSh) {}
 }
 
+function driveTierBadge_(d) {
+  if (d.isUnlimited) return '<span class="badge b-ok">♾️ Unlimited</span>';
+  var lim = parseInt(d.limitMB, 10) || 15360;
+  if (lim >= 4500000) return '<span class="badge b-purp">🏆 ' + Math.round(lim / 1048576) + ' TB</span>';
+  if (lim >= 1048576) return '<span class="badge b-purp">💎 ' + (lim / 1048576).toFixed(1) + ' TB</span>';
+  if (lim >= 90000) return '<span class="badge b-info">🔷 ' + Math.round(lim / 1024) + ' GB</span>';
+  return '<span class="badge">📦 ' + Math.round(lim / 1024) + ' GB</span>';
+}
+
 function renderMultiDriveTechView_() {
   var cs = VamState.cloneState;
   if (!cs) {
@@ -4043,62 +4075,61 @@ function renderMultiDriveTechView_() {
     return '<div class="card card-tech" style="text-align:center;padding:24px;color:var(--muted);font-weight:800;">⏳ Đang tải cấu hình Bể Multi-Drive &amp; dung lượng thực...<div style="margin-top:10px;"><button class="btn btn-sm btn-primary" data-act="clnReload">Tải lại ngay</button></div></div>';
   }
   var pool = cs.pool || [];
-  var totFreeMB = pool.reduce(function (s, d) { return s + (d.enabled ? (d.freeMB || 0) : 0); }, 0);
-  var totLimMB = pool.reduce(function (s, d) { return s + (d.enabled ? (d.limitMB || 0) : 0); }, 0);
+  var hasUnlim = pool.some(function (d) { return d.enabled && d.isUnlimited; });
+  var totFreeMB = pool.reduce(function (s, d) { return s + (d.enabled && !d.isUnlimited ? (d.freeMB || 0) : 0); }, 0);
+  var totLimMB = pool.reduce(function (s, d) { return s + (d.enabled && !d.isUnlimited ? (d.limitMB || 0) : 0); }, 0);
+  var totLbl = hasUnlim ? ('∞ Unlimited + ' + fmtGb_(totFreeMB)) : ('Trống ' + fmtGb_(totFreeMB) + ' / ' + fmtGb_(totLimMB));
 
   var rows = pool.map(function (d, idx) {
-    var pct = d.limitMB ? Math.min(100, Math.round((d.usedMB / d.limitMB) * 100)) : 0;
-    var barCls = d.status === 'FULL' || pct >= 92 ? 'db-err' : (pct >= 75 ? 'db-warn' : 'db-ok');
+    var pct = d.isUnlimited ? 8 : (d.limitMB ? Math.min(100, Math.round((d.usedMB / d.limitMB) * 100)) : 0);
+    var barCls = (!d.isUnlimited && (d.status === 'FULL' || pct >= 92)) ? 'db-err' : (pct >= 75 ? 'db-warn' : 'db-ok');
+    var priBadge = idx === 0 ? '<span class="badge b-ok">⭐ #1 ĐANG GHI CHÍNH</span>' : (idx === 1 ? '<span class="badge b-info">#2 Dự phòng kế tiếp</span>' : '<span class="badge b-purp">#' + (idx + 1) + '</span>');
     var stBadge = !d.enabled ? '<span class="badge">⏸ TẮT</span>' : (d.status === 'FULL' ? '<span class="badge b-err">🔴 ĐẦY</span>' : (d.status === 'ERR' ? '<span class="badge b-err">❌ Lỗi</span>' : '<span class="badge b-ok">🟢 Sẵn sàng</span>'));
-    var shLbl = d.shareMode === 'EMAIL' ? ('🔒 Riêng tư (' + escapeHtml(d.shareEmail || 'Gmail chính') + ')') : (d.shareMode === 'NONE' ? '🔐 Chỉ chủ Drive này' : '🔗 Mở xem qua Link');
-    return '<div class="drw-row" style="flex-direction:column;align-items:stretch;gap:5px;cursor:default;">' +
+    var shLbl = d.shareMode === 'EMAIL' ? ('🔒 Riêng tư (' + escapeHtml(d.shareEmail || 'Gmail chính') + ')') : (d.shareMode === 'NONE' ? '🔐 Chỉ chủ Drive' : '🔗 Mở xem qua Link');
+    var capTxt = d.isUnlimited
+      ? ('<b style="color:var(--green);">∞ Không giới hạn</b> (Đã dùng: ' + fmtGb_(d.usedMB) + ')')
+      : ('Trống: <b style="color:var(--ink);">' + fmtGb_(d.freeMB) + '</b> / ' + fmtGb_(d.limitMB) + ' (' + pct + '% đã dùng)');
+
+    return '<div class="drw-row" style="flex-direction:column;align-items:stretch;gap:5px;cursor:default;' + (idx === 0 ? 'border:2px solid #16a34a;background:rgba(22,163,74,0.04);' : '') + '">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
-        '<div><span class="badge b-purp">#' + (idx + 1) + '</span> <b>' + escapeHtml(d.label) + '</b> ' +
-          (d.type === 'LOCAL' ? '<span class="badge b-new">Drive Chính</span>' : '<span class="badge">Drive Phụ (15GB riêng)</span>') + ' ' + stBadge + '</div>' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' + priBadge + ' ' + driveTierBadge_(d) + ' <b>' + escapeHtml(d.label) + '</b> ' + (d.type === 'LOCAL' ? '<span class="badge b-new">Drive Gốc VAM</span>' : '') + ' ' + stBadge + '</div>' +
         '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-          '<button class="btn btn-sm btn-green" data-act="mdTestWrite" data-id="' + escapeHtml(d.id) + '" title="Tạo file test 10 byte rồi tự xóa để xác nhận ghi thật 100%">🧪 Test Ghi Thật</button>' +
-          (idx > 0 ? '<button class="btn btn-sm" data-act="clnMoveDrv" data-id="' + escapeHtml(d.id) + '" data-dir="up" title="Đẩy ưu tiên lên">▲</button>' : '') +
-          (idx < pool.length - 1 ? '<button class="btn btn-sm" data-act="clnMoveDrv" data-id="' + escapeHtml(d.id) + '" data-dir="down" title="Đẩy xuống dưới">▼</button>' : '') +
+          '<button class="btn btn-sm btn-green" data-act="mdTestWrite" data-id="' + escapeHtml(d.id) + '" title="Tạo file test 10 byte rồi tự xóa để xác nhận ghi thật 100%">🧪 Test Ghi</button>' +
+          (idx > 0 ? '<button class="btn btn-sm btn-amber" data-act="clnMoveDrv" data-id="' + escapeHtml(d.id) + '" data-dir="top" title="Đẩy thẳng lên ưu tiên số #1">⏫ #1</button>' : '') +
+          (idx > 0 ? '<button class="btn btn-sm" data-act="clnMoveDrv" data-id="' + escapeHtml(d.id) + '" data-dir="up" title="Lên 1 bậc">▲</button>' : '') +
+          (idx < pool.length - 1 ? '<button class="btn btn-sm" data-act="clnMoveDrv" data-id="' + escapeHtml(d.id) + '" data-dir="down" title="Xuống 1 bậc">▼</button>' : '') +
           (d.rootFolderUrl ? '<a href="' + escapeHtml(d.rootFolderUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary">📂 Kho</a>' : '') +
           '<button class="btn btn-sm" data-act="clnEditDrv" data-id="' + escapeHtml(d.id) + '">⚙️ Sửa</button>' +
           (d.type === 'REMOTE' ? '<button class="btn btn-sm btn-red" data-act="clnDelDrv" data-id="' + escapeHtml(d.id) + '">✕</button>' : '') +
         '</div></div>' +
-      '<div style="font-size:11.5px;color:var(--muted);">📧 ' + escapeHtml(d.gmail || '(chưa ghi Gmail)') + ' · Ngưỡng nhảy: ' + (d.minFreeMB || 500) + ' MB · Quyền copy: ' + shLbl + '</div>' +
+      '<div style="font-size:11.5px;color:var(--muted);">📧 ' + escapeHtml(d.gmail || '(chưa ghi Gmail)') + ' · Ngưỡng nhảy: <b>' + fmtGb_(d.minFreeMB || 500) + '</b> · Quyền copy: ' + shLbl + (d.rootFolderId ? ' · 📁 Có thư mục riêng' : '') + '</div>' +
       '<div class="drv-bar"><div class="drv-fill ' + barCls + '" style="width:' + pct + '%;"></div></div>' +
-      '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;">' +
-        '<span>Trống: <b style="color:var(--ink);">' + fmtGb_(d.freeMB) + '</b> / ' + fmtGb_(d.limitMB) + '</span>' +
+      '<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;flex-wrap:wrap;gap:4px;">' +
+        '<span>' + capTxt + '</span>' +
         '<span>' + escapeHtml(d.lastErr || (d.lastCheckAt ? ('Soi: ' + d.lastCheckAt) : 'Chưa soi')) + '</span></div></div>';
   }).join('');
 
   var bulkOpen = !!VamState.expOpen.mdBulk;
   return '<div class="card card-tech">' +
-      '<div class="card-title"><span>☁️ Bể Multi-Drive Ưu Tiên Cứng (#1 → #2 → #3...)</span><span class="badge b-ok">Trống ' + fmtGb_(totFreeMB) + ' / ' + fmtGb_(totLimMB) + '</span></div>' +
-      '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Mọi tệp sao lưu đều tạo bằng lệnh <strong>makeCopy vật lý độc lập 100%</strong> (chủ gốc xóa hay chuyển Private không ảnh hưởng). Hệ thống chạy đúng thứ tự từ trên xuống (#1 → #2 → #3), tự <strong>Pre-Flight Check</strong> dung lượng/quyền copy trước khi clone, tự nhảy Drive kế tiếp nếu tệp nặng hơn chỗ trống còn lại và tự dọn thư mục rỗng nếu clone lỗi!</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
-        '<button class="btn btn-sm btn-primary" ' + (VamState.cloneBusy ? 'disabled' : '') + ' data-act="clnProbeDrives">🔄 Soi Dung Lượng Toàn Bể</button>' +
-        '<button class="btn btn-sm btn-green" data-act="clnAddDrvModal">+ Gắn 1 Drive Phụ</button>' +
-        '<button class="btn btn-sm btn-amber" data-act="mdToggleBulk">' + (bulkOpen ? '▲ Đóng Dán Hàng Loạt' : '📋 Dán Hàng Loạt Nhiều Drive') + '</button>' +
-        '<button class="btn btn-sm ' + (cs.cronActive ? 'btn-green' : '') + '" data-act="clnToggleCron">' + (cs.cronActive ? '⚡ Auto-Clone 24/7: BẬT' : '⏸ Auto-Clone 24/7: TẮT') + '</button>' +
-        '<button class="btn btn-sm btn-green" data-act="clnExportMasterMd">📄 Xuất _MUC_LUC_TOAN_KHO.md</button>' +
-        '<button class="btn btn-sm" data-act="openCloneHub">☁️ Về Hàng Đợi B3 →</button>' +
+      '<div class="card-title"><span>☁️ Bể Multi-Drive Ưu Tiên Từ Trên Xuống (#1 → #2 → #3...)</span><span class="badge b-ok">' + totLbl + '</span></div>' +
+      '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Mọi Drive (15GB / 100GB / 2TB / 5TB / Unlimited) đều tự tạo <strong>đúng 1 cấu trúc 7 thư mục chuyên mục giống hệt nhau</strong> bên trong thư mục đích của nó. Hệ thống luôn ghi vào <strong>⭐ #1</strong> trước, đầy chạm ngưỡng dự phòng tự nhảy mượt sang <strong>#2 → #3</strong>!</div>' +
+      '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<button class="btn btn-sm btn-primary" ' + (VamState.cloneBusy ? 'disabled' : '') + ' data-act="clnProbeDrives">🔄 Soi Toàn Bể</button>' +
+        '<button class="btn btn-sm btn-green" data-act="clnAddDrvModal">+ Gắn 1 Drive</button>' +
+        '<button class="btn btn-sm btn-amber" data-act="mdToggleBulk">' + (bulkOpen ? '▲ Đóng Dán Thông Minh' : '📋 Dán Hàng Loạt Thông Minh') + '</button>' +
+        '<button class="btn btn-sm btn-purple" data-act="mdSortFree" title="Tự đưa các Drive 5TB / Unlimited / trống nhiều nhất lên ưu tiên #1">↕️ Xếp 5TB / Trống Nhiều ↑</button>' +
+        '<button class="btn btn-sm ' + (cs.cronActive ? 'btn-green' : '') + '" data-act="clnToggleCron">' + (cs.cronActive ? '⚡ Auto 24/7: BẬT' : '⏸ Auto 24/7: TẮT') + '</button>' +
+        '<button class="btn btn-sm btn-green" data-act="clnExportMasterMd">📄 Xuất Mục Lục</button>' +
       '</div>' +
       (bulkOpen ? (
         '<div style="background:var(--bg);border:1.5px solid var(--primary);border-radius:10px;padding:10px;margin-bottom:10px;">' +
-          '<div style="font-size:12px;font-weight:800;margin-bottom:4px;">📋 Dán Hàng Loạt Nhiều Drive Phụ (mỗi dòng 1 Drive):</div>' +
-          '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Cú pháp: <code>Tên Drive | Gmail | Link Worker /exec | NODE_SECRET | ID hoặc Link Thư mục đích (tùy chọn)</code></div>' +
-          '<textarea id="mdBulkTa" class="ta" style="min-height:86px;font-family:monospace;font-size:12px;" placeholder="Drive #2 | gmail2@gmail.com | https://script.google.com/macros/s/.../exec | VAM_NODE_2026_SECRET | &#10;Drive #3 | gmail3@gmail.com | https://script.google.com/macros/s/.../exec | VAM_NODE_2026_SECRET | "></textarea>' +
-          '<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sm btn-primary" data-act="mdBulkSave">💾 Nạp &amp; Soi Toàn Bộ Drive</button><button class="btn btn-sm" data-act="mdToggleBulk">Đóng</button></div>' +
+          '<div style="font-size:12px;font-weight:800;margin-bottom:4px;">📋 Dán Hàng Loạt Thông Minh (Dán LỘN XỘN Thứ Tự Vẫn Tự Nhận Đúng 100%!):</div>' +
+          '<div style="font-size:11.5px;color:var(--muted);margin-bottom:6px;">Chỉ cần mỗi Drive có 1 link Worker <code>https://script.google.com/.../exec</code> — bạn dán kèm Gmail, tên, link Thư mục đích, Secret theo <b>bất kỳ thứ tự nào</b> (dấu <code>|</code> hoặc xuống dòng đều được, quên Secret tự dùng mặc định, quên Gmail tự lấy từ Worker!):</div>' +
+          '<textarea id="mdBulkTa" class="ta" style="min-height:92px;font-family:monospace;font-size:12px;" placeholder="VD 1 (1 dòng): Kho 5TB So 1 | https://script.google.com/macros/s/.../exec | abc@gmail.com | https://drive.google.com/drive/folders/1Abc...&#10;&#10;VD 2 (dán lộn xộn nhiều dòng cách nhau 1 dòng trống):&#10;dotranganh001@gmail.com&#10;https://script.google.com/macros/s/.../exec&#10;Drive Phu 15GB"></textarea>' +
+          '<div style="display:flex;gap:6px;margin-top:6px;"><button class="btn btn-sm btn-primary" data-act="mdBulkSave">💾 Nhận Diện, Nạp &amp; Soi Toàn Bộ Drive</button><button class="btn btn-sm" data-act="mdToggleBulk">Đóng</button></div>' +
         '</div>'
       ) : '') +
       rows +
-    '</div>' +
-    '<div class="card card-tech">' +
-      '<div class="card-title"><span>📘 Cách Gắn Gmail Phụ Dùng Trọn 15GB Riêng (45 Giây/Gmail — Không Hết Hạn Token 7 Ngày)</span></div>' +
-      '<div style="font-size:12.5px;line-height:1.6;">' +
-        '<strong>1.</strong> Đăng nhập Gmail phụ (#2, #3...) → vào <code>script.google.com</code> → Dự án mới → dán trọn tệp <code>worker_drive_node/VAM_DRIVE_NODE_WORKER.gs</code>.<br>' +
-        '<strong>2.</strong> Bấm <strong>Triển khai → Ứng dụng web</strong> → chọn <em>Thực thi dưới dạng: <strong>Tôi</strong></em> (để trừ trọn 15GB riêng của Gmail đó) → <em>Người có quyền truy cập: <strong>Bất kỳ ai</strong></em>.<br>' +
-        '<strong>3.</strong> Copy link <code>/exec</code> dán vào nút <strong>+ Gắn 1 Drive Phụ</strong> (hoặc Dán Hàng Loạt) ở trên → bấm <strong>🧪 Test Ghi Thật</strong> xác nhận 100% ghi ổn!' +
-      '</div>' +
     '</div>';
 }
 
@@ -4115,17 +4146,24 @@ async function handleMultiDriveClick(act, el) {
     } catch (e) { if (typeof VamBusy !== 'undefined') VamBusy.fail(e.message); VamUI.toast('Lỗi test ghi: ' + e.message, true); }
     return true;
   }
+  if (act === 'mdSortFree') {
+    VamBusy.start('↕️ Đang sắp xếp Drive 5TB / trống nhiều nhất lên ưu tiên #1...', 3);
+    var rS = await VamApi.post({ mode: 'driveClone', cmd: 'sortDrivesByFree' }, 25000);
+    if (rS && rS.status === 'ok') { VamState.cloneState = rS.state; VamBusy.done(rS.message); VamUI.toast(rS.message); renderApp(); }
+    else VamBusy.fail((rS && rS.message) || 'Lỗi sắp xếp!');
+    return true;
+  }
   if (act === 'mdToggleBulk') { VamState.expOpen.mdBulk = !VamState.expOpen.mdBulk; renderApp(); return true; }
   if (act === 'mdBulkSave') {
     var raw = ((document.getElementById('mdBulkTa') || {}).value || '').trim();
-    if (!raw) { VamUI.toast('Hãy dán ít nhất 1 dòng Drive!', true); return true; }
-    if (typeof VamBusy !== 'undefined') VamBusy.start('💾 Đang nạp danh sách Drive & soi dung lượng thật...', 6);
+    if (!raw) { VamUI.toast('Hãy dán ít nhất 1 Drive có link Worker /exec!', true); return true; }
+    if (typeof VamBusy !== 'undefined') VamBusy.start('💾 Đang tự bóc thông tin Drive & soi dung lượng thật...', 6);
     try {
-      var rB = await VamApi.post({ mode: 'driveClone', cmd: 'bulkSaveDrives', rawText: raw }, 55000);
+      var rB = await VamApi.post({ mode: 'driveClone', cmd: 'bulkSaveDrives', rawText: raw }, 60000);
       if (rB && rB.state) VamState.cloneState = rB.state;
-      VamState.expOpen.mdBulk = false;
-      if (typeof VamBusy !== 'undefined') VamBusy.done((rB && rB.message) || 'Đã nạp xong!');
-      VamUI.toast((rB && rB.message) || 'Đã nạp Drive!', !(rB && rB.status === 'ok'));
+      if (rB && rB.status === 'ok') VamState.expOpen.mdBulk = false;
+      if (typeof VamBusy !== 'undefined') { if (rB && rB.status === 'ok') VamBusy.done(rB.message); else VamBusy.fail((rB && rB.message) || 'Không nhận diện được!'); }
+      VamUI.toast((rB && rB.message) || 'Xong!', !(rB && rB.status === 'ok'));
       renderApp();
     } catch (eB) { if (typeof VamBusy !== 'undefined') VamBusy.fail(eB.message); VamUI.toast('Lỗi: ' + eB.message, true); }
     return true;
