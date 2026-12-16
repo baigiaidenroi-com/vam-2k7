@@ -2,17 +2,16 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v4.4 — OVERNIGHT CLOUD WORKER (YouTube + TikTok + 10-Block AI)
-- Chay 100% tren GitHub Actions khi ban tat may di ngu (0d)
-- Xac thuc chat bang VAM_SYNC_SECRET (0 lo cong, 0 hardcode URL/Key)
-- YouTube: youtube-transcript-api -> yt-dlp + Deno + PO Token + 4-tier Anti-403
-- TikTok : 3 tang (yt-dlp impersonate -> yt-dlp std -> TikWM) + Slide OCR <= 14MB
-- STT 3 tang: Phu de -> Groq Whisper (Fail-Fast 429) -> Multi-Key Gemini Audio STT
-- AI 10 Khoi Da Nganh (5 bo linh vuc) + Drive v3 Resumable Upload (16MB/chunk)
-- Self-Chaining (tu noi phien khi con task) + Live Heartbeat 5s + Warm Standby 90s
+VAM CLOUD PRO v4.8.6 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+- Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
+- Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
+- YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
+- TikTok 3 tang + Slide OCR <= 14MB | STT 3 tang (Phu de -> Groq Whisper Fail-Fast -> Gemini Audio)
+- Bao cao TRUC QUAN 3 luong dang chay (Tai / Boc bang / AI 10 Khoi) + Pending + Ket qua / Ly do loi chi tiet!
 ===========================================================================
 """
 import base64
+import concurrent.futures
 import glob
 import hashlib
 import json
@@ -35,20 +34,28 @@ GROQ_API_KEY = (os.environ.get("GROQ_API_KEY") or "").strip()
 POT_URL = (os.environ.get("POT_SERVER_URL") or "http://127.0.0.1:4416").strip()
 MAX_RUNTIME_SEC = int(os.environ.get("VAM_MAX_RUNTIME_SEC") or "2500")
 WARM_STANDBY_SEC = int(os.environ.get("VAM_WARM_STANDBY_SEC") or "90")
+PARALLEL_WORKERS = max(1, min(3, int(os.environ.get("VAM_PARALLEL_WORKERS") or "3")))
 START_TS = time.time()
 
 GEMINI_KEYS: List[str] = []
+LIVE_DEEP_MODELS: List[str] = []
+LIVE_STT_MODELS: List[str] = []
 DOMAINS_CFG: Dict[str, Dict[str, str]] = {}
 COOKIE_PATH: Optional[str] = None
 GROQ_COOLDOWN_UNTIL = 0.0
 KEY_COOLDOWN: Dict[Tuple[int, str], float] = {}
 RR_IDX = 0
+
+AI_LOCK = threading.Lock()
 HB_LOCK = threading.Lock()
+TASK_LOCK = threading.Lock()
 STOP_HB = False
+
 HB_STATE: Dict[str, Any] = {
-    "workerName": "VAM Cloud Worker v4.4 (GitHub Actions)",
+    "workerName": "VAM Cloud Worker v4.8.6 (3 Luồng Song Song)",
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
-    "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0
+    "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
+    "activeSlots": [], "pendingPreview": [], "recentResults": []
 }
 
 
@@ -66,8 +73,13 @@ def call_gas(cmd: str, extra: Optional[Dict[str, Any]] = None, timeout: int = 65
         body.update(extra)
     for att in range(1, 4):
         try:
-            r = requests.post(GAS_URL, data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
-                              headers={"Content-Type": "text/plain;charset=utf-8"}, timeout=timeout, allow_redirects=True)
+            r = requests.post(
+                GAS_URL,
+                data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+                headers={"Content-Type": "text/plain;charset=utf-8"},
+                timeout=timeout,
+                allow_redirects=True,
+            )
             if r.status_code == 200:
                 return r.json()
         except Exception as e:
@@ -142,52 +154,102 @@ def clean_vtt(raw: str) -> str:
     return "\n".join(out).strip()
 
 
+def discover_live_models() -> None:
+    """Tu dong do danh sach model SONG tu Google AI Studio (tranh 404 model ao!)."""
+    global LIVE_DEEP_MODELS, LIVE_STT_MODELS
+    probe_key = next((k for k in GEMINI_KEYS if k.startswith("AIza")), "")
+    found: List[str] = []
+    if probe_key:
+        try:
+            r = requests.get(f"https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&key={probe_key}", timeout=12)
+            if r.status_code == 200:
+                for m in (r.json().get("models") or []):
+                    if "generateContent" not in (m.get("supportedGenerationMethods") or []):
+                        continue
+                    s = re.sub(r"^models/", "", str(m.get("name") or "")).strip()
+                    if not s or re.search(r"tts|image|imagen|veo|lyria|embedding|aqa|bison|gecko|live|audio|latest$|gemini-1\.|gemini-2\.0-", s, re.I):
+                        continue
+                    if s not in found:
+                        found.append(s)
+        except Exception:
+            pass
+    preferred = [
+        "gemini-2.5-flash", "gemini-3-flash-preview", "gemini-2.5-flash-lite",
+        "gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-3.8-flash",
+        "gemini-4-hydrogen", "gemma-4-31b-it", "gemma-3-27b-it"
+    ]
+    if found:
+        ordered = [m for m in preferred if m in found] + [m for m in found if m not in preferred and ("flash" in m or m.startswith("gemma-"))]
+    else:
+        ordered = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemma-3-27b-it"]
+    LIVE_DEEP_MODELS = ordered[:10]
+    LIVE_STT_MODELS = [m for m in ordered if not m.startswith("gemma-")][:6] or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    log(f"[MODELS] Deep={LIVE_DEEP_MODELS[:5]} | STT={LIVE_STT_MODELS[:3]}")
+
+
+def gemini_endpoint_for_key(key: str, mod: str) -> str:
+    if key.startswith("AQ."):
+        return f"https://aiplatform.googleapis.com/v1/publishers/google/models/{mod}:generateContent?key={key}"
+    return f"https://generativelanguage.googleapis.com/v1beta/models/{mod}:generateContent?key={key}"
+
+
 def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_tokens: int = 8192) -> Tuple[bool, str, str]:
     global RR_IDX
-    if not GEMINI_KEYS:
-        return False, "Chưa có Gemini Key", ""
-    models = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"] if kind == "STT" else [
-        "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash", "gemini-3-flash-preview",
-        "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemma-4-31b-it"
-    ]
-    n, last_err = len(GEMINI_KEYS), "Hết lượt Key"
-    for mod in models:
-        is_gemma = mod.startswith("gemma-")
-        for off in range(min(n, 4)):
-            ki = (RR_IDX + off) % n
-            if KEY_COOLDOWN.get((ki, mod), 0) > time.time():
-                continue
-            send_parts = parts
-            if is_gemma:
-                send_parts = [{"text": str(p["text"])[:17500]} if ("text" in p and len(str(p["text"])) > 17500) else p for p in parts]
-            body = {"contents": [{"role": "user", "parts": send_parts}],
-                    "generationConfig": {"temperature": 0.0 if kind == "STT" else 0.3, "maxOutputTokens": 4096 if is_gemma else max_tokens}}
-            try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{mod}:generateContent?key={GEMINI_KEYS[ki]}", json=body, timeout=95)
-                if r.status_code == 200:
-                    RR_IDX = (ki + 1) % n
-                    pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
-                    txt = "".join(str(p.get("text") or "") for p in pts if not p.get("thought")).strip()
-                    if txt:
-                        return True, txt, mod
-                elif r.status_code == 429:
-                    KEY_COOLDOWN[(ki, mod)] = time.time() + (900 if re.search(r"daily|per_day|limit:\s*0", r.text, re.I) else 65)
-                last_err = f"{mod} HTTP {r.status_code}"
-            except Exception as e:
-                last_err = f"{mod}: {str(e)[:70]}"
-    # Groq emergency fallback for text synthesis
+    models = LIVE_STT_MODELS if kind == "STT" else LIVE_DEEP_MODELS
+    if not models:
+        models = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    n, last_err = len(GEMINI_KEYS), "Chưa có Gemini Key"
+    if n > 0:
+        for mod in models:
+            is_gemma = mod.startswith("gemma-")
+            for _ in range(min(n, 4)):
+                with AI_LOCK:
+                    ki = RR_IDX % n
+                    RR_IDX = (RR_IDX + 1) % n
+                    cd = KEY_COOLDOWN.get((ki, mod), 0)
+                if cd > time.time():
+                    continue
+                key_val = GEMINI_KEYS[ki]
+                if is_gemma and key_val.startswith("AQ."):
+                    continue
+                send_parts = parts
+                if is_gemma:
+                    send_parts = [{"text": str(p["text"])[:17500]} if ("text" in p and len(str(p["text"])) > 17500) else p for p in parts]
+                body = {
+                    "contents": [{"role": "user", "parts": send_parts}],
+                    "generationConfig": {"temperature": 0.0 if kind == "STT" else 0.3, "maxOutputTokens": 4096 if is_gemma else max_tokens},
+                }
+                try:
+                    r = requests.post(gemini_endpoint_for_key(key_val, mod), json=body, timeout=95)
+                    if r.status_code == 200:
+                        pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
+                        txt = "".join(str(p.get("text") or "") for p in pts if not p.get("thought")).strip()
+                        if txt:
+                            return True, txt, mod
+                    elif r.status_code == 429:
+                        with AI_LOCK:
+                            KEY_COOLDOWN[(ki, mod)] = time.time() + (900 if re.search(r"daily|per_day|limit:\s*0", r.text, re.I) else 65)
+                    elif r.status_code == 404:
+                        with AI_LOCK:
+                            KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
+                    last_err = f"{mod} HTTP {r.status_code}"
+                except Exception as e:
+                    last_err = f"{mod}: {str(e)[:60]}"
     if kind == "DEEP" and GROQ_API_KEY:
         txt_p = "\n\n".join(str(p.get("text") or "") for p in parts if "text" in p).strip()
         try:
-            rg = requests.post("https://api.groq.com/openai/v1/chat/completions",
-                               headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
-                               json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": txt_p[:24000]}], "temperature": 0.3, "max_tokens": 6144}, timeout=80)
+            rg = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"},
+                json={"model": "llama-3.3-70b-versatile", "messages": [{"role": "user", "content": txt_p[:24000]}], "temperature": 0.3, "max_tokens": 6144},
+                timeout=80,
+            )
             if rg.status_code == 200:
                 gtxt = str((((rg.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or "").strip()
                 if gtxt:
                     return True, gtxt, "groq/llama-3.3-70b"
-        except Exception:
-            pass
+        except Exception as eg:
+            last_err = f"{last_err} | Groq: {str(eg)[:50]}"
     return False, last_err, ""
 
 
@@ -205,10 +267,13 @@ def transcribe_groq(media_path: str, work_dir: str) -> str:
     for idx, sp in enumerate(sorted(glob.glob(os.path.join(sdir, "s_*.mp3")))):
         try:
             with open(sp, "rb") as af:
-                r = requests.post("https://api.groq.com/openai/v1/audio/transcriptions",
-                                  headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
-                                  files={"file": (os.path.basename(sp), af, "audio/mpeg")},
-                                  data={"model": "whisper-large-v3-turbo", "response_format": "verbose_json", "temperature": "0"}, timeout=75)
+                r = requests.post(
+                    "https://api.groq.com/openai/v1/audio/transcriptions",
+                    headers={"Authorization": f"Bearer {GROQ_API_KEY}"},
+                    files={"file": (os.path.basename(sp), af, "audio/mpeg")},
+                    data={"model": "whisper-large-v3-turbo", "response_format": "verbose_json", "temperature": "0"},
+                    timeout=75,
+                )
             if r.status_code == 200:
                 d = r.json()
                 for sg in (d.get("segments") or []):
@@ -219,7 +284,6 @@ def transcribe_groq(media_path: str, work_dir: str) -> str:
                     lines.append(f"[{format_ts(idx * 1080)}] {str(d['text']).strip()}")
             elif r.status_code == 429:
                 GROQ_COOLDOWN_UNTIL = time.time() + 120
-                log("[WHISPER FAIL-FAST] Groq 429 -> nhay ngay sang Gemini Audio STT!")
                 return ""
         except Exception:
             return ""
@@ -240,7 +304,7 @@ def transcribe_gemini_audio(media_path: str, work_dir: str) -> str:
             continue
         ok, txt, _ = call_gemini_smart([
             {"text": "Chép chính xác, đầy đủ toàn bộ lời nói tiếng Việt/Anh trong đoạn âm thanh này (KHÔNG tóm tắt). Nếu hoàn toàn không có giọng nói, trả về: [NO_SPEECH]"},
-            {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(raw_b).decode("ascii")}}
+            {"inlineData": {"mimeType": "audio/mp3", "data": base64.b64encode(raw_b).decode("ascii")}},
         ], kind="STT")
         if ok and txt and "[NO_SPEECH]" not in txt.upper():
             parts_out.append(f"[{format_ts(idx * 600)}] {txt}")
@@ -254,8 +318,8 @@ def read_tiktok_slide_ocr(mp4_path: str, title: str) -> str:
         return ""
     b64 = base64.b64encode(Path(mp4_path).read_bytes()).decode("ascii")
     ok, txt, _ = call_gemini_smart([
-        {"text": f'Đọc và chép ĐẦY ĐỦ 100% chữ trên màn hình/slide VÀ lời thoại (nếu có) của video TikTok "{title}" thành tiếng Việt mạch lạc. Nếu không có nội dung, trả về [NO_CONTENT].'},
-        {"inlineData": {"mimeType": "video/mp4", "data": b64}}
+        {"text": f'Đọc và chép ĐẦY ĐỦ 100% chữ trên màn hình/slide VÀ lời thoại của video TikTok "{title}" thành tiếng Việt mạch lạc. Nếu không có nội dung, trả về [NO_CONTENT].'},
+        {"inlineData": {"mimeType": "video/mp4", "data": b64}},
     ], kind="STT")
     return txt if (ok and txt and "[NO_CONTENT]" not in txt.upper()) else ""
 
@@ -293,7 +357,6 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
                     return str(d.get("title") or ch)[:150], ch, [{"id": vid, "url": str(d.get("webpage_url") or u), "title": str(d.get("title") or ch)[:150], "channel": ch}]
                 except Exception:
                     pass
-        # TikWM fallback
         try:
             if is_single:
                 r = requests.get("https://www.tikwm.com/api/", params={"url": u, "hd": "1"}, timeout=18)
@@ -311,7 +374,6 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
             pass
         return f"TikTok {ch}", ch, ([{"id": hashlib.md5(u.encode()).hexdigest()[:12], "url": u, "title": f"TikTok {ch}", "channel": ch}] if is_single else [])
 
-    # YouTube probe
     cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "25"]
     if COOKIE_PATH and os.path.isfile(COOKIE_PATH):
         cmd += ["--cookies", COOKIE_PATH]
@@ -368,21 +430,42 @@ def upload_drive_resumable(local_path: str, fname: str) -> str:
     return f"https://drive.google.com/file/d/{fid}/view" if fid else str(init.get("folderUrl") or "")
 
 
-def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, channel_id: str) -> Tuple[bool, str, str]:
+def fetch_yt_transcript_fast(vid: str) -> str:
+    try:
+        from youtube_transcript_api import YouTubeTranscriptApi
+        api = YouTubeTranscriptApi()
+        if hasattr(api, "list"):
+            tl = api.list(vid)
+            picked = None
+            for lang in ("vi", "vi-VN", "en", "en-US"):
+                try:
+                    picked = tl.find_transcript([lang])
+                    break
+                except Exception:
+                    pass
+            if not picked:
+                picked = next(iter(tl), None)
+            if picked:
+                segs = picked.fetch()
+                return "\n".join(f"[{format_ts(float(getattr(s, 'start', 0)))}] {str(getattr(s, 'text', '')).strip()}" for s in segs if str(getattr(s, "text", "")).strip())
+        elif hasattr(YouTubeTranscriptApi, "get_transcript"):
+            segs = YouTubeTranscriptApi.get_transcript(vid, languages=["vi", "vi-VN", "en", "en-US"])
+            return "\n".join(f"[{format_ts(float(s.get('start') or 0))}] {str(s.get('text') or '').strip()}" for s in segs if str(s.get("text") or "").strip())
+    except Exception:
+        pass
+    return ""
+
+
+def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, channel_id: str, on_stage) -> Tuple[bool, str, str]:
     vurl, vid, vtitle, ch = entry["url"], entry["id"], entry["title"], entry.get("channel") or "Video"
     wdir = tempfile.mkdtemp(prefix="vam_v_")
+    last_yt_err = ""
     try:
+        on_stage("📥 Lấy phụ đề / tải audio")
         transcript = ""
-        # 1. Fast YouTube transcript API (~2s)
         if not is_tiktok(vurl) and len(vid) == 11:
-            try:
-                from youtube_transcript_api import YouTubeTranscriptApi
-                segs = YouTubeTranscriptApi.get_transcript(vid, languages=["vi", "vi-VN", "en", "en-US"]) if hasattr(YouTubeTranscriptApi, "get_transcript") else [{"start": getattr(x, "start", 0), "text": getattr(x, "text", "")} for x in YouTubeTranscriptApi().fetch(vid, languages=["vi", "en"])]
-                transcript = "\n".join(f"[{format_ts(float(s.get('start') or 0))}] {str(s.get('text') or '').strip()}" for s in segs if str(s.get("text") or "").strip())
-            except Exception:
-                pass
+            transcript = fetch_yt_transcript_fast(vid)
 
-        # 2. Download media if needed (subtitles missing, TikTok, or Save MP4)
         media_file = ""
         need_dl = save_mp4 or is_tiktok(vurl) or len(transcript.split()) < 30
         if need_dl:
@@ -393,8 +476,10 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                     if imp:
                         cmd += ["--impersonate", "chrome"]
                     cmd.append(vurl)
-                    subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=75)
-                    cands = [p for p in glob.glob(os.path.join(wdir, "m.*")) if not p.endswith((".part", ".ytdl")) and os.path.getsize(p) > 4096]
+                    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=75)
+                    if p.stderr:
+                        last_yt_err = p.stderr.strip().splitlines()[-1][:100]
+                    cands = [fp for fp in glob.glob(os.path.join(wdir, "m.*")) if not fp.endswith((".part", ".ytdl")) and os.path.getsize(fp) > 4096]
                     if cands:
                         media_file = cands[0]
                         break
@@ -408,9 +493,9 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                         pass
             else:
                 fmt = "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/b[height<=1080]/best" if save_mp4 else "ba[ext=m4a]/ba/best"
-                profiles = [("android_vr", False), ("ios,web_safari", False), ("mweb,web,tv", True)]
+                profiles = [("tv_embedded,android_vr", False), ("ios,web_safari", False), ("mweb,web", True)]
                 for prof, use_ck in profiles:
-                    cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en", "-f", fmt, "-o", out_t, "--extractor-args", f"youtube:player_client={prof}"]
+                    cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*", "-f", fmt, "-o", out_t, "--extractor-args", f"youtube:player_client={prof}"]
                     if HAS_DENO:
                         cmd += ["--js-runtimes", "deno", "--remote-components", "ejs:github"]
                     if POT_ALIVE:
@@ -418,51 +503,64 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                     if use_ck and COOKIE_PATH and os.path.isfile(COOKIE_PATH):
                         cmd += ["--cookies", COOKIE_PATH]
                     cmd.append(vurl)
-                    subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=150)
+                    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=150)
+                    if p.stderr:
+                        for ln in reversed(p.stderr.strip().splitlines()):
+                            if "ERROR:" in ln:
+                                last_yt_err = ln.replace("ERROR:", "").strip()[:110]
+                                break
                     for sf in glob.glob(os.path.join(wdir, "*.vtt")) + glob.glob(os.path.join(wdir, "*.srt")):
                         t_sub = clean_vtt(Path(sf).read_text(encoding="utf-8", errors="ignore"))
                         if len(t_sub.split()) > len(transcript.split()):
                             transcript = t_sub
-                    cands = [p for p in glob.glob(os.path.join(wdir, "m.*")) if not p.endswith((".vtt", ".srt", ".part", ".ytdl")) and os.path.getsize(p) > 4096]
+                    cands = [fp for fp in glob.glob(os.path.join(wdir, "m.*")) if not fp.endswith((".vtt", ".srt", ".part", ".ytdl")) and os.path.getsize(fp) > 4096]
                     if cands:
                         media_file = sorted(cands, key=os.path.getsize, reverse=True)[0]
                         break
+                    if len(transcript.split()) >= 30 and not save_mp4:
+                        break
 
-        # 3. 3-Tier STT: Groq Whisper (fail-fast 429) -> Gemini Audio -> TikTok Slide OCR
         min_w = 10 if is_tiktok(vurl) else 25
         if len(transcript.split()) < min_w and media_file:
+            on_stage("🎙️ Bóc băng Groq Whisper")
             transcript = transcribe_groq(media_file, wdir) or transcript
         if len(transcript.split()) < min_w and media_file:
+            on_stage("🎙️ Bóc băng Gemini Audio")
             transcript = transcribe_gemini_audio(media_file, wdir) or transcript
         if len(transcript.split()) < min_w and is_tiktok(vurl) and media_file:
+            on_stage("🖼️ Đọc chữ Slide TikTok OCR")
             transcript = read_tiktok_slide_ocr(media_file, vtitle) or transcript
 
         drive_mp4_url = ""
         if save_mp4 and media_file:
+            on_stage("☁️ Đẩy MP4 lên Drive")
             safe_fn = re.sub(r"[^A-Za-z0-9._-]+", "_", vtitle)[:55] + os.path.splitext(media_file)[1]
             drive_mp4_url = upload_drive_resumable(media_file, safe_fn)
 
         if len(transcript.split()) < 8:
-            return False, "", "Không lấy được phụ đề/lời thoại/chữ slide"
+            if re.search(r"Sign in to confirm|bot|cookies|age|members-only", last_yt_err, re.I):
+                return False, "", "🔒 YouTube chặn IP Cloud (cần dán YouTube Cookie Base64 ở ⚙️→🌙 Cloud Worker)"
+            return False, "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
 
-        # 4. Build 10-Block Multi-Domain Knowledge Markdown
+        on_stage("🧠 AI tổng hợp 10 Khối")
         dom = DOMAINS_CFG.get(domain_code) or {"lbl": "Tri Thức Tổng Hợp", "blocks": "5. Khung tư duy | 6. Cơ chế | 7. Ví dụ | 8. Phản biện | 9. Checklist | 10. Active Recall"}
         prompt = "\n".join([
             "Bạn là Chuyên gia Tổng hợp Tri Thức Thực Chiến. Chuyển bản bóc băng sau thành trọn bộ HỒ SƠ 10 KHỐI TRI THỨC SÂU SẮC 100% tiếng Việt có dấu (KHÔNG lời chào, bắt đầu bằng `## KHỐI 1:`).",
             f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | LĨNH VỰC: {dom.get("lbl")}',
             "4 KHỐI NỀN: 1. Tóm tắt 30 giây & Điểm Mật Độ (/100) | 2. Bản đồ Ý chính theo mốc | 3. Tài nguyên, Công cụ & Link | 4. Kế hoạch Hành động 3 bước.",
             f'6 KHỐI CHUYÊN NGÀNH: {dom.get("blocks")}',
-            "\n=== BẢN BÓC BĂNG GỐC ===\n" + transcript[:30000]
+            "\n=== BẢN BÓC BĂNG GỐC ===\n" + transcript[:30000],
         ])
         ok_ai, md_10, mod_used = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=8192)
         if not ok_ai:
             return False, "", f"Lỗi AI 10 Khối: {md_10}"
 
+        on_stage("💾 Lưu hồ sơ vào Drive")
         sv = call_gas("push10Block", {
             "platform": "TIKTOK" if is_tiktok(vurl) else "YOUTUBE",
             "title": vtitle, "srcUrl": vurl, "channelName": ch, "domainCode": domain_code,
             "modelUsed": mod_used, "reportMd": md_10, "transcript": transcript[:25000],
-            "driveMediaUrl": drive_mp4_url, "channelId": channel_id
+            "driveMediaUrl": drive_mp4_url, "channelId": channel_id,
         }, timeout=75)
         if sv.get("status") == "ok":
             return True, str(sv.get("recordId") or ""), f"OK ({mod_used})"
@@ -476,44 +574,97 @@ def run_task(task: Dict[str, Any]) -> bool:
     cp = task.get("checkpoint") if isinstance(task.get("checkpoint"), dict) else {}
     done_ids = set(cp.get("doneIds") or [])
 
-    set_hb(isBusy=True, activeTaskId=tid, phase=f"🔍 Đang quét danh sách: {url[:45]}...", pct=8)
+    set_hb(isBusy=True, activeTaskId=tid, phase=f"🔍 Đang quét danh sách: {url[:45]}...", pct=5, activeSlots=[], pendingPreview=[], recentResults=[])
     pl_title, pl_ch, entries = probe_entries(url, max_items=40)
     if not entries:
         call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "Không quét được video nào", "errorMsg": "Link trống hoặc bị chặn", "pct": 100})
         return False
 
-    total, done_cnt, err_cnt, last_rec_id = len(entries), 0, 0, ""
-    need_chain = False
+    total = len(entries)
+    todo: List[Tuple[int, Dict[str, Any]]] = []
+    done_cnt = 0
     for idx, e in enumerate(entries, 1):
         if e["id"] in done_ids:
             done_cnt += 1
-            continue
-        if rem_sec() < 260:
-            need_chain = True
-            break
-        pct = min(96, int(10 + ((idx - 1) / max(1, total)) * 86))
-        stage = f"🎬 ({idx}/{total}) {e['title'][:42]}..."
-        set_hb(isBusy=True, activeTaskId=tid, phase=stage, pct=pct, doneItems=done_cnt, totalItems=total)
-        call_gas("updateTask", {"taskId": tid, "title": pl_title, "stage": stage, "pct": pct, "doneItems": done_cnt, "totalItems": total})
-        ok, rec_id, info = process_one_video(e, dom, save_mp4, ch_id)
-        if ok:
-            done_ids.add(e["id"])
-            done_cnt += 1
-            last_rec_id = rec_id or last_rec_id
-            log(f"[OK {done_cnt}/{total}] {e['title'][:45]} -> {info}")
         else:
-            err_cnt += 1
-            log(f"[ERR {idx}/{total}] {e['title'][:45]} -> {info}")
-        cp["doneIds"] = list(done_ids)[-400:]
-        call_gas("updateTask", {"taskId": tid, "stage": f"Xong {done_cnt}/{total} (lỗi {err_cnt})", "pct": min(98, int((done_cnt / max(1, total)) * 100)), "doneItems": done_cnt, "totalItems": total, "checkpoint": cp, "resultRecId": last_rec_id})
+            todo.append((idx, e))
+
+    err_cnt, last_rec_id, last_err_msg = 0, "", ""
+    need_chain = False
+    active_map: Dict[int, Dict[str, Any]] = {}
+    recent_res: List[Dict[str, Any]] = []
+    next_ptr = 0
+
+    def sync_board(push_sheet: bool = False) -> None:
+        finished = done_cnt + err_cnt
+        pct = min(98, int(5 + (finished / max(1, total)) * 93))
+        slots = [dict(v) for _, v in sorted(active_map.items())]
+        pend = [{"idx": idx2, "title": e2["title"][:55]} for idx2, e2 in todo[next_ptr:next_ptr + 8]]
+        ph = f"⚡ Song song {len(slots)} luồng · Xong {done_cnt}/{total}" + (f" (lỗi {err_cnt})" if err_cnt else "")
+        set_hb(isBusy=True, activeTaskId=tid, phase=ph, pct=pct, doneItems=done_cnt, totalItems=total, errItems=err_cnt,
+               activeSlots=slots, pendingPreview=pend, recentResults=recent_res[:12])
+        if push_sheet:
+            cp["doneIds"] = list(done_ids)[-400:]
+            call_gas("updateTask", {
+                "taskId": tid, "title": pl_title, "stage": ph, "pct": pct,
+                "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
+                "resultRecId": last_rec_id, "errorMsg": last_err_msg if err_cnt else ""
+            })
+
+    def worker_fn(slot_id: int) -> None:
+        nonlocal next_ptr, done_cnt, err_cnt, last_rec_id, last_err_msg, need_chain
+        while True:
+            with TASK_LOCK:
+                if rem_sec() < 260:
+                    need_chain = True
+                    return
+                if next_ptr >= len(todo):
+                    return
+                idx, entry = todo[next_ptr]
+                next_ptr += 1
+                active_map[slot_id] = {"slot": slot_id, "idx": idx, "total": total, "title": entry["title"][:58], "stage": "🚀 Khởi chạy", "startedAt": int(time.time())}
+                sync_board(False)
+
+            def on_stage(st_txt: str) -> None:
+                with TASK_LOCK:
+                    if slot_id in active_map:
+                        active_map[slot_id]["stage"] = st_txt
+                    sync_board(False)
+
+            ok, rec_id, info = process_one_video(entry, dom, save_mp4, ch_id, on_stage)
+            with TASK_LOCK:
+                active_map.pop(slot_id, None)
+                if ok:
+                    done_ids.add(entry["id"])
+                    done_cnt += 1
+                    last_rec_id = rec_id or last_rec_id
+                    recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": True, "info": info, "recId": rec_id})
+                    log(f"[OK {done_cnt}/{total}] #{idx} {entry['title'][:45]} -> {info}")
+                else:
+                    err_cnt += 1
+                    last_err_msg = info
+                    recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": False, "info": info, "recId": ""})
+                    log(f"[ERR #{idx}/{total}] {entry['title'][:45]} -> {info}")
+                sync_board(True)
+
+    with TASK_LOCK:
+        sync_board(True)
+
+    workers_n = min(PARALLEL_WORKERS, max(1, len(todo)))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers_n) as ex:
+        futs = [ex.submit(worker_fn, s) for s in range(1, workers_n + 1)]
+        concurrent.futures.wait(futs)
 
     final_st = "PARTIAL" if need_chain else ("ERROR" if done_cnt == 0 and err_cnt > 0 else "DONE")
+    cp["doneIds"] = list(done_ids)[-400:]
     call_gas("updateTask", {
         "taskId": tid, "status": final_st, "title": pl_title,
         "stage": (f"⏳ Bàn giao phiên kế tiếp ({done_cnt}/{total})" if need_chain else f"✅ Hoàn tất {done_cnt}/{total}" + (f" (lỗi {err_cnt})" if err_cnt else "")),
         "pct": min(95, int((done_cnt / max(1, total)) * 100)) if need_chain else 100,
-        "doneItems": done_cnt, "totalItems": total, "checkpoint": cp, "resultRecId": last_rec_id
+        "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
+        "resultRecId": last_rec_id, "errorMsg": last_err_msg if err_cnt else ""
     })
+    set_hb(activeSlots=[], pendingPreview=[], recentResults=recent_res[:12])
     return need_chain
 
 
@@ -522,9 +673,12 @@ def trigger_self_chain() -> None:
     repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
     if tok and repo:
         try:
-            requests.post(f"https://api.github.com/repos/{repo}/actions/workflows/vam-cloud-worker.yml/dispatches",
-                          headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
-                          json={"ref": "main", "inputs": {"trigger_reason": "self_chain"}}, timeout=20)
+            requests.post(
+                f"https://api.github.com/repos/{repo}/actions/workflows/vam-cloud-worker.yml/dispatches",
+                headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
+                json={"ref": "main", "inputs": {"trigger_reason": "self_chain"}},
+                timeout=20,
+            )
             log("[CHAIN] Da goi phien Cloud ke tiep!")
         except Exception as e:
             log(f"[CHAIN WARN] {e}")
@@ -541,7 +695,7 @@ def main() -> None:
         em = str(pool.get("message") or "")
         log(f"[ERROR] Khong nap duoc key pool: {em}")
         if "NODE_SECRET" in em:
-            log("[HINT] Ban dang dan nham Link /exec cua Gmail phu (VAM_DRIVE_NODE_WORKER) vao GitHub Secret VAM_GAS_EXEC_URL! Hay doi sang Link /exec cua VAM CHINH!")
+            log("[HINT] Ban dang dan nham Link /exec cua Gmail phu vao VAM_GAS_EXEC_URL! Hay doi sang Link /exec cua VAM CHINH!")
         sys.exit(1)
     GEMINI_KEYS = pool.get("geminiKeys") or []
     GROQ_API_KEY = GROQ_API_KEY or str(pool.get("groqKey") or "")
@@ -554,7 +708,8 @@ def main() -> None:
             COOKIE_PATH = cp
         except Exception:
             pass
-    log(f"=== VAM CLOUD WORKER v4.4 ONLINE | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} ===")
+    discover_live_models()
+    log(f"=== VAM CLOUD WORKER v4.8.6 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
@@ -566,12 +721,11 @@ def main() -> None:
                     need_chain = True
                     break
                 continue
-            # Warm standby 90s de don link moi trong 3s
             if WARM_STANDBY_SEC > 0 and rem_sec() > 300:
                 until = time.time() + WARM_STANDBY_SEC
                 got_new = False
                 while time.time() < until and rem_sec() > 260:
-                    set_hb(isBusy=False, isWarmStandby=True, activeTaskId="", phase=f"🔥 Trực nóng ({int(until - time.time())}s) — thêm link sẽ chạy ngay!", pct=100)
+                    set_hb(isBusy=False, isWarmStandby=True, activeTaskId="", phase=f"🔥 Trực nóng ({int(until - time.time())}s) — thêm link sẽ chạy ngay!", pct=100, activeSlots=[])
                     cl2 = call_gas("claimNext")
                     if cl2.get("claimed") and cl2.get("task"):
                         set_hb(isWarmStandby=False)
@@ -585,7 +739,7 @@ def main() -> None:
             else:
                 break
     finally:
-        set_hb(isBusy=False, isWarmStandby=False, activeTaskId="", phase="Đã hoàn tất phiên Cloud!", pct=100)
+        set_hb(isBusy=False, isWarmStandby=False, activeTaskId="", phase="Đã hoàn tất phiên Cloud!", pct=100, activeSlots=[])
         STOP_HB = True
         try:
             call_gas("heartbeat", dict(HB_STATE), timeout=15)

@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v4.8.5 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v4.8.6 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -731,13 +731,32 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 }
 .ta { resize: vertical; line-height: 1.5; display: block; }
 .ta:focus, .sel:focus { outline: none; border-color: var(--primary); }
+/* v4.8.6: ULTRA-PROMINENT CLONED HERO PILL + DEDICATED CLONED SOURCE + 3-SLOT PARALLEL BOARD */
+.fb-drv-pill.is-cloned-hero {
+  background: linear-gradient(90deg, #15803d, #16a34a) !important; color: #fff !important;
+  border: 2px solid #14532d !important; padding: 5px 13px !important; font-size: 12px !important;
+  box-shadow: 0 3px 10px rgba(22,163,74,0.34); letter-spacing: 0.2px;
+}
+.fb-drv-pill.is-cloned-hero:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.src-cloned-card { border: 2px solid #15803d !important; background: linear-gradient(90deg, #dcfce7, #bbf7d0) !important; color: #14532d !important; }
+.src-cloned-card.active { background: #15803d !important; color: #fff !important; }
+.nw-slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+@media (max-width: 780px) { .nw-slots-grid { grid-template-columns: 1fr; } }
+.nw-slot-card { padding: 8px 9px; border-radius: 9px; border: 2px solid #86efac; background: #f0fdf4; }
+.nw-slot-card.is-stt { border-color: #f59e0b; background: #fffbeb; }
+.nw-slot-card.is-ai { border-color: #a855f7; background: #faf5ff; }
+.nw-slot-card.is-save { border-color: #2563eb; background: #eff6ff; }
+.nw-stage-pill { font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 99px; background: #16a34a; color: #fff; }
+.nw-stage-pill.is-stt { background: #d97706; }
+.nw-stage-pill.is-ai { background: #7c3aed; }
+.nw-stage-pill.is-save { background: #2563eb; }
 
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.5</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v4.8.6</button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamActBtn" class="act-btn" data-act="openActLog" title="Nhật ký hoạt động & kết quả Clone">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="openLogModal" title="Nhật ký lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="goTab" data-val="tech" title="Khu Kỹ Thuật & Cẩm Nang A-Z">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -754,8 +773,8 @@ body.dark .act-log-item.is-err { background: #450a0a; }
 
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261216-VAM-V4.8.5',
-  VERSION: 'v4.8.5',
+  BUILD_ID: 'BLD-20261216-VAM-V4.8.6',
+  VERSION: 'v4.8.6',
   RELEASE_DATE: '16/12/2026',
   PHASE_LABEL: 'v4.8.1 FINAL ALL-IN-ONE — Drive API v3 Xuyên 12 Tầng Shortcut, Pre-Scan 🔎, B2 MedFlow 4 Tab + Auto-Router & Batch Mổ AI',
   WHATS_NEW: [
@@ -2249,46 +2268,51 @@ function buildDriveStatusLookup_() {
 }
 
 function renderFbDriveBadgeHtml_(r, lks, lookup) {
-  var hitItems = [], seen = {};
-  var pushIt = function (it) { if (it && !seen[it.id]) { seen[it.id] = true; hitItems.push(it); } };
-  (lookup.byRecId[r.id] || []).forEach(pushIt);
-  var rawDrvLinks = [];
-  (lks || []).forEach(function (u) {
-    if (/drive\.google\.com|docs\.google\.com/i.test(u) && !/thumbnail\?id=|\/forms\//i.test(u)) {
-      rawDrvLinks.push(u);
-      var did = (typeof extractDriveId_ === 'function') ? extractDriveId_(u) : '';
-      if (did && lookup.bySrcId[did]) pushIt(lookup.bySrcId[did]);
+  var drvLinks = (lks || []).filter(function (u) { return /drive\.google\.com|docs\.google\.com/i.test(u) && !/thumbnail\?id=|\/forms\//i.test(u); });
+  var totalDrv = drvLinks.length, clonedList = [], pendingLinks = [], privItems = [], ovItems = [], fbItems = [];
+  var seenIds = {};
+  drvLinks.forEach(function (u) {
+    var did = (typeof extractDriveId_ === 'function') ? extractDriveId_(u) : '';
+    var hit = did && lookup.bySrcId[did];
+    if (hit) {
+      seenIds[hit.id] = true;
+      if (hit.status === 'CLONED' || hit.status === 'MANUAL_DONE') clonedList.push(hit);
+      else if (hit.status === 'LOCKED' || hit.status === 'REQUESTED' || hit.status === 'ERROR') privItems.push(hit);
+      else if (hit.status === 'OVERSIZE') ovItems.push(hit);
+      else pendingLinks.push({ url: u, hit: hit });
+    } else {
+      pendingLinks.push({ url: u, hit: null });
     }
   });
-  var hasFbFile = /facebook\.com\/download\/|lookaside\.fbsbx\.com\/file\//i.test((r.srcUrl || '') + ' ' + (r.summary || ''));
+  (lookup.byRecId[r.id] || []).forEach(function (it) {
+    if (seenIds[it.id]) return;
+    if (it.status === 'CLONED' || it.status === 'MANUAL_DONE') clonedList.push(it);
+    else if (it.status === 'LOCKED' || it.status === 'REQUESTED' || it.status === 'ERROR') privItems.push(it);
+    else if (it.status === 'OVERSIZE') ovItems.push(it);
+    else if (it.status === 'FB_FILE') fbItems.push(it);
+  });
+  var hasFbFile = fbItems.length > 0 || /facebook\.com\/download\/|lookaside\.fbsbx\.com\/file\//i.test((r.srcUrl || '') + ' ' + (r.summary || ''));
 
   var out = [];
-  var clonedIt = hitItems.find(function (x) { return x.status === 'CLONED' || x.status === 'MANUAL_DONE'; });
-  var privIt = hitItems.find(function (x) { return x.status === 'LOCKED' || x.status === 'REQUESTED' || x.status === 'ERROR'; });
-  var ovIt = hitItems.find(function (x) { return x.status === 'OVERSIZE'; });
-  var fbIt = hitItems.find(function (x) { return x.status === 'FB_FILE'; });
-  var qIt = hitItems.find(function (x) { return x.status === 'QUEUED'; });
-
-  if (clonedIt) {
-    var dUrl = clonedIt.clonedFolderUrl || clonedIt.clonedUrl || '';
-    var dTag = clonedIt.driveLabel ? clonedIt.driveLabel.split(' ')[0] : 'Drive';
+  if (clonedList.length > 0) {
+    var c0 = clonedList[0], dUrl = c0.clonedFolderUrl || c0.clonedUrl || '', dTag = c0.driveLabel ? c0.driveLabel.split(' ')[0] : '#1';
+    var ratioTxt = totalDrv > 1 ? (' ' + clonedList.length + '/' + totalDrv + ' LINK') : '';
+    var allDone = pendingLinks.length === 0 && privItems.length === 0;
+    var lbl = allDone ? ('✅ ĐÃ CLONE XONG' + ratioTxt + ' (' + dTag + ') · 📂 Mở Drive ↗') : ('✅ ĐÃ CLONE' + ratioTxt + ' (' + dTag + ') ↗');
     out.push(dUrl
-      ? '<a href="' + escapeHtml(dUrl) + '" target="_blank" rel="noopener" class="fb-drv-pill is-cloned" title="Bấm mở thẳng bản copy vĩnh viễn trên Drive của bạn">✅ ĐÃ CLONE (' + escapeHtml(dTag) + ') ↗</a>'
-      : '<button class="fb-drv-pill is-cloned" data-act="clnJumpTab" data-val="done">✅ ĐÃ CLONE (' + escapeHtml(dTag) + ')</button>');
+      ? '<a href="' + escapeHtml(dUrl) + '" target="_blank" rel="noopener" class="fb-drv-pill is-cloned-hero">' + escapeHtml(lbl) + '</a>'
+      : '<button class="fb-drv-pill is-cloned-hero" data-act="clnJumpTab" data-val="done">' + escapeHtml(lbl) + '</button>');
   }
-  if (privIt) {
-    out.push('<button class="fb-drv-pill is-priv" data-act="clnJumpTab" data-val="private" title="Bấm mở danh sách Private để xin quyền/re-check">🔒 DRIVE PRIVATE</button>');
+  if (pendingLinks.length > 0) {
+    var p0 = pendingLinks[0];
+    var pLbl = clonedList.length > 0
+      ? ('⏳ CÒN ' + pendingLinks.length + ' LINK CHƯA CLONE — ☁️ Clone Nốt Ngay')
+      : (p0.hit ? '⏳ ĐANG CHỜ PENDING — ▶ Chạy Clone Ngay' : '⚠️ CÓ LINK DRIVE — ☁️ Clone Ngay');
+    out.push('<button class="fb-drv-pill is-warn" data-act="clnInlineDriveUrl" data-url="' + escapeHtml(p0.url) + '" data-title="' + escapeHtml(r.title || '') + '" data-rec="' + escapeHtml(r.id) + '">' + escapeHtml(pLbl) + '</button>');
   }
-  if (ovIt) {
-    out.push('<button class="fb-drv-pill is-ov" data-act="clnJumpTab" data-val="heavy">🐘 DRIVE &gt;1.8GB</button>');
-  }
-  if ((qIt || (rawDrvLinks.length > 0 && !clonedIt && !privIt && !ovIt))) {
-    var firstU = (qIt && qIt.srcUrl) || rawDrvLinks[0] || '';
-    out.push('<button class="fb-drv-pill is-warn" data-act="clnInlineDriveUrl" data-url="' + escapeHtml(firstU) + '" data-title="' + escapeHtml(r.title || '') + '" data-rec="' + escapeHtml(r.id) + '" title="Bài có link Google Drive — bấm để Clone ngay về Drive của bạn">⚠️ CÓ LINK DRIVE — ☁️ Clone Ngay</button>');
-  }
-  if (fbIt || hasFbFile) {
-    out.push('<button class="fb-drv-pill is-fbfile" data-act="clnJumpTab" data-val="heavy">📎 CÓ FILE FB ĐÍNH KÈM</button>');
-  }
+  if (privItems.length > 0) out.push('<button class="fb-drv-pill is-priv" data-act="clnJumpTab" data-val="private">🔒 DRIVE PRIVATE (' + privItems.length + ')</button>');
+  if (ovItems.length > 0) out.push('<button class="fb-drv-pill is-ov" data-act="clnJumpTab" data-val="heavy">🐘 DRIVE &gt;1.8GB</button>');
+  if (hasFbFile) out.push('<button class="fb-drv-pill is-fbfile" data-act="clnJumpTab" data-val="heavy">📎 CÓ FILE FB ĐÍNH KÈM</button>');
   return out.length ? ('<div class="fb-drv-strip">' + out.join('') + '</div>') : '';
 }
 
@@ -2807,7 +2831,8 @@ async function handleCloneClick(act, el) {
     }
     if (!isForce && typeof checkDriveDupBeforeClone_ === 'function') {
       var dupHit = checkDriveDupBeforeClone_(u);
-      if (dupHit) { openDriveDupAlertModal_(dupHit, u, tit, recId); return true; }
+      if (dupHit && (dupHit.status === 'QUEUED' || dupHit.status === 'PAUSED_24H')) { VamCloneRunner.startFromCloneIds([dupHit.id]); return true; }
+      if (dupHit && (dupHit.status === 'CLONED' || dupHit.status === 'MANUAL_DONE')) { openDriveDupAlertModal_(dupHit, u, tit, recId); return true; }
     }
     VamBusy.start('📥 Đang đưa link vào Hàng Đợi & kích hoạt thanh tiến trình thật...', 4);
     try {
@@ -4782,7 +4807,7 @@ async function handleExpiryClick(act, el) {
 
 
 // =========================================================================
-// FILE: vam_channels_ui.js | VAM CLOUD PRO v4.5.3 (BLD-20261216-VAM-V4.5.3)
+// FILE: vam_channels_ui.js | VAM CLOUD PRO v4.8.6 (BLD-20261216-VAM-V4.8.6)
 // MO TA: 1. Tab 📡 Kenh Theo Doi & Chay Xuyen Dem Tat May trong 🟩 Buoc 1.
 //        2. Tab 🌙 Cloud Worker trong ⚙️ Ky Thuat (GH Token, Repo, Groq, Cookie).
 //        3. Thanh Tien Trinh Cloud sieu mong (#vamNightBar) dong bo PC <-> Mobile.
@@ -4822,7 +4847,7 @@ function scheduleNightAutoPoll_() {
   var ns = VamState.nightState; if (!ns) return;
   var active = (ns.heartbeat && ns.heartbeat.online && (ns.heartbeat.isBusy || ns.heartbeat.isWarmStandby)) ||
     (ns.queue || []).some(function (q) { return q.status === 'PROCESSING' || q.status === 'PENDING' || q.status === 'PARTIAL'; });
-  if (active) _vamNightPollTid = setTimeout(function () { loadNightState(true); }, 18000);
+  if (active) _vamNightPollTid = setTimeout(function () { loadNightState(true); }, 8000);
 }
 
 function renderNightMiniBar_() {
@@ -4843,6 +4868,38 @@ function renderNightMiniBar_() {
       '<span class="cln-mini-txt" data-act="openNightChannels">' + escapeHtml(txt) + '</span>' +
       '<div class="cln-mini-btns"><button class="cln-mbtn" data-act="ngReload">🔄</button><button class="cln-mbtn" data-act="openNightChannels">Xem</button></div>' +
     '</div><div class="cln-mini-track"><div class="cln-mini-fill" style="width:' + Math.max(5, pct) + '%;background:#a855f7;"></div></div>';
+}
+
+
+function renderNightLiveBoardHtml_(hb) {
+  if (!hb) return '';
+  var slots = Array.isArray(hb.activeSlots) ? hb.activeSlots : [];
+  var pend = Array.isArray(hb.pendingPreview) ? hb.pendingPreview : [];
+  var recs = Array.isArray(hb.recentResults) ? hb.recentResults : [];
+  if (!slots.length && !pend.length && !recs.length) return '';
+
+  var slotsHtml = slots.length ? ('<div style="margin-bottom:8px;"><div style="font-size:11.5px;font-weight:900;color:#15803d;margin-bottom:5px;">🔥 ĐANG XỬ LÝ SONG SONG (' + slots.length + '/3 LUỒNG — 0 OVERLAP):</div>' +
+    '<div class="nw-slots-grid">' + slots.map(function (s) {
+      var stg = String(s.stage || 'Đang chạy');
+      var cls = /AI|10 Khối/i.test(stg) ? 'is-ai' : (/Bóc băng|Whisper|OCR/i.test(stg) ? 'is-stt' : (/Lưu/i.test(stg) ? 'is-save' : 'is-dl'));
+      return '<div class="nw-slot-card ' + cls + '">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;"><span class="badge b-ok">Luồng #' + s.slot + ' · #' + s.idx + '/' + (s.total || '?') + '</span><span class="nw-stage-pill ' + cls + '">' + escapeHtml(stg) + '</span></div>' +
+        '<div style="font-weight:800;font-size:12px;margin-top:4px;line-height:1.35;">' + escapeHtml(s.title || '') + '</div></div>';
+    }).join('') + '</div></div>') : '';
+
+  var pendHtml = pend.length ? ('<div style="margin-bottom:8px;"><div style="font-size:11.5px;font-weight:900;color:#b45309;margin-bottom:4px;">⏳ ĐANG CHỜ TIẾP THEO (PENDING):</div>' +
+    '<div style="display:flex;gap:5px;flex-wrap:wrap;">' + pend.map(function (p) {
+      return '<span class="badge" style="background:var(--surface-alt);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + p.idx + ' ' + escapeHtml(p.title || '') + '</span>';
+    }).join('') + '</div></div>') : '';
+
+  var resHtml = recs.length ? ('<div><div style="font-size:11.5px;font-weight:900;color:var(--ink);margin-bottom:4px;">📋 KẾT QUẢ CHI TIẾT TỪNG VIDEO (' + recs.length + ' gần nhất):</div>' +
+    recs.slice(0, 8).map(function (r) {
+      return '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 8px;border-radius:7px;margin-bottom:4px;font-size:11.5px;background:' + (r.ok ? '#f0fdf4' : '#fef2f2') + ';border:1px solid ' + (r.ok ? '#86efac' : '#fca5a5') + ';">' +
+        '<div style="flex:1;min-width:160px;"><b>' + (r.ok ? '✅' : '❌') + ' #' + r.idx + ' ' + escapeHtml(r.title || '') + '</b><div style="font-size:11px;color:' + (r.ok ? '#166534' : '#b91c1c') + ';">' + escapeHtml(r.info || '') + '</div></div>' +
+        (r.recId ? '<button class="btn btn-sm btn-green" style="min-height:24px;padding:2px 8px;" data-act="openRecord" data-id="' + escapeHtml(r.recId) + '">📖 Mở 10 Khối</button>' : '') + '</div>';
+    }).join('') + '</div>') : '';
+
+  return '<div class="card" style="padding:10px 11px;margin-bottom:9px;border:2px solid #7c3aed;background:var(--surface);">' + slotsHtml + pendHtml + resHtml + '</div>';
 }
 
 function renderChannelsNightView_() {
@@ -4915,7 +4972,7 @@ function renderChannelsNightView_() {
       '</div></div>';
   }).join('') || '<div style="font-size:12.5px;color:var(--muted);text-align:center;padding:14px;">Chưa gắn kênh nào. Dán link YouTube / TikTok / FB Page / Group ở hộp phía trên rồi bấm <b>📡 Lưu Kênh Theo Dõi</b>!</div>';
 
-  return addBox + hbCard +
+  return addBox + hbCard + renderNightLiveBoardHtml_(hb) +
     '<div class="card card-b2" style="padding:10px;"><div class="card-title"><span>🌙 Hàng Đợi Chạy Xuyên Đêm (' + q.length + ' tác vụ · Đồng bộ PC ↔ Mobile)</span></div>' + qRows + '</div>' +
     '<div class="card card-b1" style="padding:10px;"><div class="card-title"><span>📡 Danh Sách Kênh Đang Theo Dõi (' + chs.length + ' kênh)</span></div>' + chRows + '</div>';
 }
@@ -5549,7 +5606,6 @@ async function handleRadarSyncClick(act, el) {
 //           - Cot Phai: Danh sach bai dung Nguon do -> bam tung bai mo chi tiet ngay!
 //        2. Video Radar Da Nen Tang (Hop Cho Video tu FB, Phat 16:9 tai cho, AI Boc).
 // =========================================================================
-
 var FB_KIND_META = [
   { k: 'ALL',      lbl: 'Tất cả',   icon: '🌐' },
   { k: 'GROUP_FB', lbl: 'Group FB', icon: '👥' },
@@ -5558,7 +5614,6 @@ var FB_KIND_META = [
   { k: 'FB_SAVED', lbl: 'FB Saved', icon: '🔖' },
   { k: 'THREADS',  lbl: 'Threads',  icon: '🧵' }
 ];
-
 function extractLinksFromText_(text) {
   var m = String(text || '').replace(/(?!^)(https?:\/\/)/gi, ' $1').match(/https?:\/\/[^\s\]\)"'<>]+/gi) || [];
   var out = [], seen = {};
@@ -5568,7 +5623,6 @@ function extractLinksFromText_(text) {
   });
   return out;
 }
-
 function classifyLinkChip_(url) {
   var u = String(url || '').toLowerCase();
   if (u.indexOf('github.com') > -1) return { kind: 'GITHUB', icon: '🐙', cls: 'b-info', lbl: 'GitHub' };
@@ -5578,31 +5632,26 @@ function classifyLinkChip_(url) {
   if (u.indexOf('facebook.com') > -1 || u.indexOf('fb.com') > -1) return { kind: 'FB', icon: '📘', cls: 'b-info', lbl: 'FB' };
   return { kind: 'APP', icon: '📱', cls: 'b-purp', lbl: 'App/Web' };
 }
-
 function parseYouTubeId_(url) {
   var m = String(url || '').match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_\-]{11})/i);
   return m ? m[1] : '';
 }
-
 function getAllFbRecords_() {
   return VamState.records.filter(function (r) {
     return r.status !== 'TRASHED' && (r.drawerId === 'DRW_FB' || r.srcType === 'FACEBOOK' || (r.srcUrl && /facebook\.com|fb\.com|threads\.net/i.test(r.srcUrl)));
   });
 }
-
 function getAllVideoRecords_() {
   return VamState.records.filter(function (r) {
     return r.status !== 'TRASHED' && (r.drawerId === 'DRW_YT' || r.srcType === 'VIDEO' || (r.srcUrl && /youtube\.com|youtu\.be|tiktok\.com|fb\.watch/i.test(r.srcUrl)));
   });
 }
-
 // PHAN LOAI NGUON FB CHUAN 1-1 VOI WATCHLIST (TACH TEN TAC GIA TRONG NGOAC, KHONG DAY NHAM FB SAVED SANG GROUP FB!)
 function classifyFbSource_(rec) {
   var meta = (rec && rec.meta) || {};
   var rawName = String(meta.srcName || '').trim();
   var kind = String(meta.srcKind || '').trim().toUpperCase();
   var ignoreTok = /^(vam-cu|tab1-hay|fb-radar|thu-hoach|facebook|facebook_saved|facebook_page|fb_saved|fanpage|group|profile|threads|cat_\d+|p\d+_[a-z]+|social)$/i;
-
   if (!rawName) {
     var toks = String(rec.tags || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
     for (var i = 0; i < toks.length; i++) {
@@ -5612,7 +5661,6 @@ function classifyFbSource_(rec) {
   // Loai bo ten tac gia trong ngoac "(Ten Tac Gia)"
   var name = rawName.replace(/\s*\([^()]{1,70}\)\s*$/, '').trim();
   var nl = stripVN(name), tagsL = stripVN(rec.tags || '');
-
   // 1. Uu tien tuyet doi FB SAVED (3 bo suu tap: repo, vibecode, ai app) — khong bao gio day nham sang Group FB!
   if (kind === 'FB_SAVED' || /^fb\s*saved\s*:/i.test(name) || nl === 'repo' || nl === 'vibecode' || nl === 'ai app' || nl === 'ai_app' || tagsL.indexOf('fb saved:') > -1) {
     kind = 'FB_SAVED';
@@ -5637,11 +5685,9 @@ function classifyFbSource_(rec) {
     else if (nl.indexOf('profile') > -1) kind = 'PROFILE';
     else kind = 'FANPAGE';
   }
-
   var kMeta = FB_KIND_META.find(function (x) { return x.k === kind; }) || FB_KIND_META[2];
   return { kind: kind, kindLabel: kMeta.lbl, icon: kMeta.icon, name: name, author: String(meta.author || ''), key: kind + '::' + name };
 }
-
 function getPostCleanLinks_(r) {
   var raw = (r && r.meta && Array.isArray(r.meta.links) && r.meta.links.length) ? r.meta.links : extractLinksFromText_((r.srcUrl || '') + ' ' + (r.summary || ''));
   var out = [], seen = {};
@@ -5675,7 +5721,6 @@ function buildFbSourceDirectory_(fbRecs) {
   list.forEach(function (s) { if (s.kind !== 'OTHER') kindCounts.ALL++; if (kindCounts[s.kind] !== undefined) kindCounts[s.kind]++; });
   return { list: list, kindCounts: kindCounts, byKey: byKey };
 }
-
 function collectFbVideoQueue_() {
   var existingUrls = {};
   getAllVideoRecords_().forEach(function (v) { if (v.srcUrl) existingUrls[v.srcUrl.toLowerCase().replace(/\/+$/, '')] = true; });
@@ -5692,13 +5737,11 @@ function collectFbVideoQueue_() {
   });
   return queue;
 }
-
 // 1. SOCIAL RADAR FB — MASTER-DETAIL 2 COT (TRUC QUAN, PHAN LOAI 5 NHOM NGUON!)
 function renderSocialRadarView_() {
   var fbAll = getAllFbRecords_(), dir = buildFbSourceDirectory_(fbAll);
   var selKind = VamState.radFbKind || 'ALL', selSrc = VamState.radFbSrc || 'ALL';
   var fMode = VamState.radFbFilt || 'ALL', q = stripVN(VamState.radFbSearch || '').trim();
-
   // Cot Trai: 1. Nguon Theo Doi (nhom theo 5 loai: Group FB, Fanpage, Profile, FB Saved, Threads)
   var visSources = dir.list.filter(function (s) { return selKind === 'ALL' || s.kind === selKind; });
   var groupedHtml = '';
@@ -5716,7 +5759,6 @@ function renderSocialRadarView_() {
       }).join('');
   });
   if (!groupedHtml) groupedHtml = '<div style="font-size:12px;color:var(--muted);padding:12px;text-align:center;">Chưa có nguồn nào trong nhóm này.</div>';
-
   var leftCol = '<div class="md-left"><div class="card card-b1" style="padding:11px;">' +
     '<div class="card-title"><span>📡 1. Nguồn Theo Dõi (' + dir.kindCounts.ALL + ')</span><button class="btn btn-sm btn-green" data-act="radAddSrcModal">+ Thêm</button></div>' +
     '<div class="src-tabs-wrap">' + FB_KIND_META.map(function (m) {
@@ -5725,17 +5767,33 @@ function renderSocialRadarView_() {
     '<button class="src-card ' + (selSrc === 'ALL' ? 'active' : '') + '" data-act="radPickSrc" data-src="ALL">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;"><b>🌐 Xem Tất Cả Nguồn</b><span class="badge b-ok">' + fbAll.length + ' bài</span></div></button>' +
     (function () {
+      var lkD = (typeof buildDriveStatusLookup_ === 'function') ? buildDriveStatusLookup_() : { bySrcId: {}, byRecId: {} };
+      var isPostCloned = function (r) {
+        if ((lkD.byRecId[r.id] || []).some(function (x) { return x.status === 'CLONED' || x.status === 'MANUAL_DONE'; })) return true;
+        return getPostCleanLinks_(r).some(function (u) {
+          var did = (typeof extractDriveId_ === 'function') ? extractDriveId_(u) : '';
+          var h = did && lkD.bySrcId[did];
+          return h && (h.status === 'CLONED' || h.status === 'MANUAL_DONE');
+        });
+      };
       var drvTot = fbAll.filter(function (r) { return getPostCleanLinks_(r).some(function (u) { return classifyLinkChip_(u).kind === 'DRIVE'; }); }).length;
+      var clnTot = fbAll.filter(isPostCloned).length;
       return '<button class="src-card src-drive-card ' + (selSrc === 'ONLY_DRIVE' ? 'active' : '') + '" data-act="radPickSrc" data-src="ONLY_DRIVE">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;"><b>📂 DRIVE</b><span class="badge b-ok">☁️ ' + drvTot + ' bài</span></div></button>';
+        '<div style="display:flex;justify-content:space-between;align-items:center;"><b>📂 DRIVE</b><span class="badge b-ok">☁️ ' + drvTot + ' bài</span></div></button>' +
+        '<button class="src-card src-cloned-card ' + (selSrc === 'ONLY_CLONED' ? 'active' : '') + '" data-act="radPickSrc" data-src="ONLY_CLONED">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;"><b>✅ ĐÃ CLONE DRIVE</b><span class="badge" style="background:#16a34a;color:#fff;">' + clnTot + ' bài</span></div></button>';
     })() +
     groupedHtml + '</div></div>';
-
   // Loc danh sach bai theo Nguon da chon
   var filtered = fbAll.filter(function (r) {
     var s = classifyFbSource_(r);
     var lks0 = getPostCleanLinks_(r);
     if (selSrc === 'ONLY_DRIVE') { if (!lks0.some(function (u) { return classifyLinkChip_(u).kind === 'DRIVE'; })) return false; }
+    else if (selSrc === 'ONLY_CLONED') {
+      var lkC = (typeof buildDriveStatusLookup_ === 'function') ? buildDriveStatusLookup_() : { bySrcId: {}, byRecId: {} };
+      var okC = (lkC.byRecId[r.id] || []).some(function (x) { return x.status === 'CLONED' || x.status === 'MANUAL_DONE'; }) || lks0.some(function (u) { var did = (typeof extractDriveId_ === 'function') ? extractDriveId_(u) : ''; var h = did && lkC.bySrcId[did]; return h && (h.status === 'CLONED' || h.status === 'MANUAL_DONE'); });
+      if (!okC) return false;
+    }
     else { if (selKind !== 'ALL' && s.kind !== selKind) return false; if (selSrc !== 'ALL' && s.key !== selSrc) return false; }
     var lks = getPostCleanLinks_(r);
     var kinds = lks.map(function (u) { return classifyLinkChip_(u).kind; });
@@ -5747,7 +5805,6 @@ function renderSocialRadarView_() {
     if (fMode === 'RAC' && (r.rating || 7) >= 6) return false;
     return !q || stripVN(r.title).indexOf(q) > -1 || stripVN(r.summary).indexOf(q) > -1 || stripVN(r.tags).indexOf(q) > -1;
   });
-
   // Neu dang mo Chi Tiet 1 Bai FB -> hien thi ngay Khung Doc Chi Tiet + nut Quay Lai!
   if (VamState.radDetailRec) {
     var detPanel = '<div class="md-right">' +
@@ -5757,11 +5814,9 @@ function renderSocialRadarView_() {
       (typeof renderDeepRecordReader_ === 'function' ? renderDeepRecordReader_(VamState.radDetailRec, true) : '') + '</div>';
     return '<div class="guide-strip"><span class="guide-step">1️⃣ Chọn Nguồn bên trái</span><span>→</span><span class="guide-step">2️⃣ Đọc chi tiết &amp; bóc link</span><span>→</span><span class="guide-step">3️⃣ Bấm Mổ AI / Lưu Ý Tưởng</span></div><div class="md-split">' + leftCol + detPanel + '</div>';
   }
-
   var curSrcObj = selSrc !== 'ALL' ? dir.byKey[selSrc] : null;
-  var scopeTitle = selSrc === 'ONLY_DRIVE' ? ('📂 DRIVE — Tất Cả Bài Có Link Drive (' + filtered.length + ' bài)') : (curSrcObj ? (curSrcObj.name + ' (' + filtered.length + ' bài)') : ('Tất Cả Bài Viết FB (' + filtered.length + ' bài)'));
+  var scopeTitle = selSrc === 'ONLY_CLONED' ? ('✅ ĐÃ CLONE DRIVE — Đã Lưu Về Ổ Của Bạn (' + filtered.length + ' bài)') : (selSrc === 'ONLY_DRIVE' ? ('📂 DRIVE — Tất Cả Bài Có Link Drive (' + filtered.length + ' bài)') : (curSrcObj ? (curSrcObj.name + ' (' + filtered.length + ' bài)') : ('Tất Cả Bài Viết FB (' + filtered.length + ' bài)')));
   var lim = VamState.radFbLimit || 20;
-
   var drvLookup = (typeof buildDriveStatusLookup_ === 'function') ? buildDriveStatusLookup_() : { bySrcId: {}, byRecId: {} };
   var cards = filtered.slice(0, lim).map(function (r) {
     var s = classifyFbSource_(r);
@@ -5776,11 +5831,10 @@ function renderSocialRadarView_() {
         var hit = did && drvLookup.bySrcId[did];
         if (hit && (hit.status === 'CLONED' || hit.status === 'MANUAL_DONE')) return '<a href="' + escapeHtml(hit.clonedFolderUrl || hit.clonedUrl || u) + '" target="_blank" rel="noopener" class="btn btn-sm btn-green" style="min-height:26px;padding:2px 8px;">✅ Đã Clone ↗</a>';
         if (hit && (hit.status === 'LOCKED' || hit.status === 'ERROR')) return '<button class="btn btn-sm btn-red" style="min-height:26px;padding:2px 8px;" data-act="clnJumpTab" data-val="private">🔒 Private</button>';
-        return '<button class="btn btn-sm btn-green" style="min-height:26px;padding:2px 8px;" data-act="clnInlineDriveUrl" data-url="' + escapeHtml(u) + '" data-title="' + escapeHtml(r.title) + '" data-rec="' + escapeHtml(r.id) + '">☁️ Clone</button>';
+        if (hit && (hit.status === 'QUEUED' || hit.status === 'PAUSED_24H')) return '<button class="btn btn-sm btn-amber" style="min-height:26px;padding:2px 8px;" data-act="clnInlineDriveUrl" data-url="' + escapeHtml(u) + '" data-title="' + escapeHtml(r.title) + '" data-rec="' + escapeHtml(r.id) + '">▶ Chạy Nốt</button>'; return '<button class="btn btn-sm btn-green" style="min-height:26px;padding:2px 8px;" data-act="clnInlineDriveUrl" data-url="' + escapeHtml(u) + '" data-title="' + escapeHtml(r.title) + '" data-rec="' + escapeHtml(r.id) + '">☁️ Clone</button>';
       })() : (c.kind === 'SHORT' ? '<button class="btn btn-sm btn-amber" style="min-height:26px;padding:2px 8px;" data-act="clnUnfurlAndClone" data-url="' + escapeHtml(u) + '" data-title="' + escapeHtml(r.title) + '" data-rec="' + escapeHtml(r.id) + '">🔓 Giải &amp; Clone</button>' : '<button class="btn btn-sm btn-purple" style="min-height:26px;padding:2px 8px;" data-act="radDissectUrl" data-url="' + escapeHtml(u) + '" data-title="' + escapeHtml(r.title) + '">🔬 Mổ</button>')) +
         '<button class="btn btn-sm" style="min-height:26px;padding:2px 7px;" data-act="radCopyUrl" data-url="' + escapeHtml(u) + '">Copy</button></div>';
     }).join('');
-
     var isRadCk = (VamState.radSelIds || []).indexOf(r.id) > -1;
     var radCkHtml = VamState.radSelMode ? '<input type="checkbox" data-chg="radTickPost" data-id="' + escapeHtml(r.id) + '" ' + (isRadCk ? 'checked' : '') + ' style="width:19px;height:19px;flex-shrink:0;">' : '';
     return '<div class="card card-b1" style="padding:12px;' + (isRadCk ? 'background:var(--c-b1-soft);border-color:var(--c-b1);' : '') + '">' +
@@ -5799,9 +5853,7 @@ function renderSocialRadarView_() {
         '<button class="btn btn-sm btn-red" data-act="trashRec" data-id="' + escapeHtml(r.id) + '">🗑️ Xóa</button>' +
       '</div></div>';
   }).join('') || '<div class="card" style="text-align:center;padding:24px;color:var(--muted);">Nguồn hoặc bộ lọc này chưa có bài nào!</div>';
-
   var moreBtn = filtered.length > lim ? '<button class="btn btn-green" style="width:100%;margin-bottom:10px;" data-act="radFbMore">+ Xem thêm 20 bài (' + lim + '/' + filtered.length + ')</button>' : '';
-
   var rightCol = '<div class="md-right"><div class="card card-b1" style="padding:11px;">' +
       '<div class="card-title"><span>📰 2. ' + escapeHtml(scopeTitle) + '</span>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
@@ -5821,11 +5873,9 @@ function renderSocialRadarView_() {
         '</div>' +
         '<button class="btn btn-sm btn-green" ' + (!(VamState.radSelIds || []).length ? 'disabled' : '') + ' data-act="radCloneSelected">☁️ Auto-Clone Drive (' + (VamState.radSelIds || []).length + ' bài)</button>' +
       '</div>') : '') + '</div>' + cards + moreBtn + '</div>';
-
   return (typeof renderRadarLiveBar_ === 'function' ? renderRadarLiveBar_() : '') + '<div class="guide-strip"><span class="guide-step">1️⃣ Bấm chọn Nguồn FB bên trái</span><span>→</span><span class="guide-step">2️⃣ Lọc Bài hay / Có Link</span><span>→</span><span class="guide-step">3️⃣ Bấm từng bài xem chi tiết hoặc đẩy link sang B2 Mổ AI</span></div>' +
     '<div class="md-split">' + leftCol + rightCol + '</div>';
 }
-
 // 2. VIDEO RADAR DA NEN TANG (PHAT TAI CHO + HOP CHO VIDEO TU FB + AI BOC TRI THUC)
 function renderVideoRadarView_() {
   var vids = getAllVideoRecords_(), fbQ = collectFbVideoQueue_();
@@ -5839,14 +5889,12 @@ function renderVideoRadarView_() {
     if (f === 'DONE' && eff !== 'DISSECTED' && eff !== 'REWRITTEN') return false;
     return !q || stripVN(v.title).indexOf(q) > -1 || stripVN(v.summary).indexOf(q) > -1 || stripVN(v.tags).indexOf(q) > -1;
   });
-
   var fbQueueBox = fbQ.length ? ('<div class="card" style="background:#fef2f2;border-color:#dc2626;padding:11px;">' +
     '<div class="card-title" style="color:#b91c1c;"><span>📥 Hộp Chờ Video Tự Gom Từ Bài Facebook (' + fbQ.length + ' video)</span>' +
       '<button class="btn btn-sm btn-red" ' + (VamState.b1Saving ? 'disabled' : '') + ' data-act="radImportFbVids">📥 Nạp Hết Vào Video Radar</button></div>' +
     '<div class="pill-bar" style="margin:0;">' + fbQ.slice(0, 12).map(function (it) {
       return '<a href="' + escapeHtml(it.url) + '" target="_blank" class="pill" style="background:#fff;border-color:#fca5a5;color:#991b1b;">🎬 [' + escapeHtml(it.srcLabel) + '] ' + escapeHtml(it.title.substring(0, 28)) + '</a>';
     }).join('') + '</div></div>') : '';
-
   var playId = VamState.radPlayVidId || '', lim = VamState.radVidLimit || 20;
   var cards = filtered.slice(0, lim).map(function (v) {
     var ytId = parseYouTubeId_(v.srcUrl), isPlaying = (playId === v.id && ytId), isB = VamState.radAiVidId === v.id;
@@ -5866,7 +5914,6 @@ function renderVideoRadarView_() {
         '<button class="btn btn-sm btn-orange" data-act="openSaveIdea" data-rec="' + escapeHtml(v.id) + '" data-name="' + escapeHtml(v.title) + '" data-url="' + escapeHtml(v.srcUrl || '') + '">🧱 Ý Tưởng</button>' +
       '</div></div>';
   }).join('') || '<div class="card" style="text-align:center;padding:24px;color:var(--muted);">Chưa có Video nào trong bộ lọc này!</div>';
-
   var moreBtn = filtered.length > lim ? '<button class="btn btn-green" style="width:100%;margin-bottom:10px;" data-act="radVidMore">+ Xem thêm 20 Video (' + lim + '/' + filtered.length + ')</button>' : '';
   return fbQueueBox +
     '<div class="card card-b1" style="padding:11px;">' +
@@ -5877,7 +5924,6 @@ function renderVideoRadarView_() {
           return '<button class="pill ' + (f === p[0] ? 'active' : '') + '" data-act="radVidFilt" data-val="' + p[0] + '">' + p[1] + '</button>';
         }).join('') + '</div></div>' + cards + moreBtn;
 }
-
 async function handleRadarClick(act, el) {
   if (act === 'radToggleSel') { VamState.radSelMode = !VamState.radSelMode; if (!VamState.radSelMode) VamState.radSelIds = []; renderApp(); return true; }
   if (act === 'radTickAllVis') { VamState.radSelIds = String(el.getAttribute('data-ids') || '').split(',').filter(Boolean); renderApp(); return true; }
@@ -6551,7 +6597,7 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
           '<button class="btn btn-sm btn-red" data-act="ngDelTask" data-id="' + escapeHtml(t.id) + '">🗑️ Xóa</button>' +
         '</div></div>';
     }).join('') || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Trống! Dán link YouTube / TikTok ở Bước 1 phía trên rồi bấm <b>▶ Xếp Hàng &amp; Chạy Xuyên Đêm Ngay</b>.</div>';
-    return fixBar + subTabs + rowsV;
+    return fixBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(ns.heartbeat) : '') + subTabs + rowsV;
   }
 
   // APP / GITHUB / DOC QUEUES
