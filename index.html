@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v7.4 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v7.5 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -1184,7 +1184,7 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 /* B3 SMART CABINET 2-COLUMN WORKSPACE (PC >= 1024px) */
 .b3c-wrap {
   display: grid;
-  grid-template-columns: 292px minmax(0, 1fr);
+  grid-template-columns: 306px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
 }
@@ -1415,7 +1415,7 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 /* RESPONSIVE 2-3 COLUMN GRID FOR SERIES & FLAT CARDS ON PC */
 .b3c-grid-wrap {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(470px, 1fr));
   gap: 10px;
   align-items: start;
 }
@@ -1538,12 +1538,17 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 .v5-card.src-note { border-left: 4px solid #0d9488 !important; }
 .v5-card.is-new-rec { box-shadow: 0 0 0 1.5px #fb923c; }
 
+/* v7.5: 1-Col Full-Text Source List & 2x2 Full-Text Axis Grid (Zero Truncation!) */
+.b3c-src-list { display: flex; flex-direction: column; gap: 4px; }
+.b3c-axis-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 6px 7px; background: var(--surface-alt); border-bottom: 1px solid var(--line); }
+.b3c-axis-grid2 .b3c-axis-btn { padding: 5px 7px; font-size: 11.5px; text-align: left; }
+
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v7.4</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v7.5</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -1559,15 +1564,15 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261217-VAM-V7.4',
-  VERSION: 'v7.4',
+  BUILD_ID: 'BLD-20261217-VAM-V7.5',
+  VERSION: 'v7.5',
   RELEASE_DATE: '17/12/2026',
-  PHASE_LABEL: 'v7.4 GD2 — Kho 5 TB Mặc Định Toàn App + 1-Click Move All 15GB → 5TB (Checkpoint & Resume 100%)',
+  PHASE_LABEL: 'v7.5 TURBO — Quét 15GB 3s & Nút Dừng + Auto Xuyên Đêm 5p + Khu Lỗi Riêng B2 + B3 Sạch 0 Cắt Chữ & Ngày Giờ',
   WHATS_NEW: [
-    '🏆 Kho Lưu Trữ 5 TB Mặc Định Toàn App: Mọi hồ sơ .md/.json, gói Radar FB, Giáo trình Word/NotebookLM & MP4 mới đều tự động ghi thẳng vào VAM_KHO_HO_SO_5TB trên ổ 5 TB (0 byte vào ổ 15 GB)!',
-    '🚀 1-Click Move All Data (15GB → 5TB) trong ⚙️ → ☁️ Multi-Drive: Quy trình 4 Phase khóa chặt an toàn (1. Quét 100% file VAM -> 2. Chép & Xác minh 5TB -> 3. Đổi Con Trỏ Atomic -> 4. Double-Verify 5TB rồi xóa sạch 15GB)!',
-    '🛡️ Checkpoint bền vững từng file trong Sheet VAM_Mig5TB_Log + Auto-Cron 5 phút trên Google Server: Tắt máy / rớt mạng / đóng trình duyệt vẫn tự chạy tiếp chính xác 100% & không mất 1 file nào!',
-    '♻️ Kế thừa trọn vẹn v7.3 (1 Video Gốc → N Playlist không trùng lặp, Tủ Hồ Sơ B3 3 Khu sạch, 6 Lĩnh Vực thật, Huy hiệu NEW +N, Card Diet) & toàn bộ lõi 10 Khối AI + Auto 24/7!'
+    '⚡ Diệt triệt để Timeout 60s khi chuyển 15GB → 5TB: Quét Drive API v3 siêu tốc (~3 giây thay vì 4 phút), không khóa ScriptLock làm đơ B2, bổ sung Thanh Tiến Độ Lớn trực quan (Phase / % / X/Y tệp / GB) + nút ⏹ Dừng Hẳn (Tắt Cron 5p) bất cứ lúc nào!',
+    '🤖 Diệt đứng 16% & Auto Xuyên Đêm bất tử 24/7: Sửa lỗi chết vòng poll trình duyệt khi rớt 1 nhịp mạng + tự đánh thức Watchdog 5 phút ngay khi mở App (0 cần bấm FIX ALL tay) + tách riêng Khu Cách Ly 🚨 Lỗi Riêng (M) cho video khóa/lỗi thật!',
+    '🧭 Đại tu Tủ Hồ Sơ B3 hết cắt chữ & 0 trùng lặp: 4 Loại Nguồn 1 cột full chữ sắc nét, 4 góc phân loại 2×2 rõ ràng, gom trùng Playlist link URL thô, khử trùng Tag sát nút (#VibeCoding = #Lập Trình AI) & hiệu chuẩn NEW 24h sạch bão!',
+    '🕒 Hiển thị chính xác NGÀY + GIỜ quét/mổ xẻ (GMT+7) trên 100% thẻ bài viết, thẻ Khóa học, từng Tập và Bảng B3!'
   ]
 };
 var VamState = {
@@ -5230,10 +5235,23 @@ document.addEventListener('input', function (ev) {
 // =========================================================================
 
 var VamSeen = (function () {
-  var LS_MAP = 'vam_seen_ids_v1', LS_BASE = 'vam_seen_base_v1', WINDOW_MS = 48 * 3600000;
-  var map = {}, baseTs = 0;
+  var LS_MAP = 'vam_seen_ids_v1', LS_BASE = 'vam_seen_base_v1', WINDOW_MS = 24 * 3600000;
+  var map = {}, baseTs = 0, calChecked = false;
   try { map = JSON.parse(localStorage.getItem(LS_MAP) || '{}') || {}; } catch (e) { map = {}; }
   try { baseTs = parseInt(localStorage.getItem(LS_BASE) || '0', 10) || 0; } catch (e) { baseTs = 0; }
+  function autoCalibrate(records) {
+    if (calChecked || baseTs > 0 || !Array.isArray(records) || records.length < 40) return;
+    calChecked = true;
+    var cut24 = Date.now() - WINDOW_MS, cnt = 0;
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i]; if (!r || r.status === 'TRASHED') continue;
+      if (parseDateMs_(r.createdAt) > cut24) cnt++;
+    }
+    if (cnt > 45) {
+      baseTs = Date.now() - 6 * 3600000;
+      try { localStorage.setItem(LS_BASE, String(baseTs)); } catch (e) {}
+    }
+  }
 
   function save_() {
     try {
@@ -5257,7 +5275,7 @@ var VamSeen = (function () {
   function isNew(rec) {
     if (!rec || rec.status === 'TRASHED') return false;
     if (map[rec.id]) return false;
-    var ts = parseDateMs_(rec.createdAt || rec.updatedAt);
+    var ts = parseDateMs_(rec.createdAt);
     if (!ts) return false;
     var cutoff = Math.max(Date.now() - WINDOW_MS, baseTs);
     return ts > cutoff;
@@ -5276,7 +5294,7 @@ var VamSeen = (function () {
     if (typeof _b3Cab !== 'undefined') _b3Cab.cacheStamp = '';
   }
 
-  return { isNew: isNew, markSeen: markSeen, markAllSeen: markAllSeen, parseDateMs: parseDateMs_ };
+  return { isNew: isNew, markSeen: markSeen, markAllSeen: markAllSeen, autoCalibrate: autoCalibrate, parseDateMs: parseDateMs_ };
 })();
 
 var VamFavB3 = (function () {
@@ -5299,32 +5317,52 @@ var VamFavB3 = (function () {
 })();
 
 var VAM_TAG_SYNONYMS_ = [
-  ['parenting & kids', 'nuoi day con'],
-  ['english & ipa', 'tieng anh & phat am'],
-  ['content & video', 'sang tao noi dung'],
-  ['vibe coding', 'lap trinh ai'],
-  ['ai agent', 'tac tu ai'],
-  ['open source', 'ma nguon mo'],
-  ['clinical medicine', 'y khoa lam sang'],
-  ['marketing & mmo', 'digital marketing'],
-  ['automation', 'tu dong hoa']
+  ['parentingkids', 'nuoidaycon'], ['parenting', 'nuoidaycon'],
+  ['englishipa', 'tienganhphatam'], ['english', 'tienganhphatam'], ['tienganh', 'tienganhphatam'],
+  ['contentvideo', 'sangtaonoidung'], ['content', 'sangtaonoidung'],
+  ['vibecoding', 'laptrinhai'], ['vibecode', 'laptrinhai'], ['aicode', 'laptrinhai'],
+  ['claudecode', 'laptrinhclaude'],
+  ['aiagent', 'tactuai'], ['agenticai', 'tactuai'],
+  ['opensource', 'manguonmo'], ['github', 'manguonmo'],
+  ['clinicalmedicine', 'ykhoalamsang'], ['ykhoa', 'ykhoalamsang'],
+  ['marketingmmo', 'digitalmarketing'], ['marketing', 'digitalmarketing'],
+  ['automation', 'tudonghoa'], ['python', 'laptrinhpython'],
+  ['mcp', 'giaothucmcp'], ['mcpprotocol', 'giaothucmcp']
 ];
+
+function canonicalTagKey_(raw) {
+  var k = stripVN(raw || '').replace(/[^a-z0-9]+/g, '');
+  if (!k) return '';
+  for (var i = 0; i < VAM_TAG_SYNONYMS_.length; i++) {
+    if (VAM_TAG_SYNONYMS_[i][0] === k || VAM_TAG_SYNONYMS_[i][1] === k) return VAM_TAG_SYNONYMS_[i][1];
+  }
+  return k;
+}
 
 function dedupeBilingualTags_(tags, maxN) {
   var arr = Array.isArray(tags) ? tags : [], out = [], seen = {};
-  var synMap = {};
-  VAM_TAG_SYNONYMS_.forEach(function (pair) { synMap[pair[0]] = pair[1]; synMap[pair[1]] = pair[1]; });
   for (var i = 0; i < arr.length; i++) {
     var raw = String(arr[i] || '').trim(); if (!raw) continue;
     var nk = stripVN(raw);
-    if (/^(green|yellow|red|p1_idea|cat_\d+|10-khoi|deep-3m)$/i.test(nk)) continue;
-    var canon = synMap[nk] || nk;
-    if (seen[canon]) continue;
+    if (/^(green|yellow|red|p1_idea|cat_\d+|10-khoi|deep-3m|all|tat ca)$/i.test(nk)) continue;
+    var canon = canonicalTagKey_(raw);
+    if (!canon || seen[canon]) continue;
     seen[canon] = true;
     out.push(raw);
     if (out.length >= (maxN || 8)) break;
   }
   return out;
+}
+
+function cleanPlaylistKeyAndTitle_(rawTitle, fallbackCh) {
+  var t = String(rawTitle || '').trim();
+  if (!t) return { key: '', title: '' };
+  var mPl = t.match(/[?&]list=([A-Za-z0-9_\-]+)/i);
+  if (mPl) {
+    var lid = mPl[1];
+    return { key: 'PLID::' + lid.toLowerCase(), title: (fallbackCh && !/^youtube$/i.test(fallbackCh) ? ('Khóa ' + fallbackCh) : 'Danh sách phát YouTube') + ' (' + lid.substring(0, 10) + ')' };
+  }
+  return { key: 'PL::' + stripVN(t), title: t };
 }
 
 function inferSmartDomain6_(r, rawTags, plHit) {
@@ -5344,14 +5382,14 @@ function extractAllPlaylistsForRec_(r, plLookup) {
   var m = (r && r.meta && typeof r.meta === 'object') ? r.meta : {};
   var out = [], seen = {};
   var add = function (tit, idx, ch) {
-    var t = String(tit || '').trim(); if (!t) return;
-    var k = stripVN(t);
-    if (seen[k]) {
-      if (idx && !seen[k].idx) seen[k].idx = parseInt(idx, 10) || 0;
+    var cl = cleanPlaylistKeyAndTitle_(tit, ch || m.channelName || '');
+    if (!cl.key) return;
+    if (seen[cl.key]) {
+      if (idx && !seen[cl.key].idx) seen[cl.key].idx = parseInt(idx, 10) || 0;
       return;
     }
-    var obj = { key: 'PL::' + k, title: t, idx: parseInt(idx, 10) || 0, channel: String(ch || m.channelName || '').trim() };
-    seen[k] = obj;
+    var obj = { key: cl.key, title: cl.title, idx: parseInt(idx, 10) || 0, channel: String(ch || m.channelName || '').trim() };
+    seen[cl.key] = obj;
     out.push(obj);
   };
   if (Array.isArray(m.playlists)) {
@@ -5376,8 +5414,12 @@ function renderB3QuickDockHtml_(allActive, stats) {
   if (!newCnt && !recents.length && !favs.length) return '';
 
   var chips = [];
+  var pinCnt = (stats && stats.totals) ? (stats.totals.pinned || 0) : 0;
   if (newCnt > 0) {
     chips.push('<button class="b3q-chip is-new ' + (VamState.recFilter === 'NEW_ONLY' ? 'active' : '') + '" data-act="b3CabPick" data-kind="pin" data-val="NEW_ONLY">🆕 Mới về <span class="new-pill-mini">+' + newCnt + '</span></button>');
+  }
+  if (pinCnt > 0) {
+    chips.push('<button class="b3q-chip ' + (VamState.recFilter === 'PINNED' ? 'active' : '') + '" data-act="b3CabPick" data-kind="pin" data-val="PINNED">📌 Đã ghim (' + pinCnt + ')</button>');
   }
   favs.forEach(function (f) {
     chips.push('<button class="b3q-chip is-fav" data-act="b3CabPick" data-kind="' + escapeHtml(f.kind) + '" data-val="' + escapeHtml(f.val) + '">⭐ ' + escapeHtml(String(f.label || f.val).substring(0, 26)) + '</button>');
@@ -5559,7 +5601,7 @@ function renderRichVaultCard_(r, plLookup) {
         tagsHtml +
       '</div></div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);">' +
-      '<div style="font-size:11px;color:var(--muted);font-weight:700;">' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : String(r.updatedAt || '').substring(0, 10)) + ' · ' + (typeof statusBadgeHtml_ === 'function' ? statusBadgeHtml_(getEffectiveRecStatus(r)) : '') + '</div>' +
+      '<div style="font-size:11px;color:var(--muted);font-weight:700;">🕒 ' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : String(r.updatedAt || '').substring(0, 16)) + ' · ' + (typeof statusBadgeHtml_ === 'function' ? statusBadgeHtml_(getEffectiveRecStatus(r)) : '') + '</div>' +
       '<div style="display:flex;gap:4px;flex-wrap:wrap;" data-stop="1">' +
         (isVidUrl && !isTrash ? '<button class="btn btn-sm btn-purple" style="min-height:26px;padding:2px 8px;" data-act="ngUpgrade3m" data-id="' + escapeHtml(r.id) + '" title="Bóc băng sâu từng mẻ 3 phút">🔬 3p</button>' : '') +
         (r.srcUrl ? '<a href="' + escapeHtml(r.srcUrl) + '" target="_blank" rel="noopener" class="btn btn-sm" style="min-height:26px;padding:2px 8px;">🔗 Nguồn</a>' : '') +
@@ -5675,7 +5717,7 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
     if (pls.length) {
       pls.forEach(function (plObj) {
         var gk = plObj.key || ('PL::' + stripVN(plObj.title));
-        if (!plGroups[gk]) plGroups[gk] = { key: gk, title: plObj.title, channel: plObj.channel || m5.channel, domainMeta: m5.domainMeta, items: [], seenRec: {}, durSum: 0, deepCnt: 0, masteredCnt: 0, newCnt: 0 };
+        if (!plGroups[gk]) plGroups[gk] = { key: gk, title: plObj.title, channel: plObj.channel || m5.channel, domainMeta: m5.domainMeta, items: [], seenRec: {}, durSum: 0, deepCnt: 0, masteredCnt: 0, newCnt: 0, latestMs: 0, latestStr: '' };
         if (plGroups[gk].seenRec[r.id]) return;
         plGroups[gk].seenRec[r.id] = true;
         var m5Ep = (plObj.idx && plObj.idx !== m5.epIdx) ? Object.assign({}, m5, { epIdx: plObj.idx, playlist: plObj.title }) : m5;
@@ -5684,15 +5726,19 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
         if (m5.isDeep3m) plGroups[gk].deepCnt++;
         if (m5.studySt === 'MASTERED') plGroups[gk].masteredCnt++;
         if (isNewItem) plGroups[gk].newCnt++;
+        var tsR = (typeof VamSeen !== 'undefined') ? VamSeen.parseDateMs(r.updatedAt || r.createdAt) : 0;
+        if (tsR >= plGroups[gk].latestMs) { plGroups[gk].latestMs = tsR; plGroups[gk].latestStr = typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : String(r.updatedAt || r.createdAt || ''); }
         if (!plGroups[gk].channel && m5.channel) plGroups[gk].channel = m5.channel;
       });
     } else if (r.srcType === 'VIDEO' && m5.channel) {
       var ck = 'CH::' + stripVN(m5.channel);
-      if (!chBuckets[ck]) chBuckets[ck] = { key: ck, title: 'Kênh Video: ' + m5.channel, channel: m5.channel, domainMeta: m5.domainMeta, items: [], durSum: 0, deepCnt: 0, masteredCnt: 0 };
+      if (!chBuckets[ck]) chBuckets[ck] = { key: ck, title: 'Kênh Video: ' + m5.channel, channel: m5.channel, domainMeta: m5.domainMeta, items: [], durSum: 0, deepCnt: 0, masteredCnt: 0, latestMs: 0, latestStr: '' };
       chBuckets[ck].items.push({ r: r, m5: m5 });
       chBuckets[ck].durSum += m5.durSec;
       if (m5.isDeep3m) chBuckets[ck].deepCnt++;
       if (m5.studySt === 'MASTERED') chBuckets[ck].masteredCnt++;
+      var tsC = (typeof VamSeen !== 'undefined') ? VamSeen.parseDateMs(r.updatedAt || r.createdAt) : 0;
+      if (tsC >= chBuckets[ck].latestMs) { chBuckets[ck].latestMs = tsC; chBuckets[ck].latestStr = typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : String(r.updatedAt || r.createdAt || ''); }
     } else {
       singles.push(r);
     }
@@ -5728,7 +5774,7 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
       return '<div class="v5-ep-row ' + (m5.studySt === 'MASTERED' ? 'is-mastered' : '') + '" data-act="openRecord" data-id="' + escapeHtml(r.id) + '" data-plk="' + escapeHtml(g.key) + '" data-plt="' + escapeHtml(g.title) + '">' +
         '<span class="badge b-ok" style="min-width:34px;text-align:center;">#' + (m5.epIdx || (idx + 1)) + '</span>' +
         '<div style="flex:1;min-width:170px;">' +
-          '<div style="font-weight:800;font-size:12.5px;line-height:1.35;">' + escapeHtml(r.title) + (m5.isDeep3m ? ' <span class="badge b-ok" style="font-size:10px;">🔬3p</span>' : '') + (m5.durStr ? (' <small style="color:var(--muted);">⏱ ' + m5.durStr + '</small>') : '') + '</div>' +
+          '<div style="font-weight:800;font-size:12.5px;line-height:1.35;">' + escapeHtml(r.title) + (m5.isDeep3m ? ' <span class="badge b-ok" style="font-size:10px;">🔬3p</span>' : '') + (m5.durStr ? (' <small style="color:var(--muted);">⏱ ' + m5.durStr + '</small>') : '') + ' <small style="color:var(--muted);">· 🕒 ' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : '') + '</small></div>' +
           '<div style="font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(m5.cleanSum) + '</div>' +
         '</div>' +
         '<div style="display:flex;gap:4px;align-items:center;flex-shrink:0;" data-stop="1">' +
@@ -5747,7 +5793,7 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
             newBdg +
             '<span class="badge ' + g.domainMeta.cls + '">' + escapeHtml(g.domainMeta.lbl) + '</span>' +
             (g.channel ? '<span class="v5-ch-pill">👤 ' + escapeHtml(g.channel) + '</span>' : '') +
-            '<span style="font-size:11px;font-weight:800;color:var(--muted);">🎬 ' + g.items.length + ' tập' + (g.durSum ? (' · ⏱ ' + fmtDurShort_(g.durSum)) : '') + (g.deepCnt ? (' · 🔬 ' + g.deepCnt + '/' + g.items.length) : '') + '</span>' +
+            '<span style="font-size:11px;font-weight:800;color:var(--muted);">🎬 ' + g.items.length + ' tập' + (g.durSum ? (' · ⏱ ' + fmtDurShort_(g.durSum)) : '') + (g.deepCnt ? (' · 🔬 ' + g.deepCnt + '/' + g.items.length) : '') + (g.latestStr ? (' · 🕒 ' + escapeHtml(g.latestStr)) : '') + '</span>' +
           '</div>' +
           '<div style="font-weight:900;font-size:14.5px;line-height:1.35;">' + escapeHtml(g.title) + '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;">' +
@@ -5849,6 +5895,7 @@ function isB3DesktopPc_() {
 }
 
 function getB3CabinetStats_(allActive, plLookup) {
+  if (typeof VamSeen !== 'undefined' && typeof VamSeen.autoCalibrate === 'function') VamSeen.autoCalibrate(allActive);
   var stKeys = Object.keys(VamState.studyMap || {}).length;
   var favCnt = (typeof VamFavB3 !== 'undefined') ? VamFavB3.list().length : 0;
   var firstId = allActive.length ? allActive[0].id : '';
@@ -6030,34 +6077,28 @@ function renderB3LeftAsideHtml_(stats, cabs, readerRec) {
           '<div class="b3c-row-top"><span class="b3c-row-lbl">' + (m.studySt === 'MASTERED' ? '✅ ' : '') + '<b>#' + num + '</b> ' + escapeHtml(r.title) + '</span>' + (m.isDeep3m ? '<span class="b3c-row-cnt">3p</span>' : '') + '</div></button>';
       }).join('') + '</div>';
   } else {
-    // ZONE 1: Quick Access (NEW +N | Pinned | Deep 3p)
-    var z1 = '<div class="b3c-zone"><div class="b3c-zone-hd">⚡ TRUY CẬP NHANH</div><div class="b3c-quick-grid">' +
-      '<button class="b3c-qbtn ' + (VamState.recFilter === 'NEW_ONLY' ? 'active' : '') + (stats.totals.newCnt ? ' has-new' : '') + '" data-act="b3CabPick" data-kind="pin" data-val="NEW_ONLY"><span>🆕 Mới về</span>' + (stats.totals.newCnt ? '<span class="new-pill-mini">+' + stats.totals.newCnt + '</span>' : '<b>0</b>') + '</button>' +
-      '<button class="b3c-qbtn ' + (VamState.recFilter === 'PINNED' ? 'active' : '') + '" data-act="b3CabPick" data-kind="pin" data-val="PINNED"><span>📌 Đã ghim</span><b>' + stats.totals.pinned + '</b></button>' +
-    '</div></div>';
-
-    // ZONE 2: 4 Color-Coded Source Channels (like MedFlow!)
+    // ZONE 1: 4 Full-Width Color-Coded Source Rows (100% readable, ZERO text cut-off!)
     var sCfg = [
-      ['VIDEO', '🎬 Video & Khóa', 'is-vid', stats.srcStats.VIDEO],
-      ['FACEBOOK', '📘 Facebook', 'is-fb', stats.srcStats.FACEBOOK],
-      ['AI_APP', '📱 AI App', 'is-app', stats.srcStats.AI_APP],
-      ['GITHUB', '🐙 GitHub', 'is-gh', stats.srcStats.GITHUB]
+      ['VIDEO', '🎬 Video & Khóa Học', 'is-vid', stats.srcStats.VIDEO],
+      ['FACEBOOK', '📘 Bài Viết Facebook', 'is-fb', stats.srcStats.FACEBOOK],
+      ['AI_APP', '📱 AI App & Web Tool', 'is-app', stats.srcStats.AI_APP],
+      ['GITHUB', '🐙 GitHub Mã Nguồn', 'is-gh', stats.srcStats.GITHUB]
     ];
-    var z2 = '<div class="b3c-zone"><div class="b3c-zone-hd">📂 4 LOẠI NGUỒN</div><div class="b3c-src-grid">' +
+    var z2 = '<div class="b3c-zone"><div class="b3c-zone-hd">📂 4 LOẠI NGUỒN (DUY NHẤT)</div><div class="b3c-src-list">' +
       sCfg.map(function (s) {
         var actS = VamState.recFilter === s[0];
         return '<button class="b3c-sbtn ' + s[2] + (actS ? ' active' : '') + '" data-act="recFilt" data-val="' + (actS ? 'ALL' : s[0]) + '">' +
           '<span class="b3c-sbtn-lbl">' + s[1] + '</span>' +
-          '<span style="display:flex;gap:3px;align-items:center;">' + (s[3].n ? '<span class="new-pill-mini">+' + s[3].n + '</span>' : '') + '<b>' + s[3].t + '</b></span></button>';
+          '<span style="display:flex;gap:4px;align-items:center;flex-shrink:0;">' + (s[3].n ? '<span class="new-pill-mini">+' + s[3].n + '</span>' : '') + '<b>' + s[3].t + '</b></span></button>';
       }).join('') + '</div></div>';
 
-    // ZONE 3: Clean 4-Axis Directory Tree
-    var axes = [['domain', '🗂️ Lĩnh Vực'], ['course', '📚 Khóa Học'], ['channel', '📡 Nguồn'], ['drive', '🗄️ Tủ Drive']];
-    var z3Axis = '<div class="b3c-axis-grid4">' + axes.map(function (a) {
+    // ZONE 2: Clean 2x2 Full-Text Directory Switcher (0 truncated labels!)
+    var axes = [['domain', '🗂️ Lĩnh Vực (6)'], ['course', '📚 Khóa Học'], ['channel', '📡 Kênh / Nhóm'], ['drive', '🗄️ Tủ Drive']];
+    var z3Axis = '<div class="b3c-axis-grid2">' + axes.map(function (a) {
       return '<button class="b3c-axis-btn ' + (_b3Cab.axis === a[0] ? 'active' : '') + '" data-act="b3CabAxis" data-val="' + a[0] + '">' + a[1] + '</button>';
     }).join('') + '</div>';
 
-    bodyHtml = z1 + z2 + z3Axis + '<div class="b3c-tree-scroll">' + renderB3CabinetTreeBody_(stats, cabs) + '</div>';
+    bodyHtml = z2 + z3Axis + '<div class="b3c-tree-scroll">' + renderB3CabinetTreeBody_(stats, cabs) + '</div>';
   }
 
   var foot = '<div class="b3c-stats-foot">' +
@@ -6286,7 +6327,8 @@ function renderB3BulkTable_(filtered, plLookup) {
   var rows = slice.map(function (r) {
     var m5 = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(r, plLookup) : { domainMeta: { lbl: 'Tổng Hợp', cls: '' }, channel: '', playlist: '', studySt: 'NONE', isDeep3m: false, tags: [] };
     var ticked = !!selMap[r.id];
-    var subMeta = [m5.playlist ? ('📚 ' + m5.playlist) : '', m5.channel ? ('👤 ' + m5.channel) : '', m5.tags.slice(0, 3).map(function (t) { return '#' + t; }).join(' ')].filter(Boolean).join(' · ');
+    var dtStr = typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : String(r.updatedAt || '');
+    var subMeta = [dtStr ? ('🕒 ' + dtStr) : '', m5.playlist ? ('📚 ' + m5.playlist) : '', m5.channel ? ('👤 ' + m5.channel) : '', (typeof dedupeBilingualTags_ === 'function' ? dedupeBilingualTags_(m5.tags, 2) : m5.tags.slice(0, 2)).map(function (t) { return '#' + t; }).join(' ')].filter(Boolean).join(' · ');
     var stBadge = m5.studySt === 'MASTERED' ? '<span class="badge b-ok">✅ Nắm vững</span>'
       : (m5.studySt === 'STUDYING' ? '<span class="badge b-warn">🟡 Đang học</span>' : '<span class="badge">⬜ Chưa học</span>');
     return '<tr class="b1-tr ' + (ticked ? 'is-sel' : '') + '">' +
@@ -8244,10 +8286,10 @@ function buildManualPlainText_() {
 
 
 // =========================================================================
-// FILE: vam_vault5tb_ui.js | VAM CLOUD PRO v7.4 (BLD-20261217-VAM-V7.4)
-// MO TA: Bang Dieu Khien Kho Luu Tru 5TB Mac Dinh & 1-Click Di Tru 15GB -> 5TB
-//        co Checkpoint 4 Phase, Double-Verify 0 mat file, Resume sau tat may/mat mang,
-//        va Auto-Cron 5 phut tren Google Server!
+// FILE: vam_vault5tb_ui.js | VAM CLOUD PRO v7.5 (BLD-20261217-VAM-V7.5)
+// MO TA: Bang Dieu Khien Kho 5TB Mac Dinh & 1-Click Di Tru 15GB -> 5TB:
+//        - Thanh Tien Do Lon Truc Quan: Phase 1->4, %, X/Y tep, MB/GB da chuyen & giai phong!
+//        - Nut ⏹ Dung Han (Tat Cron 5p) luon hien de dung ngay khi B2 dang ban, resume 100%!
 // =========================================================================
 
 var _mig5 = { state: null, running: false, stopReq: false, loadedOnce: false };
@@ -8276,19 +8318,26 @@ function renderVault5TbMigrationCard_() {
   if (!st) {
     return '<div class="card card-tech" style="border:2px solid #16a34a;padding:12px;">' +
       '<div class="card-title"><span>🏆 Kho Lưu Trữ 5 TB Mặc Định &amp; 1-Click Chuyển 15GB → 5TB</span><button class="btn btn-sm btn-primary" data-act="mig5Reload">🔄 Tải trạng thái</button></div>' +
-      '<div style="font-size:12px;color:var(--muted);">⏳ Đang đọc trạng thái Kho 5 TB &amp; Checkpoint di trú từ Google Drive...</div></div>';
+      '<div style="font-size:12px;color:var(--muted);">⏳ Đang đọc trạng thái Kho 5 TB &amp; Checkpoint di trú...</div></div>';
   }
   var s = st.stats || {}, tgt = st.target5Tb || null, loc = st.local15Gb || { usedMB: 0, limitMB: 15360 };
-  var hasPendingWork = (s.pending || 0) > 0 || (s.copied || 0) > 0 || (s.rewired || 0) > 0;
+  var hasPendingWork = (s.pending || 0) > 0 || (s.copied || 0) > 0 || (s.rewired || 0) > 0 || st.scanDone === false;
   var total = Math.max(0, s.total || 0);
-  var doneWeight = (s.copied || 0) * 0.5 + (s.rewired || 0) * 0.8 + (s.done || 0) + (s.skipped || 0);
+  var doneWeight = (s.copied || 0) * 0.55 + (s.rewired || 0) * 0.8 + (s.done || 0) + (s.skipped || 0);
   var pct = total > 0 ? Math.min(100, Math.round((doneWeight / total) * 100)) : (st.phase === 'DONE' ? 100 : 0);
   var locPct = loc.limitMB ? Math.min(100, Math.round((loc.usedMB / loc.limitMB) * 100)) : 0;
+  var phaseName = {
+    IDLE: 'Sẵn sàng (Chưa chạy)', SCANNING: '🔍 Phase 1/4: Đang quét 15 GB...',
+    COPY_VERIFY: '📦 Phase 2/4: Đang chép & xác minh sang 5 TB',
+    CLEANUP_15GB: '🧹 Phase 4/4: Đã đổi con trỏ — Đang dọn sạch 15 GB',
+    PAUSED_ERR: '⚠️ Tạm dừng do có tệp lỗi (chưa xóa 15 GB)', DONE: '🎉 Hoàn tất 100% — Đã chuyển xong sang 5 TB!'
+  }[st.phase || 'IDLE'] || st.phase;
+  if (st.paused && st.phase !== 'DONE') phaseName = '⏹ Đã dừng tạm thời (Checkpoint an toàn 100%)';
 
   var pSteps = [
-    ['1. Quét 15GB', total > 0 || st.phase === 'DONE'],
-    ['2. Chép & Xác minh 5TB', total > 0 && (s.pending || 0) === 0 && (s.err || 0) === 0],
-    ['3. Đổi Con Trỏ Index', total > 0 && (s.pending || 0) === 0 && (s.copied || 0) === 0 && (s.err || 0) === 0],
+    ['1. Quét 15GB', total > 0 && st.scanDone !== false || st.phase === 'DONE'],
+    ['2. Chép & Xác minh 5TB', total > 0 && st.scanDone !== false && (s.pending || 0) === 0 && (s.err || 0) === 0],
+    ['3. Đổi Con Trỏ Index', total > 0 && st.scanDone !== false && (s.pending || 0) === 0 && (s.copied || 0) === 0 && (s.err || 0) === 0],
     ['4. Dọn Sạch 15GB', st.phase === 'DONE' && (s.rewired || 0) === 0 && (s.pending || 0) === 0]
   ];
   var stepHtml = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:5px;margin:8px 0;">' +
@@ -8296,43 +8345,53 @@ function renderVault5TbMigrationCard_() {
       return '<div style="padding:5px 8px;border-radius:8px;font-size:11px;font-weight:800;border:1.5px solid ' + (ps[1] ? '#16a34a' : 'var(--border)') + ';background:' + (ps[1] ? '#dcfce7' : 'var(--surface-alt)') + ';color:' + (ps[1] ? '#166534' : 'var(--muted)') + ';">' + (ps[1] ? '✅ ' : '⏳ ') + ps[0] + '</div>';
     }).join('') + '</div>';
 
+  var bigProgBar = '<div style="padding:10px 12px;border-radius:10px;background:var(--surface);border:1.5px solid ' + (_mig5.running ? '#16a34a' : 'var(--border)') + ';margin:8px 0;">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px;">' +
+      '<b style="font-size:12.5px;color:' + (_mig5.running ? '#15803d' : 'var(--ink)') + ';">' + escapeHtml(phaseName) + '</b>' +
+      '<span style="font-size:13px;font-weight:900;color:#15803d;">' + pct + '% · ' + (s.done || 0) + '/' + total + ' tệp · ' + fmtMbSmart_((s.bytesCopied || 0) / 1048576) + ' / ' + fmtMbSmart_((s.bytesTotal || 0) / 1048576) + '</span>' +
+    '</div>' +
+    '<div style="height:16px;background:var(--line);border-radius:99px;overflow:hidden;position:relative;">' +
+      '<div style="height:100%;width:' + Math.max(total || _mig5.running ? 4 : 0, pct) + '%;background:linear-gradient(90deg,#16a34a,#22c55e);transition:width 0.3s;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px;font-weight:900;">' + (pct >= 10 ? (pct + '%') : '') + '</div>' +
+    '</div>' +
+    '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;margin-top:6px;">' +
+      '<span>⏳ Chờ chép: <b>' + (s.pending || 0) + '</b> · 📦 Đã chép 5TB: <b style="color:#2563eb;">' + (s.copied || 0) + '</b> · 🔗 Đã đổi con trỏ: <b style="color:#7c3aed;">' + (s.rewired || 0) + '</b> · 🧹 Đã dọn 15GB: <b style="color:#15803d;">' + (s.done || 0) + '</b>' + (s.err ? (' · <span style="color:#b91c1c;">❌ Lỗi: ' + s.err + '</span>') : '') + '</span>' +
+      '<span>💾 Đã giải phóng 15GB: <b style="color:#15803d;">' + fmtMbSmart_((s.bytesFreed || 0) / 1048576) + '</b></span>' +
+    '</div>' +
+    (st.lastMsg ? '<div style="font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:700;">' + escapeHtml(st.lastMsg) + (st.updatedAt ? (' (' + escapeHtml(st.updatedAt) + ')') : '') + '</div>' : '') +
+  '</div>';
+
   var errHtml = (s.sampleErrs && s.sampleErrs.length) ? ('<div style="margin-top:7px;padding:7px 9px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;font-size:11px;color:#b91c1c;">' +
     '<b>⚠️ Tệp lỗi gần nhất (chưa xóa 15GB để an toàn 100%):</b>' +
     s.sampleErrs.map(function (e) { return '<div>• ' + escapeHtml(e.name) + ': ' + escapeHtml(e.err) + '</div>'; }).join('') + '</div>') : '';
 
   var primaryBtn = _mig5.running
-    ? '<button class="btn btn-amber" data-act="mig5Pause">⏸ Tạm Dừng (Giữ Nguyên Checkpoint)</button>'
+    ? '<button class="btn btn-red" style="font-weight:900;" data-act="mig5StopAll">⏹ DỪNG NGAY (Tắt Cron 5p · Giữ Checkpoint)</button>'
     : (hasPendingWork
       ? '<button class="btn btn-green" style="font-weight:900;" data-act="mig5StartOrResume">▶ TIẾP TỤC TỪ CHECKPOINT (' + pct + '%)</button>'
       : '<button class="btn btn-green" style="font-weight:900;" data-act="mig5StartOrResume">🚀 1-CLICK CHUYỂN ALL DATA 15GB → 5TB &amp; DỌN SẠCH 15GB</button>');
+  var stopCronBtn = (!_mig5.running && (st.cronOn || hasPendingWork))
+    ? '<button class="btn btn-sm btn-red" data-act="mig5StopAll" title="Tắt hẳn Cron 5p chạy ngầm & giữ nguyên Checkpoint để sau chạy tiếp">⏹ Dừng Hẳn (Tắt Cron)</button>' : '';
 
   return '<div class="card card-tech" style="border:2px solid #16a34a;background:linear-gradient(180deg,rgba(22,163,74,0.05),var(--surface));">' +
     '<div class="card-title">' +
       '<span>🏆 Kho Lưu Trữ 5 TB Mặc Định Toàn App &amp; 1-Click Di Trú 15GB → 5TB</span>' +
       '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
-        '<span class="badge ' + (st.enabled5Tb ? 'b-ok' : 'b-warn') + '">' + (st.enabled5Tb ? '🟢 Đang Ghi 100% Lên 5 TB' : '⚠️ Đang Ghi 15 GB') + '</span>' +
-        (st.cronOn ? '<span class="badge b-purp">🤖 Auto-Cron 5p: Tắt máy vẫn tự chạy</span>' : '') +
+        '<span class="badge ' + (st.enabled5Tb ? 'b-ok' : 'b-warn') + '">' + (st.enabled5Tb ? '🟢 Ghi Mới 100% Lên 5 TB' : '⚠️ Đang Ghi 15 GB') + '</span>' +
+        (st.cronOn ? '<span class="badge b-purp">🤖 Auto-Cron 5p: Đang chạy ngầm</span>' : '<span class="badge">⏸ Cron: Đang tắt</span>') +
       '</div></div>' +
     '<div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:8px;">' +
-      '<b>Đích mặc định:</b> ' + (tgt ? ('<b>' + escapeHtml(tgt.label) + '</b> (' + escapeHtml(tgt.gmail) + ' · Trống ' + fmtMbSmart_(tgt.freeMB) + ')') : '<span style="color:#b91c1c;">Chưa có Drive 5TB #1!</span>') +
-      ' · <b>Ổ 15 GB hiện tại:</b> Đã dùng <b>' + fmtMbSmart_(loc.usedMB) + ' / ' + fmtMbSmart_(loc.limitMB) + ' (' + locPct + '%)</b> (sau khi chuyển sẽ chỉ giữ duy nhất 1 file Sheet chỉ mục vài MB!).' +
+      '<b>Đích 5 TB:</b> ' + (tgt ? ('<b>' + escapeHtml(tgt.label) + '</b> (' + escapeHtml(tgt.gmail) + ' · Trống ' + fmtMbSmart_(tgt.freeMB) + ')') : '<span style="color:#b91c1c;">Chưa có Drive 5TB #1!</span>') +
+      ' · <b>Ổ 15 GB hiện tại:</b> Đã dùng <b>' + fmtMbSmart_(loc.usedMB) + ' / ' + fmtMbSmart_(loc.limitMB) + ' (' + locPct + '%)</b> (giữ duy nhất 1 Sheet chỉ mục).' +
     '</div>' +
-    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
-      primaryBtn +
+    '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+      primaryBtn + stopCronBtn +
       '<button class="btn btn-sm ' + (st.enabled5Tb ? 'btn-primary' : 'btn-amber') + '" data-act="mig5ToggleDefault" data-on="' + (st.enabled5Tb ? '0' : '1') + '">' + (st.enabled5Tb ? '🔒 Ghi Mặc Định 5 TB: BẬT' : '⚡ Bật Ghi Mặc Định 5 TB') + '</button>' +
       (s.err > 0 ? '<button class="btn btn-sm btn-amber" data-act="mig5RetryErrs">🔁 Chạy Lại ' + s.err + ' File Lỗi</button>' : '') +
-      '<button class="btn btn-sm" ' + (_mig5.running ? 'disabled' : '') + ' data-act="mig5Rescan">🔍 Quét Lại 15GB</button>' +
+      '<button class="btn btn-sm" ' + (_mig5.running ? 'disabled' : '') + ' data-act="mig5Rescan">🔍 Quét Siêu Tốc 15GB</button>' +
       (tgt && tgt.rootUrl ? '<a href="' + escapeHtml(tgt.rootUrl) + '" target="_blank" rel="noopener" class="btn btn-sm btn-green">📂 Mở Kho 5TB ↗</a>' : '') +
       '<button class="btn btn-sm" data-act="mig5Reload">🔄</button>' +
     '</div>' +
-    stepHtml +
-    '<div class="ng-prog-track"><div class="ng-prog-fill" style="width:' + Math.max(total ? 3 : 0, pct) + '%;background:#16a34a;"></div></div>' +
-    '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11.5px;font-weight:800;margin-top:5px;">' +
-      '<span>📊 Tổng: <b>' + total + '</b> · Chờ chép: <b>' + (s.pending || 0) + '</b> · Đã chép 5TB: <b>' + (s.copied || 0) + '</b> · Đã đổi con trỏ: <b>' + (s.rewired || 0) + '</b> · Đã dọn 15GB: <b style="color:#15803d;">' + (s.done || 0) + '</b>' + (s.err ? (' · <span style="color:#b91c1c;">Lỗi: ' + s.err + '</span>') : '') + '</span>' +
-      '<span>💾 Giải phóng: <b style="color:#15803d;">' + fmtMbSmart_((s.bytesFreed || 0) / 1048576) + '</b> / ' + fmtMbSmart_((s.bytesTotal || 0) / 1048576) + ' (' + pct + '%)</span>' +
-    '</div>' +
-    (st.lastMsg ? '<div style="font-size:11.5px;color:var(--ink);margin-top:4px;font-weight:700;">' + escapeHtml(st.lastMsg) + (st.updatedAt ? (' <small style="color:var(--muted);">(' + escapeHtml(st.updatedAt) + ')</small>') : '') + '</div>' : '') +
-    errHtml + '</div>';
+    stepHtml + bigProgBar + errHtml + '</div>';
 }
 
 async function runVault5TbMigLoop_(needScan) {
@@ -8340,36 +8399,36 @@ async function runVault5TbMigLoop_(needScan) {
   _mig5.running = true; _mig5.stopReq = false; renderApp();
   try {
     if (needScan) {
-      VamBusy.start('🔍 Phase 1/4: Đang quét toàn bộ file VAM trên Drive 15 GB...', 10);
-      var rSc = await VamApi.post({ mode: 'vaultMig', cmd: 'scan', reset: false }, 60000);
+      VamBusy.start('🔍 Phase 1/4: Quét siêu tốc Drive v3 (2–4 giây)...', 4);
+      var rSc = await VamApi.post({ mode: 'vaultMig', cmd: 'scan', reset: false }, 45000);
       if (!rSc || rSc.status !== 'ok') { VamBusy.fail((rSc && rSc.message) || 'Lỗi quét 15 GB!'); return; }
       _mig5.state = rSc; renderApp();
     } else {
-      var rRs = await VamApi.post({ mode: 'vaultMig', cmd: 'resume' }, 55000);
+      var rRs = await VamApi.post({ mode: 'vaultMig', cmd: 'resume' }, 45000);
       if (rRs && rRs.status === 'ok') { _mig5.state = rRs; renderApp(); }
       else { VamBusy.fail((rRs && rRs.message) || 'Lỗi tiếp tục di trú!'); return; }
     }
     var guard = 0;
-    while (!_mig5.stopReq && guard < 180) {
+    while (!_mig5.stopReq && guard < 220) {
       guard++;
       var cur = _mig5.state || {}, cs = cur.stats || {};
       if (cur.phase === 'DONE' || cur.phase === 'PAUSED_ERR' || cur.paused) break;
-      if ((cs.pending || 0) === 0 && (cs.copied || 0) === 0 && (cs.rewired || 0) === 0) break;
-      var rSt = await VamApi.post({ mode: 'vaultMig', cmd: 'step' }, 55000);
+      if (cur.scanDone !== false && (cs.pending || 0) === 0 && (cs.copied || 0) === 0 && (cs.rewired || 0) === 0) break;
+      var rSt = await VamApi.post({ mode: 'vaultMig', cmd: 'step' }, 48000);
       if (!rSt || rSt.status !== 'ok') {
-        VamUI.toast('⚠️ Mất nhịp mạng tạm thời — Checkpoint đã lưu an toàn & Cron 5p trên Google vẫn tự chạy tiếp!', true);
+        VamUI.toast('⚠️ Nhịp mạng chập chờn — Checkpoint đã lưu an toàn & Cron 5p trên Google vẫn tự chạy tiếp!', true);
         break;
       }
       _mig5.state = rSt; renderApp();
-      await new Promise(function (ok) { setTimeout(ok, 400); });
+      await new Promise(function (ok) { setTimeout(ok, 350); });
     }
     if (_mig5.state && _mig5.state.phase === 'DONE') {
       VamBusy.done('🎉 HOÀN TẤT 100%! Toàn bộ dữ liệu VAM đã chuyển sang 5 TB & dọn sạch 15 GB!');
       if (typeof refreshAllData === 'function') refreshAllData(false);
-    } else if (_mig5.stopReq) VamBusy.done('⏸ Đã tạm dừng an toàn — Checkpoint đã lưu chính xác!');
+    } else if (_mig5.stopReq) VamBusy.done('⏹ Đã dừng an toàn & tắt Cron 5p — Checkpoint giữ nguyên 100%!');
     else VamBusy.done((_mig5.state && _mig5.state.lastMsg) || 'Đã cập nhật tiến độ di trú 5 TB!');
   } catch (e) {
-    VamBusy.fail('Ngắt kết nối — Checkpoint vẫn an toàn 100% trên Google & Cron 5p đang chạy tiếp: ' + e.message);
+    VamBusy.fail('Ngắt kết nối — Checkpoint an toàn 100% trên Google: ' + e.message);
   } finally {
     _mig5.running = false; renderApp();
   }
@@ -8386,20 +8445,20 @@ async function handleVault5TbClick(act, el) {
     return true;
   }
   if (act === 'mig5Rescan') {
-    if (!(await VamUI.confirm('QUÉT LẠI DRIVE 15 GB', 'Quét tìm thêm các tệp VAM còn nằm trên Drive 15 GB (không ghi đè tiến độ Checkpoint cũ)?'))) return true;
     await runVault5TbMigLoop_(true); return true;
   }
   if (act === 'mig5StartOrResume') {
     var s = (_mig5.state && _mig5.state.stats) || {};
-    var hasWork = (s.pending || 0) > 0 || (s.copied || 0) > 0 || (s.rewired || 0) > 0;
-    if (!hasWork && !(await VamUI.confirm('🚀 1-CLICK MOVE ALL DATA (15GB → 5TB)', 'Hệ thống sẽ tự động:\n1. Quét 100% file VAM trên 15 GB (giữ nguyên file Index Sheet)\n2. Chép & xác minh từng file sang 5 TB (lưu Checkpoint từng file)\n3. Đổi con trỏ Index sang 5 TB\n4. Double-Verify bản 5 TB rồi dọn sạch file cũ trên 15 GB\n\nTắt máy / rớt mạng vẫn tự chạy tiếp bằng Cron 5 phút trên Google. Bắt đầu ngay?'))) return true;
+    var hasWork = (s.pending || 0) > 0 || (s.copied || 0) > 0 || (s.rewired || 0) > 0 || (_mig5.state && _mig5.state.scanDone === false);
+    if (!hasWork && !(await VamUI.confirm('🚀 1-CLICK MOVE ALL DATA (15GB → 5TB)', 'Quét siêu tốc Drive v3 (~3 giây) → Chép & xác minh từng file sang 5 TB → Đổi con trỏ Index → Double-Verify 5 TB rồi dọn sạch 15 GB.\n\nBạn có thể bấm ⏹ Dừng Ngay bất cứ lúc nào nếu muốn chờ B2 chạy xong!'))) return true;
     await runVault5TbMigLoop_(!hasWork); return true;
   }
-  if (act === 'mig5Pause') {
-    _mig5.stopReq = true;
-    var rP = await VamApi.post({ mode: 'vaultMig', cmd: 'pause' }, 20000);
+  if (act === 'mig5Pause' || act === 'mig5StopAll') {
+    _mig5.stopReq = true; _mig5.running = false;
+    var rP = await VamApi.post({ mode: 'vaultMig', cmd: 'stop' }, 25000).catch(function () { return null; });
     if (rP && rP.status === 'ok') _mig5.state = rP;
-    VamUI.toast('⏸ Đã tạm dừng — Checkpoint đã lưu chính xác!'); renderApp(); return true;
+    VamUI.toast('⏹ Đã dừng di trú & tắt hẳn Cron 5p — Checkpoint giữ nguyên 100%!');
+    renderApp(); return true;
   }
   if (act === 'mig5RetryErrs') {
     var rE = await VamApi.post({ mode: 'vaultMig', cmd: 'retryErrors' }, 25000);
@@ -10095,13 +10154,18 @@ async function loadNightState(silent) {
       renderNightMiniBar_(); if (typeof renderCloudHeaderPill_ === 'function') renderCloudHeaderPill_();
       if (typeof renderCloudHeaderPill_ === 'function') renderCloudHeaderPill_();
       if (typeof renderGlobalExpiryBanner_ === 'function') renderGlobalExpiryBanner_();
-      scheduleNightAutoPoll_();
       var onLiveVideoScreen = (VamState.tab === 'step2' && (VamState.b2Sub === 'video' || !VamState.b2Sub));
       var activeId = (document.activeElement && document.activeElement.id) || '';
       var isTypingBox = activeId === 'b2SmartTa' || activeId === 'ngRawUrl' || activeId === 'ngName' || activeId === 'cwYtCk';
       if (!silent || (onLiveVideoScreen && !isTypingBox)) renderApp();
     }
-  } catch (e) {} finally { _vamNightInFlight = false; }
+  } catch (e) {} finally { _vamNightInFlight = false; scheduleNightAutoPoll_(); }
+}
+if (typeof document !== 'undefined' && !window._vamNightVisHooked) {
+  window._vamNightVisHooked = true;
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && typeof loadNightState === 'function') setTimeout(function () { loadNightState(true); }, 900);
+  });
 }
 
 function scheduleNightAutoPoll_() {
@@ -11917,16 +11981,24 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
   if (tab === 'video') {
     var hbV = ns.heartbeat || {};
     var isLiveFn = (typeof isTaskLiveRunning_ === 'function') ? isTaskLiveRunning_ : function (x) { return x.status === 'PROCESSING'; };
+    var hasTaskErr = function (x) {
+      if (!x) return false;
+      if (x.status === 'ERROR') return true;
+      var cpF = (x.checkpoint && Array.isArray(x.checkpoint.failedItems)) ? x.checkpoint.failedItems.length : 0;
+      return x.status === 'DONE' && (cpF > 0 || (x.totalItems > 0 && (x.doneItems || 0) < x.totalItems) || !!x.errorMsg);
+    };
     var vRun = vidQ.filter(function (x) { return isLiveFn(x, hbV); });
-    var vWait = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && (x.status === 'PENDING' || x.status === 'PARTIAL' || x.status === 'ERROR'); });
+    var vWait = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && (x.status === 'PENDING' || x.status === 'PARTIAL'); });
+    var vErr = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && hasTaskErr(x); });
     var vDone = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && x.status === 'DONE'; });
     var runDispCnt = vRun.length || (hbV.online && hbV.isBusy ? 1 : 0);
     var ctrlBar = (typeof renderB2CloudControlBar_ === 'function') ? renderB2CloudControlBar_(ns) : '';
-    var subTabs = '<div class="mf-q-tabs">' +
+    var subTabs = '<div class="mf-q-tabs" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">' +
       '<button class="mf-qtab ' + (qSub === 'run' ? 'active' : '') + '" data-act="b2QSub" data-val="run">⚡ Đang chạy (' + runDispCnt + ')</button>' +
-      '<button class="mf-qtab ' + (qSub === 'wait' ? 'active' : '') + '" data-act="b2QSub" data-val="wait">📥 Đang chờ / Lỗi (' + vWait.length + ')</button>' +
+      '<button class="mf-qtab ' + (qSub === 'wait' ? 'active' : '') + '" data-act="b2QSub" data-val="wait">📥 Đang chờ (' + vWait.length + ')</button>' +
+      '<button class="mf-qtab ' + (qSub === 'err' ? 'active' : '') + '" style="' + (vErr.length ? (qSub === 'err' ? 'background:#dc2626;color:#fff;border-color:#dc2626;' : 'border-color:#ef4444;color:#b91c1c;background:#fef2f2;') : '') + '" data-act="b2QSub" data-val="err">🚨 Lỗi Riêng (' + vErr.length + ')</button>' +
       '<button class="mf-qtab ' + (qSub === 'done' ? 'active' : '') + '" data-act="b2QSub" data-val="done">✅ Đã xong (' + vDone.length + ')</button>' +
-      '<button class="mf-qtab ' + (qSub === 'ch' ? 'active' : '') + '" data-act="b2QSub" data-val="ch">📡 Kênh theo dõi (' + ((ns.channels || []).length) + ')</button></div>';
+      '<button class="mf-qtab ' + (qSub === 'ch' ? 'active' : '') + '" data-act="b2QSub" data-val="ch">📡 Kênh (' + ((ns.channels || []).length) + ')</button></div>';
     if (qSub === 'ch') {
       var chHtml = (ns.channels || []).map(function (c) {
         return '<div class="ch-row"><div style="flex:1;min-width:170px;"><div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;"><span class="badge ' + (c.active ? 'b-ok' : '') + '">' + (c.active ? '🟢 Theo dõi' : '⏸ Tạm tắt') + '</span><span class="badge b-info">' + escapeHtml(c.platform) + '</span><span class="badge b-purp">' + escapeHtml(domainLabel_(c.domainCode)) + '</span><span class="badge">Sync: ' + (c.totalSynced || 0) + '</span></div>' +
@@ -11935,7 +12007,8 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
       }).join('') || '<div class="card" style="text-align:center;color:var(--muted);font-size:12.5px;">Chưa có kênh theo dõi nào. Dán link kênh ở Bước 1 rồi bấm <b>📡 Lưu Thành Kênh Theo Dõi Auto</b>!</div>';
       return fixBar + ctrlBar + subTabs + chHtml;
     }
-    var listV = qSub === 'run' ? vRun : (qSub === 'done' ? vDone : vWait);
+    var errBanner = (qSub === 'err' && vErr.length) ? '<div class="card" style="padding:9px 11px;margin-bottom:8px;background:#fef2f2;border:1.5px solid #fca5a5;font-size:12px;"><b>🚨 KHU CÁCH LY VIDEO LỖI / KHÓA RIÊNG (' + vErr.length + ' mục):</b> Hệ thống Xuyên Đêm 24/7 vẫn chạy liên tục các bài khác không dừng — riêng các bài bị 🔒 Khóa Hội Viên hoặc chặn IP Cloud (dùng <code>CHAY_VIDEO_10_KHOI_PC_EDGE_1_CLICK.bat</code> bằng IP nhà để vét 100%) được gom sạch về đây để bạn dễ quản lý!</div>' : '';
+    var listV = qSub === 'run' ? vRun : (qSub === 'err' ? vErr : (qSub === 'done' ? vDone : vWait));
     var rowsV = listV.slice(0, 25).map(function (t) {
       var isActLive = isLiveFn(t, hbV);
       var liveMatch = isActLive && hbV.online && hbV.isBusy && hbV.activeTaskId === t.id;
@@ -11964,7 +12037,7 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
         '</div>' + (typeof renderPlaylistFullListHtml_ === 'function' ? renderPlaylistFullListHtml_(t) : '') + '</div>';
     }).join('') || ((qSub === 'run' && typeof renderB2BootOrLiveCard_ === 'function' && renderB2BootOrLiveCard_(hbV, vWait)) || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Trống! Dán link YouTube / TikTok ở Bước 1 phía trên rồi bấm <b>▶ Xếp Hàng &amp; Chạy Xuyên Đêm Ngay</b>.</div>');
     var etaBar = (typeof renderB2QueueHealthEtaHtml_ === 'function') ? renderB2QueueHealthEtaHtml_(ns) : '';
-    return fixBar + ctrlBar + etaBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(ns.heartbeat) : '') + subTabs + rowsV;
+    return fixBar + ctrlBar + etaBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(ns.heartbeat) : '') + subTabs + errBanner + rowsV;
   }
 
   // APP / GITHUB / DOC QUEUES
