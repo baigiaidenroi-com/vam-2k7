@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v6.8 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v7.0 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -1140,12 +1140,357 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 .eta-pill.is-warn { background: #fef9c3; color: #854d0e; border-color: #fde047; }
 .eta-pill.is-err  { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 
+/* =========================================================================
+ * FILE: vam_b3_desktop.css | VAM CLOUD PRO v6.9 (BLD-20261217-VAM-V6.9)
+ * MO TA: Mo khoa Full-Width PC (100vw) + Tu Ho So Thong Minh 2 cot chuan
+ *        MedFlow Studio (chi kich hoat >=1024px, giu nguyen 100% Mobile!).
+ *        0 backdrop-filter, nhe RAM, cuon doc lap 2 vung.
+ * ========================================================================= */
+
+.w-toggle-btn { font-size: 11px; font-weight: 900; padding: 3px 8px; }
+
+@media (min-width: 1100px) {
+  body:not(.vam-compact-w) .shell {
+    max-width: 100% !important;
+    padding: 10px 16px 38px 16px !important;
+  }
+  body.vam-compact-w .shell {
+    max-width: 1420px !important;
+    margin: 0 auto !important;
+    padding: 12px 18px 40px 18px !important;
+  }
+  .pc-stepbar { padding: 5px 16px; }
+}
+
+/* B3 SMART CABINET 2-COLUMN WORKSPACE (PC >= 1024px) */
+.b3c-wrap {
+  display: grid;
+  grid-template-columns: 292px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.b3c-wrap.is-collapsed {
+  grid-template-columns: 44px minmax(0, 1fr);
+}
+.b3c-aside {
+  position: sticky;
+  top: 56px;
+  max-height: calc(100vh - 68px);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+.b3c-wrap.is-collapsed .b3c-aside {
+  align-items: center;
+  padding: 6px 4px;
+  gap: 6px;
+}
+.b3c-aside-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: linear-gradient(135deg, #1d4ed8, #2563eb);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+}
+.b3c-aside-head .btn-sm {
+  min-height: 24px;
+  padding: 1px 7px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+.b3c-axis-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 7px 8px 6px 8px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--line);
+}
+.b3c-axis-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 4px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.b3c-axis-btn.active {
+  background: #2563eb;
+  color: #fff;
+  border-color: #1d4ed8;
+}
+.b3c-src-strip {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.b3c-src-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 2px 7px;
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.b3c-src-chip.active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+.b3c-tree-scroll {
+  flex: 1;
+  min-height: 180px;
+  overflow-y: auto;
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.b3c-row {
+  width: 100%;
+  text-align: left;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 9px;
+  padding: 6px 8px;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.b3c-row:hover { background: var(--surface-alt); border-color: #93c5fd; }
+.b3c-row.active { background: #eff6ff; border-color: #2563eb; }
+.b3c-row-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.b3c-row-lbl {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.b3c-row-cnt {
+  font-size: 10.5px;
+  font-weight: 900;
+  color: var(--muted);
+  background: var(--surface-alt);
+  border-radius: 99px;
+  padding: 1px 6px;
+  white-space: nowrap;
+}
+.b3c-row.active .b3c-row-cnt { background: #2563eb; color: #fff; }
+.b3c-prog {
+  height: 4px;
+  background: var(--line);
+  border-radius: 99px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+.b3c-prog-fill { height: 100%; background: #16a34a; border-radius: 99px; }
+.b3c-sub-list {
+  margin: 2px 0 4px 10px;
+  padding-left: 8px;
+  border-left: 2px solid #bfdbfe;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.b3c-sub-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 4px 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+}
+.b3c-sub-btn:hover { background: var(--surface-alt); }
+.b3c-sub-btn.active { background: #dbeafe; color: #1d4ed8; font-weight: 900; border-color: #93c5fd; }
+.b3c-stats-foot {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+  padding: 7px 8px;
+  background: var(--surface-alt);
+  border-top: 1.5px solid var(--border);
+}
+.b3c-stat-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 4px 6px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.b3c-stat-btn.active { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+
+/* RIGHT WORKSPACE & ULTRA-SLIM 1-ROW TOOLBAR */
+.b3c-right { min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.b3c-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-left: 4px solid #2563eb;
+  border-radius: 11px;
+}
+.b3c-scope-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 900;
+  color: #1e3a8a;
+  background: #dbeafe;
+  padding: 4px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+.b3c-search-in {
+  flex: 1 1 220px;
+  min-width: 170px;
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+  font-size: 12.5px !important;
+}
+
+/* RESPONSIVE 2-3 COLUMN GRID FOR SERIES & FLAT CARDS ON PC */
+.b3c-grid-wrap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.b3c-grid-wrap .v5-series-card,
+.b3c-grid-wrap .rec-card {
+  margin-bottom: 0 !important;
+  height: 100%;
+}
+.b3c-grid-wrap .v5-series-card.is-open {
+  grid-column: 1 / -1;
+}
+.b3c-grid-wrap .v5-series-hd {
+  flex-direction: column;
+  align-items: stretch !important;
+  gap: 7px !important;
+}
+.b3c-grid-wrap .v5-series-card.is-open .v5-series-hd {
+  flex-direction: row;
+  align-items: center !important;
+}
+.b3c-grid-full { grid-column: 1 / -1; }
+
+/* READER SPLIT SIDEBAR MODE */
+.b3c-rtab-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 6px 8px;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--line);
+}
+
+@media (max-width: 1023px) {
+  .b3c-wrap { display: block; }
+  .b3c-aside, .w-toggle-btn { display: none !important; }
+  .b3c-grid-wrap { display: block; }
+}
+
+/* v7.0 Batch 2: Dynamic Cross-Filter Tag Strip & Keyboard Shortcut Badge */
+.b3p-tag-strip {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 6px 9px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+}
+.b3p-tag-lbl {
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.b3p-tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.b3p-tag-chip span { font-size: 10px; opacity: 0.72; }
+.b3p-tag-chip:hover { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+.b3p-tag-chip.is-cus { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+.b3p-tag-chip.active { background: #2563eb; border-color: #1d4ed8; color: #fff; }
+.b3p-tag-chip.is-clear { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+.b3p-kbd {
+  display: inline-block;
+  min-width: 115px;
+  text-align: center;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 900;
+  color: #1d4ed8;
+}
+
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v6.8</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+ Nạp</button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v7.0</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+ Nạp</button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -1161,15 +1506,15 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261217-VAM-V6.8',
-  VERSION: 'v6.8',
+  BUILD_ID: 'BLD-20261217-VAM-V7.0',
+  VERSION: 'v7.0',
   RELEASE_DATE: '17/12/2026',
-  PHASE_LABEL: 'v6.8 FULL 4 GIAI ĐOẠN — Diệt Treo Video + Tách B1↔B2 + Cửa Nạp 0ms + Bảng Gọn PC + ETA & 100K+ Speed',
+  PHASE_LABEL: 'v7.0 PRO — Cross-Filter Tag Động Theo Tủ + Bảng Quản Lý Hàng Loạt B3 + Phím Tắt PC',
   WHATS_NEW: [
-    '🚀 Giai đoạn 4 (v6.8): Tìm kiếm tiền xử lý không dấu 0ms (_sk cache + debounce 150ms giữ nguyên con trỏ cho 100K+ bản ghi), Nhớ trạng thái trang & vị trí cuộn khi nhảy B1↔B2, và Thanh Dự báo thời gian hoàn tất (ETA) + Sức khỏe hàng đợi B2!',
-    '📋 Giai đoạn 3 (v6.7): Chế độ Bảng mật độ cao PC (35 dòng/trang) + Thanh hành động hàng loạt nổi ở đáy cho B1 Video & FB + Popover tóm tắt hành động nhanh trên cụm nút Header (🔔 / 🐞 / ⚙️)!',
-    '⚡ Giai đoạn 2 (v6.6): 1 Cửa Nạp Thông Minh (+ Nạp trên Header) tự phân làn, Khử trùng lặp tức thì 0ms (O(1) chuẩn hóa YT/Playlist/Drive/GitHub/TikTok) & Thanh Duyệt Chọn Lọc Theo Nhóm hộp video từ Facebook!',
-    '🚑 Giai đoạn 1 & Diệt Treo (v6.5): Diệt treo playlist/Mix RD + Crash-Guard Cloud Worker, polling lite=1 diệt Timeout 25s, tự thu hồi tác vụ PROCESSING treo, tách rạch ròi B1 (Inbox Zero) ↔ B2 + Phân loại lỗi 3 tầng!'
+    '🏷️ Đợt 2 (v7.0) — Cross-Filter Tag động theo đúng nhánh Tủ đang chọn: Chọn Lĩnh vực/Tủ/Kênh bên Cột Trái -> dải Tag động Cột Phải tự lọc chỉ hiện đúng Tag của mảng đó (ghim ⭐ Tag tự sửa lên đầu)!',
+    '📋 Chế độ 📋 Bảng Quản Lý Hàng Loạt ngay trong B3 (35 dòng/trang, 0 lag 100K+): Tick chọn nhiều hồ sơ để 🏷️ Gắn Tag Loạt, 📂 Chuyển Ngăn Drive đồng bộ, 📄 Xuất Word/NotebookLM 1 chạm, ⚖️ So sánh 2–3 App hoặc 🗑️ Xóa loạt!',
+    '⌨️ Phím Tắt Điều Hướng PC Pro: Ctrl+K hoặc / (Tìm kiếm 0ms), [ (Thu gọn/Mở rộng Tủ Hồ Sơ), ←/→ (Chuyển Tập Trước/Sau khi đang đọc), ? (Mở bảng Phím tắt)!',
+    '🖥️ Kế thừa trọn vẹn v6.5–v6.9 (Full-Width PC 100vw, Tủ Hồ Sơ 6 trục chuẩn MedFlow, Fast-Skip Video Hội Viên, + Nạp 0ms, Bảng gọn B1, Popover Header, ETA B2) & 100% lõi tải 6 tầng + 10 Khối AI!'
   ]
 };
 var VamState = {
@@ -4313,6 +4658,7 @@ function renderPrevNextStrip_(rec) {
 }
 
 function renderMasterDetailVault_(rec) {
+  if (typeof renderB3CabinetReader_ === 'function') { var cabR = renderB3CabinetReader_(rec); if (cabR) return cabR; }
   var readerHtml = (typeof renderDeepRecordReader_ === 'function') ? renderDeepRecordReader_(rec) : '';
   if (VamState.v5SplitMode === false) return readerHtml;
   var nav = getVaultNavList_(), list = nav.list, plLk = nav.plLk;
@@ -5136,7 +5482,7 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
         '</div></div>';
     }).join('') + '</div>') : '';
 
-    return '<div class="v5-series-card">' +
+    return '<div class="v5-series-card ' + (open ? 'is-open' : '') + '">' +
       '<div class="v5-series-hd" data-act="v5ToggleSeries" data-k="' + escapeHtml(g.key) + '">' +
         '<div style="flex:1;min-width:200px;">' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">' +
@@ -5165,17 +5511,18 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
       '</div>' + epRows + '</div>';
   }).join('');
 
-  var singlesHdr = (seriesArr.length && singles.length) ? ('<div style="font-size:12px;font-weight:900;color:var(--muted);margin:12px 0 6px;">📄 Hồ Sơ Lẻ Khác (' + singles.length + ' mục — App, GitHub, FB, Video lẻ)</div>') : '';
+  var singlesHdr = (seriesArr.length && singles.length) ? ('<div class="b3c-grid-full" style="font-size:12px;font-weight:900;color:var(--muted);margin:8px 0 2px;">📄 Hồ Sơ Lẻ Khác (' + singles.length + ' mục — App, GitHub, FB, Video lẻ)</div>') : '';
   var singlesHtml = singles.slice(0, lim).map(function (r) { return renderRichVaultCard_(r, plLookup); }).join('') +
     (singles.length > lim ? renderVaultMorePager_(lim, singles.length) : '');
   return seriesHtml + singlesHdr + singlesHtml;
 }
 
 function renderVaultMorePager_(lim, total) {
-  return '<div class="card" style="text-align:center;padding:12px;"><div style="font-size:12px;color:var(--muted);font-weight:800;margin-bottom:8px;">Đang hiện ' + Math.min(total, lim) + ' / ' + total + ' hồ sơ</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-primary" data-act="vaultMore" data-n="25">+ Xem thêm 25</button><button class="btn" data-act="vaultMore" data-n="100">+ Xem thêm 100</button></div></div>';
+  return '<div class="card b3c-grid-full" style="text-align:center;padding:12px;"><div style="font-size:12px;color:var(--muted);font-weight:800;margin-bottom:8px;">Đang hiện ' + Math.min(total, lim) + ' / ' + total + ' hồ sơ</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-primary" data-act="vaultMore" data-n="25">+ Xem thêm 25</button><button class="btn" data-act="vaultMore" data-n="100">+ Xem thêm 100</button></div></div>';
 }
 
 async function handleVaultV5Click(act, el) {
+  if (typeof handleB3CabinetClick === 'function' && (await handleB3CabinetClick(act, el))) return true;
   if (act === 'v60ToggleAdv') { VamState.v60AdvOpen = !VamState.v60AdvOpen; renderApp(); return true; }
   if (act === 'v60ToggleDeep3m') { VamState.v5Study = (VamState.v5Study === 'DEEP3M') ? 'ALL' : 'DEEP3M'; VamState.vaultLimit = 25; renderApp(); return true; }
   if (act === 'v5SetMode') { VamState.v5ViewMode = el.getAttribute('data-val') || 'series'; renderApp(); return true; }
@@ -5211,6 +5558,688 @@ function handleVaultV5Change(target) {
   }
   return false;
 }
+
+
+// =========================================================================
+// FILE: vam_b3_cabinet.js | VAM CLOUD PRO v6.9 (BLD-20261217-VAM-V6.9)
+// MO TA: Giai Doan 1 (v6.9) — Tu Ho So Thong Minh chuan MedFlow Studio tren PC:
+//        - Mo rong Full-Width 100vw (nut chuyen nhanh Full / Gon tren Header)
+//        - Cot Trai 6 truc (Linh Vuc | Tu Drive | Khoa Hoc | Kenh | Ghim | Tag)
+//          kem tien do hoc (da hoc / tong) + Hop chi so hoc tap o day
+//        - Cot Phai Full-Width: Thanh cong cu 1 dong + Luoi 2-3 cot + Doc Split 0ms!
+// =========================================================================
+
+var _b3Cab = {
+  axis: localStorage.getItem('vam_b3_axis') || 'domain',   // domain | drive | course | channel | pin | tag
+  layout: localStorage.getItem('vam_b3_layout') || 'grid', // grid | list
+  collapsed: localStorage.getItem('vam_b3_col') === '1',
+  readerRail: 'episodes',                                  // episodes | cabinet
+  compactW: localStorage.getItem('vam_compact_w') === '1',
+  cacheStamp: '',
+  cacheData: null
+};
+
+function applyPcWidthMode_() {
+  if (typeof document === 'undefined' || !document.body) return;
+  document.body.classList.toggle('vam-compact-w', !!_b3Cab.compactW);
+  var btn = document.getElementById('vamWidthBtn');
+  if (btn) btn.textContent = _b3Cab.compactW ? '⛶ Full' : '◫ Gọn';
+}
+
+function isB3DesktopPc_() {
+  return typeof window !== 'undefined' && window.innerWidth >= 1024;
+}
+
+function getB3CabinetStats_(allActive, plLookup) {
+  var stKeys = Object.keys(VamState.studyMap || {}).length;
+  var firstId = allActive.length ? allActive[0].id : '';
+  var stamp = allActive.length + '|' + firstId + '|' + stKeys + '|' + (VamState.drawers || []).length;
+  if (_b3Cab.cacheStamp === stamp && _b3Cab.cacheData) return _b3Cab.cacheData;
+
+  var domMap = {}, chMap = {}, plMap = {}, tagMap = {}, customTagSet = {}, drwStats = {};
+  var totals = { total: allActive.length, mastered: 0, studying: 0, unstudied: 0, pinned: 0, deep3m: 0 };
+  var domMeta = (typeof V5_DOMAIN_META !== 'undefined') ? V5_DOMAIN_META : {
+    VIBE_AI: { lbl: '⚡ Vibe Code & AI', cls: 'b-purp' },
+    EDU_LANG: { lbl: '🎓 Dạy Ngoại Ngữ', cls: 'b-info' },
+    PARENTING: { lbl: '👶 Nuôi Dạy Con', cls: 'b-ok' },
+    MARKETING: { lbl: '📣 Marketing & MMO', cls: 'b-warn' },
+    GENERAL: { lbl: '📚 Tổng Hợp', cls: '' }
+  };
+  Object.keys(domMeta).forEach(function (k) {
+    domMap[k] = { code: k, lbl: domMeta[k].lbl, total: 0, mastered: 0 };
+  });
+
+  allActive.forEach(function (r) {
+    var m5 = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(r, plLookup) : { domain: 'GENERAL', channel: '', playlist: '', studySt: 'NONE', isDeep3m: false, tags: [], customTags: [] };
+    var isM = m5.studySt === 'MASTERED', isS = m5.studySt === 'STUDYING';
+    if (isM) totals.mastered++; else if (isS) totals.studying++; else totals.unstudied++;
+    if (r.pinned) totals.pinned++;
+    if (m5.isDeep3m) totals.deep3m++;
+
+    var dk = domMap[m5.domain] ? m5.domain : 'GENERAL';
+    domMap[dk].total++; if (isM) domMap[dk].mastered++;
+
+    if (r.drawerId) {
+      if (!drwStats[r.drawerId]) drwStats[r.drawerId] = { total: 0, mastered: 0 };
+      drwStats[r.drawerId].total++; if (isM) drwStats[r.drawerId].mastered++;
+    }
+    if (m5.channel) {
+      if (!chMap[m5.channel]) chMap[m5.channel] = { name: m5.channel, total: 0, mastered: 0 };
+      chMap[m5.channel].total++; if (isM) chMap[m5.channel].mastered++;
+    }
+    if (m5.playlist) {
+      var pk = 'PL::' + stripVN(m5.playlist);
+      if (!plMap[pk]) plMap[pk] = { key: pk, title: m5.playlist, channel: m5.channel, total: 0, mastered: 0 };
+      plMap[pk].total++; if (isM) plMap[pk].mastered++;
+    }
+    (m5.customTags || []).forEach(function (t) { customTagSet[t] = true; });
+    (m5.tags || []).forEach(function (t) {
+      if (!tagMap[t]) tagMap[t] = { tag: t, total: 0, mastered: 0, isCustom: false };
+      tagMap[t].total++; if (isM) tagMap[t].mastered++;
+      if (customTagSet[t]) tagMap[t].isCustom = true;
+    });
+  });
+
+  var domains = Object.keys(domMap).map(function (k) { return domMap[k]; }).filter(function (x) { return x.total > 0; }).sort(function (a, b) { return b.total - a.total; });
+  var channels = Object.keys(chMap).map(function (k) { return chMap[k]; }).sort(function (a, b) { return b.total - a.total; }).slice(0, 60);
+  var courses = Object.keys(plMap).map(function (k) { return plMap[k]; }).filter(function (x) { return x.total >= 2; }).sort(function (a, b) { return b.total - a.total; }).slice(0, 80);
+  var tags = Object.keys(tagMap).map(function (k) { return tagMap[k]; }).sort(function (a, b) {
+    if (a.isCustom !== b.isCustom) return a.isCustom ? -1 : 1;
+    return b.total - a.total;
+  }).slice(0, 60);
+
+  var data = { totals: totals, domains: domains, channels: channels, courses: courses, tags: tags, drwStats: drwStats };
+  _b3Cab.cacheStamp = stamp;
+  _b3Cab.cacheData = data;
+  return data;
+}
+
+function renderCabinetRowHtml_(kind, attrVal, label, mastered, total, isActive) {
+  var pct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+  return '<button class="b3c-row ' + (isActive ? 'active' : '') + '" data-act="b3CabPick" data-kind="' + escapeHtml(kind) + '" data-val="' + escapeHtml(attrVal) + '">' +
+    '<div class="b3c-row-top"><span class="b3c-row-lbl" title="' + escapeHtml(label) + '">' + escapeHtml(label) + '</span>' +
+      '<span class="b3c-row-cnt">' + (mastered > 0 ? (mastered + '/' + total) : ('0/' + total)) + '</span></div>' +
+    '<div class="b3c-prog"><div class="b3c-prog-fill" style="width:' + pct + '%;"></div></div></button>';
+}
+
+function renderB3CabinetTreeBody_(stats, cabs) {
+  var ax = _b3Cab.axis || 'domain';
+  var allAct = (VamState.v5Domain === 'ALL' && VamState.selCab === 'ALL' && VamState.selDrawer === 'ALL' && VamState.v5Channel === 'ALL' && !VamState.v5Tag && VamState.recFilter === 'ALL' && VamState.v5Study === 'ALL');
+  var allBtn = renderCabinetRowHtml_('all', 'ALL', '🌐 Toàn Bộ Kho Hồ Sơ', stats.totals.mastered, stats.totals.total, allAct);
+
+  if (ax === 'domain') {
+    return allBtn + (stats.domains.map(function (d) {
+      return renderCabinetRowHtml_('domain', d.code, d.lbl, d.mastered, d.total, VamState.v5Domain === d.code);
+    }).join('') || '<div style="padding:12px;text-align:center;font-size:12px;color:var(--muted);">Chưa có dữ liệu lĩnh vực.</div>');
+  }
+  if (ax === 'drive') {
+    return allBtn + (cabs || []).map(function (c) {
+      var mSum = 0;
+      (c.drawers || []).forEach(function (d) { mSum += (stats.drwStats[d.id] ? stats.drwStats[d.id].mastered : 0); });
+      var isSel = VamState.selCab === c.code && VamState.selDrawer === 'ALL';
+      var isOpen = !!VamState.cabOpen[c.code] || VamState.selCab === c.code;
+      var subHtml = isOpen ? ('<div class="b3c-sub-list">' + (c.drawers || []).map(function (d) {
+        var ds = stats.drwStats[d.id] || { total: d.count || 0, mastered: 0 };
+        return '<button class="b3c-sub-btn ' + (VamState.selDrawer === d.id ? 'active' : '') + '" data-act="b3CabPickDrawer" data-id="' + escapeHtml(d.id) + '">' +
+          '<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml((d.icon || '📁') + ' ' + d.name) + '</span>' +
+          '<span style="font-size:10.5px;opacity:0.8;">' + ds.mastered + '/' + (d.count || ds.total) + '</span></button>';
+      }).join('') + '</div>') : '';
+      return renderCabinetRowHtml_('cab', c.code, '🗄️ ' + c.name.replace(/^\d+\.\s*/, ''), mSum, c.total, isSel) + subHtml;
+    }).join('');
+  }
+  if (ax === 'course') {
+    return allBtn + (stats.courses.map(function (co) {
+      var isAct = !!(VamState.v5SeriesOpen && VamState.v5SeriesOpen[co.key]) && VamState.recSearch === co.title;
+      return renderCabinetRowHtml_('course', co.title, '📚 ' + co.title, co.mastered, co.total, isAct);
+    }).join('') || '<div style="padding:12px;text-align:center;font-size:12px;color:var(--muted);">Chưa có khóa học >= 2 tập.</div>');
+  }
+  if (ax === 'channel') {
+    return allBtn + (stats.channels.map(function (ch) {
+      return renderCabinetRowHtml_('channel', ch.name, '👤 ' + ch.name, ch.mastered, ch.total, VamState.v5Channel === ch.name);
+    }).join('') || '<div style="padding:12px;text-align:center;font-size:12px;color:var(--muted);">Chưa có dữ liệu kênh.</div>');
+  }
+  if (ax === 'tag') {
+    return allBtn + (stats.tags.map(function (tg) {
+      var actT = stripVN(VamState.v5Tag || '') === stripVN(tg.tag);
+      return renderCabinetRowHtml_('tag', tg.tag, (tg.isCustom ? '⭐ #' : '#') + tg.tag, tg.mastered, tg.total, actT);
+    }).join('') || '<div style="padding:12px;text-align:center;font-size:12px;color:var(--muted);">Chưa có tag nào.</div>');
+  }
+  // pin / study buckets
+  var items = [
+    ['pin', 'PINNED', '📌 Hồ Sơ Đã Ghim', stats.totals.pinned, VamState.recFilter === 'PINNED'],
+    ['study', 'NONE', '⬜ Chưa Học', stats.totals.unstudied, VamState.v5Study === 'NONE'],
+    ['study', 'STUDYING', '🟡 Đang Học', stats.totals.studying, VamState.v5Study === 'STUDYING'],
+    ['study', 'MASTERED', '✅ Đã Nắm Vững', stats.totals.mastered, VamState.v5Study === 'MASTERED'],
+    ['pin', 'DEEP3M', '🔬 Đã Bóc Sâu 3p', stats.totals.deep3m, VamState.recFilter === 'DEEP3M']
+  ];
+  return allBtn + items.map(function (it) {
+    return renderCabinetRowHtml_(it[0], it[1], it[2], 0, it[3], it[4]);
+  }).join('');
+}
+
+function renderB3LeftAsideHtml_(stats, cabs, readerRec) {
+  if (_b3Cab.collapsed) {
+    return '<aside class="b3c-aside">' +
+      '<button class="btn btn-sm btn-primary" style="width:34px;padding:4px 0;" data-act="b3CabToggleCol" title="Mở Tủ Hồ Sơ">»</button>' +
+      '<button class="btn btn-sm" style="width:34px;padding:4px 0;" data-act="openKnowledgeAtlas" title="Bản Đồ 3 Tầng">🗺️</button>' +
+      '<button class="btn btn-sm" style="width:34px;padding:4px 0;" data-act="openTagCloud" title="Tag Cloud">🏷️</button>' +
+      (readerRec ? '<button class="btn btn-sm" style="width:34px;padding:4px 0;" data-act="closeRecord" title="Về lưới B3">↩</button>' : '') +
+    '</aside>';
+  }
+
+  var head = '<div class="b3c-aside-head"><span>🗄️ Tủ Hồ Sơ (' + stats.totals.total + ')</span>' +
+    '<div style="display:flex;gap:4px;">' +
+      (readerRec ? '<button class="btn btn-sm" data-act="closeRecord" title="Về danh sách B3">↩ Lưới</button>' : '') +
+      '<button class="btn btn-sm" data-act="b3CabToggleCol" title="Thu gọn Tủ Hồ Sơ">«</button>' +
+    '</div></div>';
+
+  var readerSwitch = readerRec ? ('<div class="b3c-rtab-bar">' +
+    '<button class="b3c-axis-btn ' + (_b3Cab.readerRail === 'episodes' ? 'active' : '') + '" data-act="b3CabReaderTab" data-val="episodes">📑 Tập đang đọc</button>' +
+    '<button class="b3c-axis-btn ' + (_b3Cab.readerRail === 'cabinet' ? 'active' : '') + '" data-act="b3CabReaderTab" data-val="cabinet">📂 Tủ Hồ Sơ</button>' +
+  '</div>') : '';
+
+  var bodyHtml = '';
+  if (readerRec && _b3Cab.readerRail === 'episodes') {
+    var nav = (typeof getVaultNavList_ === 'function') ? getVaultNavList_() : { list: [], plLk: {} };
+    var curM5 = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(readerRec, nav.plLk) : { playlist: '' };
+    var epList = nav.list;
+    if (curM5.playlist) {
+      var pk = stripVN(curM5.playlist);
+      var samePl = nav.list.filter(function (x) {
+        var m = extractRecMeta5D_(x, nav.plLk);
+        return m.playlist && stripVN(m.playlist) === pk;
+      }).sort(function (a, b) { return (extractRecMeta5D_(a, nav.plLk).epIdx || 9999) - (extractRecMeta5D_(b, nav.plLk).epIdx || 9999); });
+      if (samePl.length >= 2) epList = samePl;
+    }
+    bodyHtml = '<div style="padding:6px 8px;border-bottom:1px solid var(--line);font-size:11px;font-weight:900;color:#1e3a8a;background:#eff6ff;">' +
+        escapeHtml(curM5.playlist ? ('📚 ' + curM5.playlist + ' (' + epList.length + ' tập)') : ('📋 Danh sách đang lọc (' + epList.length + ' bài)')) +
+      '</div><div class="b3c-tree-scroll">' + epList.slice(0, 120).map(function (r, idx) {
+        var m = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(r, nav.plLk) : { epIdx: 0, studySt: 'NONE', isDeep3m: false };
+        var act = r.id === readerRec.id;
+        return '<button class="b3c-row ' + (act ? 'active' : '') + '" data-act="v56JumpRec" data-id="' + escapeHtml(r.id) + '">' +
+          '<div class="b3c-row-top"><span class="b3c-row-lbl">' + (m.studySt === 'MASTERED' ? '✅ ' : '') + '<b>#' + (m.epIdx || (idx + 1)) + '</b> ' + escapeHtml(r.title) + '</span>' + (m.isDeep3m ? '<span class="b3c-row-cnt">3p</span>' : '') + '</div></button>';
+      }).join('') + '</div>';
+  } else {
+    var axes = [['domain', '🗂️ Lĩnh Vực'], ['drive', '🗄️ Tủ Drive'], ['course', '🎬 Khóa Học'], ['channel', '📡 Kênh'], ['pin', '📌 Ghim'], ['tag', '🏷️ Tag']];
+    var axisHtml = '<div class="b3c-axis-grid">' + axes.map(function (a) {
+      return '<button class="b3c-axis-btn ' + (_b3Cab.axis === a[0] ? 'active' : '') + '" data-act="b3CabAxis" data-val="' + a[0] + '">' + a[1] + '</button>';
+    }).join('') + '</div>';
+    var srcs = [['ALL', 'Tất cả'], ['VIDEO', '🎬 Vid'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GH'], ['AI_APP', '📱 App'], ['DEEP3M', '🔬 3p']];
+    var srcHtml = '<div class="b3c-src-strip">' + srcs.map(function (s) {
+      return '<button class="b3c-src-chip ' + ((VamState.recFilter || 'ALL') === s[0] ? 'active' : '') + '" data-act="recFilt" data-val="' + s[0] + '">' + s[1] + '</button>';
+    }).join('') + '</div>';
+    bodyHtml = axisHtml + srcHtml + '<div class="b3c-tree-scroll">' + renderB3CabinetTreeBody_(stats, cabs) + '</div>';
+  }
+
+  var foot = '<div class="b3c-stats-foot">' +
+    '<button class="b3c-stat-btn ' + (VamState.v5Study === 'MASTERED' ? 'active' : '') + '" data-act="b3CabPickStudy" data-val="MASTERED"><span>✅ Nắm vững</span><b>' + stats.totals.mastered + '</b></button>' +
+    '<button class="b3c-stat-btn ' + (VamState.v5Study === 'STUDYING' ? 'active' : '') + '" data-act="b3CabPickStudy" data-val="STUDYING"><span>🟡 Đang học</span><b>' + stats.totals.studying + '</b></button>' +
+    '<button class="b3c-stat-btn ' + (VamState.v5Study === 'NONE' ? 'active' : '') + '" data-act="b3CabPickStudy" data-val="NONE"><span>⬜ Chưa học</span><b>' + stats.totals.unstudied + '</b></button>' +
+    '<button class="b3c-stat-btn ' + (VamState.recFilter === 'DEEP3M' ? 'active' : '') + '" data-act="recFilt" data-val="DEEP3M"><span>🔬 Bóc 3p</span><b>' + stats.totals.deep3m + '</b></button>' +
+  '</div>';
+
+  return '<aside class="b3c-aside">' + head + readerSwitch + bodyHtml + foot + '</aside>';
+}
+
+function getB3ScopeChipLabel_(cabs) {
+  var parts = [];
+  if (VamState.recFilter === 'TRASHED') return '🗑️ Thùng Rác 30 ngày';
+  if (VamState.v5Domain && VamState.v5Domain !== 'ALL' && typeof V5_DOMAIN_META !== 'undefined' && V5_DOMAIN_META[VamState.v5Domain]) parts.push(V5_DOMAIN_META[VamState.v5Domain].lbl);
+  if (VamState.selDrawer !== 'ALL') {
+    var dObj = (VamState.drawers || []).find(function (d) { return d.id === VamState.selDrawer; });
+    parts.push(dObj ? dObj.name : VamState.selDrawer);
+  } else if (VamState.selCab !== 'ALL') {
+    var cObj = (cabs || []).find(function (c) { return c.code === VamState.selCab; });
+    parts.push(cObj ? cObj.name.replace(/^\d+\.\s*/, '') : VamState.selCab);
+  }
+  if (VamState.v5Channel && VamState.v5Channel !== 'ALL') parts.push('👤 ' + VamState.v5Channel);
+  if (VamState.v5Tag) parts.push('#' + VamState.v5Tag);
+  if (VamState.v5Study && VamState.v5Study !== 'ALL') parts.push(VamState.v5Study === 'MASTERED' ? '✅ Đã nắm vững' : (VamState.v5Study === 'STUDYING' ? '🟡 Đang học' : '⬜ Chưa học'));
+  return parts.length ? parts.join(' · ') : '🌐 Toàn Bộ Kho Hồ Sơ';
+}
+
+function renderB3CabinetDesktop_(allActive, finalFiltered, plLookup, cabs, b3Sub, mgrPanel, selBar, baseFiltered) {
+  if (!isB3DesktopPc_()) return null;
+  var stats = getB3CabinetStats_(allActive, plLookup);
+  var clnCnt = (VamState.cloneState && VamState.cloneState.items) ? VamState.cloneState.items.length : 0;
+  var expMgr = !!VamState.expOpen.b3Mgr;
+  var scopeLbl = getB3ScopeChipLabel_(cabs);
+  var hasFilt = scopeLbl !== '🌐 Toàn Bộ Kho Hồ Sơ' || (VamState.recFilter && VamState.recFilter !== 'ALL') || !!VamState.recSearch;
+  var vMode = VamState.v5ViewMode || 'series', sortBy = VamState.v5Sort || 'NEWEST';
+
+  var toolbar = '<div class="b3c-toolbar">' +
+    '<div class="v60-seg" style="background:var(--surface-alt);border:1px solid var(--border);">' +
+      '<button class="v60-seg-btn ' + (b3Sub !== 'clone' ? 'active' : '') + '" style="color:' + (b3Sub !== 'clone' ? '#1d4ed8' : 'var(--ink)') + ';" data-act="b3Sub" data-val="vault">🗄️ Hồ Sơ (' + finalFiltered.length + ')</button>' +
+      '<button class="v60-seg-btn ' + (b3Sub === 'clone' ? 'active is-green' : '') + '" style="color:' + (b3Sub === 'clone' ? '#fff' : 'var(--ink)') + ';" data-act="b3Sub" data-val="clone">☁️ Clone' + (clnCnt ? (' (' + clnCnt + ')') : '') + '</button>' +
+    '</div>' +
+    (b3Sub !== 'clone' ? (
+      '<span class="b3c-scope-pill">' + escapeHtml(scopeLbl) + (hasFilt ? ' <button class="btn btn-sm" style="min-height:20px;padding:0 5px;font-size:10px;" data-act="b3CabPickAll" data-val="ALL" title="Xóa bộ lọc">✕</button>' : '') + '</span>' +
+      '<input class="inp b3c-search-in" data-in="recSearch" value="' + escapeHtml(VamState.recSearch || '') + '" placeholder="Tìm 0ms (tiêu đề, kênh, khóa học, tag)...">' +
+      '<div class="b1-vswitch" title="Kiểu hiển thị Cột Phải">' +
+        '<button class="b1-vsbtn ' + (vMode === 'series' && _b3Cab.layout === 'grid' ? 'active' : '') + '" data-act="b3CabLayout" data-val="grid">▦ Lưới</button>' +
+        '<button class="b1-vsbtn ' + (vMode === 'series' && _b3Cab.layout === 'list' ? 'active' : '') + '" data-act="b3CabLayout" data-val="list">☰ Dọc</button>' +
+        '<button class="b1-vsbtn ' + (_b3Cab.layout === 'table' ? 'active' : '') + '" data-act="b3CabLayout" data-val="table">📋 Bảng</button>' +
+        '<button class="b1-vsbtn ' + (vMode === 'flat' && _b3Cab.layout !== 'table' ? 'active' : '') + '" data-act="b3CabLayout" data-val="flat">📄 Phẳng</button>' +
+      '</div>' +
+      '<select class="inp" style="width:auto;min-height:32px;padding:3px 7px;font-size:11.5px;font-weight:800;" data-chg="v5Sort">' +
+        [['NEWEST', '🕒 Mới nhất'], ['RATING', '🔥 Điểm cao'], ['EPISODE', '🔢 Tập #1→N']].map(function (o) {
+          return '<option value="' + o[0] + '"' + (sortBy === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+        }).join('') +
+      '</select>' +
+      '<button class="btn btn-sm" style="background:#fef08a;color:#0f172a;border-color:#facc15;font-weight:900;" data-act="openKnowledgeAtlas" title="Bản Đồ Kho 3 Tầng">🗺️</button>' +
+      '<button class="btn btn-sm" style="background:#fffbeb;color:#92400e;border-color:#f59e0b;font-weight:900;" data-act="openTagCloud" title="Tag Cloud Song Ngữ">🏷️</button>' +
+      '<button class="btn btn-sm ' + (expMgr ? 'btn-amber' : '') + '" data-act="toggleExp" data-k="b3Mgr">⚙️ Quản Lý</button>' +
+      '<button class="btn btn-sm" data-act="b3OpenShortcuts" title="Phím tắt PC (nhấn ?)">⌨️</button>' +
+      (VamState.rootUrl ? '<a href="' + escapeHtml(VamState.rootUrl) + '" target="_blank" rel="noopener" class="btn btn-sm">📂 Drive</a>' : '')
+    ) : '') + '</div>';
+
+  var crossTags = (b3Sub !== 'clone' && typeof renderB3CrossTagStrip_ === 'function') ? renderB3CrossTagStrip_(baseFiltered || allActive, plLookup) : '';
+  var contentHtml = '';
+  if (b3Sub === 'clone' && typeof renderDriveCloneHub_ === 'function') {
+    contentHtml = renderDriveCloneHub_();
+  } else if (_b3Cab.layout === 'table' && typeof renderB3BulkTable_ === 'function') {
+    contentHtml = renderB3BulkTable_(finalFiltered, plLookup);
+  } else {
+    var inner = (typeof renderVaultSeriesOrFlat_ === 'function') ? renderVaultSeriesOrFlat_(finalFiltered, plLookup) : '';
+    var useGrid = (_b3Cab.layout === 'grid' && VamState.recFilter !== 'TRASHED');
+    contentHtml = useGrid ? ('<div class="b3c-grid-wrap">' + inner + '</div>') : inner;
+  }
+
+  return '<div class="b3c-wrap ' + (_b3Cab.collapsed ? 'is-collapsed' : '') + '">' +
+    renderB3LeftAsideHtml_(stats, cabs, null) +
+    '<div class="b3c-right">' + toolbar + crossTags + mgrPanel + selBar + contentHtml + '</div></div>';
+}
+
+function renderB3CabinetReader_(rec) {
+  if (!isB3DesktopPc_() || VamState.v5SplitMode === false) return null;
+  var allActive = (VamState.records || []).filter(function (r) { return r.status !== 'TRASHED'; });
+  var plLk = (typeof buildNightPlaylistLookup_ === 'function') ? buildNightPlaylistLookup_() : {};
+  var cabs = (typeof getGroupedCabinets_ === 'function') ? getGroupedCabinets_() : [];
+  var stats = getB3CabinetStats_(allActive, plLk);
+  var readerHtml = (typeof renderDeepRecordReader_ === 'function') ? renderDeepRecordReader_(rec) : '';
+  return '<div class="b3c-wrap ' + (_b3Cab.collapsed ? 'is-collapsed' : '') + '">' +
+    renderB3LeftAsideHtml_(stats, cabs, rec) +
+    '<div class="b3c-right">' + readerHtml + '</div></div>';
+}
+
+function clearB3CabFilters_() {
+  VamState.v5Domain = 'ALL'; VamState.v5Channel = 'ALL'; VamState.v5Study = 'ALL'; VamState.v5Tag = '';
+  VamState.selCab = 'ALL'; VamState.selDrawer = 'ALL'; VamState.recFilter = 'ALL'; VamState.recSearch = '';
+  VamState.smartView = 'NONE'; VamState.statusFilter = 'ALL'; VamState.vaultLimit = 25; VamState.b3Sub = 'vault';
+}
+
+async function handleB3CabinetClick(act, el) {
+  if (typeof handleB3ProClick === 'function' && (await handleB3ProClick(act, el))) return true;
+  if (act === 'togglePcWidth') {
+    _b3Cab.compactW = !_b3Cab.compactW;
+    try { localStorage.setItem('vam_compact_w', _b3Cab.compactW ? '1' : '0'); } catch (e) {}
+    applyPcWidthMode_();
+    VamUI.toast(_b3Cab.compactW ? '◫ Đã chuyển khung PC Gọn (1420px)' : '⛶ Đã bật chế độ PC Full-Width 100%!');
+    return true;
+  }
+  if (act === 'b3CabToggleCol') {
+    _b3Cab.collapsed = !_b3Cab.collapsed;
+    try { localStorage.setItem('vam_b3_col', _b3Cab.collapsed ? '1' : '0'); } catch (e) {}
+    renderApp(); return true;
+  }
+  if (act === 'b3CabAxis') {
+    _b3Cab.axis = el.getAttribute('data-val') || 'domain';
+    try { localStorage.setItem('vam_b3_axis', _b3Cab.axis); } catch (e) {}
+    renderApp(); return true;
+  }
+  if (act === 'b3CabReaderTab') { _b3Cab.readerRail = el.getAttribute('data-val') || 'episodes'; renderApp(); return true; }
+  if (act === 'b3CabLayout') {
+    var lv = el.getAttribute('data-val') || 'grid';
+    if (lv === 'flat') { VamState.v5ViewMode = 'flat'; _b3Cab.layout = 'grid'; }
+    else if (lv === 'table') { VamState.v5ViewMode = 'flat'; _b3Cab.layout = 'table'; if (typeof _b3Pro !== 'undefined') _b3Pro.page = 1; }
+    else { VamState.v5ViewMode = 'series'; _b3Cab.layout = lv; }
+    try { localStorage.setItem('vam_b3_layout', _b3Cab.layout); } catch (e) {}
+    renderApp(); return true;
+  }
+  if (act === 'b3CabPickAll') { clearB3CabFilters_(); VamState.activeRecord = null; renderApp(); return true; }
+  if (act === 'b3CabPickDrawer') { clearB3CabFilters_(); VamState.selDrawer = el.getAttribute('data-id') || 'ALL'; VamState.activeRecord = null; renderApp(); return true; }
+  if (act === 'b3CabPickStudy') {
+    var sv0 = el.getAttribute('data-val') || 'ALL';
+    VamState.v5Study = (VamState.v5Study === sv0) ? 'ALL' : sv0;
+    VamState.b3Sub = 'vault'; VamState.activeRecord = null; renderApp(); return true;
+  }
+  if (act === 'b3CabPick') {
+    var kd = el.getAttribute('data-kind') || 'all', vl = el.getAttribute('data-val') || 'ALL';
+    if (kd === 'all') { clearB3CabFilters_(); }
+    else if (kd === 'domain') { clearB3CabFilters_(); VamState.v5Domain = vl; }
+    else if (kd === 'cab') { VamState.cabOpen[vl] = !VamState.cabOpen[vl]; clearB3CabFilters_(); VamState.selCab = vl; }
+    else if (kd === 'channel') { clearB3CabFilters_(); VamState.v5Channel = vl; }
+    else if (kd === 'tag') { clearB3CabFilters_(); VamState.v5Tag = vl; }
+    else if (kd === 'course') {
+      clearB3CabFilters_(); VamState.recSearch = vl; VamState.v5ViewMode = 'series';
+      VamState.v5SeriesOpen = VamState.v5SeriesOpen || {}; VamState.v5SeriesOpen['PL::' + stripVN(vl)] = true;
+    } else if (kd === 'study') { VamState.v5Study = (VamState.v5Study === vl) ? 'ALL' : vl; VamState.b3Sub = 'vault'; }
+    else if (kd === 'pin') { VamState.recFilter = (VamState.recFilter === vl) ? 'ALL' : vl; VamState.b3Sub = 'vault'; }
+    VamState.activeRecord = null; renderApp(); return true;
+  }
+  return false;
+}
+
+window.addEventListener('DOMContentLoaded', applyPcWidthMode_);
+
+
+// =========================================================================
+// FILE: vam_b3_pro.js | VAM CLOUD PRO v7.0 (BLD-20261217-VAM-V7.0)
+// MO TA: Dot 2 (v7.0) — Nang cap Pro cho Tu Ho So B3 PC:
+//        1. Cross-Filter Tag Strip dong theo dung nhanh Tu / Linh vuc dang chon
+//        2. Che do Bang Gon Quan Ly Hang Loat (35 dong/trang, 0 lag 100K+)
+//           kem Thanh Hanh Dong: Chuyen Ngan Drive, Gan Tag Loat, Xuat Word/NLM,
+//           So Sanh 2-3 App, Xoa Loat (dung 100% API Backend co san!)
+//        3. Phim tat dieu huong PC: Ctrl+K (Tim), [ (An/Hien Tu), <-/-> (Tap truoc/sau), ? (Huong dan)
+// =========================================================================
+
+var _b3Pro = { page: 1, pageSize: 35, busy: false, tagStamp: '', tagCache: [] };
+
+function computeCrossScopeTags_(baseFiltered, plLookup) {
+  var dom = VamState.v5Domain || 'ALL', ch = VamState.v5Channel || 'ALL', st = VamState.v5Study || 'ALL';
+  var stamp = [baseFiltered.length, baseFiltered[0] ? baseFiltered[0].id : '', dom, ch, st, VamState.selCab, VamState.selDrawer, VamState.recFilter, VamState.recSearch || ''].join('|');
+  if (_b3Pro.tagStamp === stamp) return _b3Pro.tagCache;
+
+  var cntMap = {}, cusSet = {};
+  baseFiltered.forEach(function (r) {
+    var m5 = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(r, plLookup) : { domain: 'GENERAL', channel: '', studySt: 'NONE', tags: [], customTags: [] };
+    if (dom !== 'ALL' && m5.domain !== dom) return;
+    if (ch !== 'ALL' && m5.channel !== ch) return;
+    if (st !== 'ALL' && m5.studySt !== st) return;
+    (m5.customTags || []).forEach(function (t) { cusSet[t] = true; });
+    (m5.tags || []).forEach(function (t) {
+      if (!t) return;
+      cntMap[t] = (cntMap[t] || 0) + 1;
+    });
+  });
+
+  var arr = Object.keys(cntMap).map(function (t) {
+    return { tag: t, count: cntMap[t], isCustom: !!cusSet[t] };
+  }).sort(function (a, b) {
+    if (a.isCustom !== b.isCustom) return a.isCustom ? -1 : 1;
+    return b.count - a.count || a.tag.localeCompare(b.tag);
+  }).slice(0, 18);
+
+  _b3Pro.tagStamp = stamp;
+  _b3Pro.tagCache = arr;
+  return arr;
+}
+
+function renderB3CrossTagStrip_(baseFiltered, plLookup) {
+  var tags = computeCrossScopeTags_(baseFiltered, plLookup);
+  if (!tags.length && !VamState.v5Tag) return '';
+  var curTagNorm = stripVN(VamState.v5Tag || '');
+  var pills = tags.map(function (it) {
+    var act = curTagNorm && curTagNorm === stripVN(it.tag);
+    return '<button class="b3p-tag-chip ' + (act ? 'active' : '') + (it.isCustom ? ' is-cus' : '') + '" data-act="b3ProTagToggle" data-val="' + escapeHtml(it.tag) + '">' +
+      (it.isCustom ? '⭐ ' : '#') + escapeHtml(it.tag) + ' <span>' + it.count + '</span></button>';
+  }).join('');
+  return '<div class="b3p-tag-strip">' +
+    '<span class="b3p-tag-lbl">🏷️ Tag theo nhánh:</span>' +
+    (VamState.v5Tag ? '<button class="b3p-tag-chip is-clear" data-act="b3ProTagClear">✕ Bỏ #' + escapeHtml(VamState.v5Tag) + '</button>' : '') +
+    pills +
+    '<button class="b3p-tag-chip" data-act="openTagCloud" title="Mở Tag Cloud đầy đủ">Tất cả ↗</button>' +
+  '</div>';
+}
+
+function renderB3BulkTable_(filtered, plLookup) {
+  var total = filtered.length;
+  var totalPages = Math.max(1, Math.ceil(total / _b3Pro.pageSize));
+  if (_b3Pro.page > totalPages) _b3Pro.page = totalPages;
+  if (_b3Pro.page < 1) _b3Pro.page = 1;
+  var startIdx = (_b3Pro.page - 1) * _b3Pro.pageSize;
+  var slice = filtered.slice(startIdx, startIdx + _b3Pro.pageSize);
+  var selIds = VamState.vaultSelIds || [], selMap = {};
+  selIds.forEach(function (id) { selMap[id] = true; });
+  var pageIds = slice.map(function (r) { return r.id; });
+  var allPageTicked = slice.length > 0 && slice.every(function (r) { return !!selMap[r.id]; });
+
+  if (!slice.length) {
+    return '<div class="card" style="text-align:center;padding:24px;color:var(--muted);">Không có hồ sơ nào khớp bộ lọc hiện tại.</div>';
+  }
+
+  var rows = slice.map(function (r) {
+    var m5 = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(r, plLookup) : { domainMeta: { lbl: 'Tổng Hợp', cls: '' }, channel: '', playlist: '', studySt: 'NONE', isDeep3m: false, tags: [] };
+    var ticked = !!selMap[r.id];
+    var subMeta = [m5.playlist ? ('📚 ' + m5.playlist) : '', m5.channel ? ('👤 ' + m5.channel) : '', m5.tags.slice(0, 3).map(function (t) { return '#' + t; }).join(' ')].filter(Boolean).join(' · ');
+    var stBadge = m5.studySt === 'MASTERED' ? '<span class="badge b-ok">✅ Nắm vững</span>'
+      : (m5.studySt === 'STUDYING' ? '<span class="badge b-warn">🟡 Đang học</span>' : '<span class="badge">⬜ Chưa học</span>');
+    return '<tr class="b1-tr ' + (ticked ? 'is-sel' : '') + '">' +
+      '<td class="b1-td-ck"><input type="checkbox" data-chg="b3TblTick" data-id="' + escapeHtml(r.id) + '" ' + (ticked ? 'checked' : '') + '></td>' +
+      '<td class="b1-td-main">' +
+        '<div class="b1-row-title" data-act="openRecord" data-id="' + escapeHtml(r.id) + '" title="' + escapeHtml(r.title) + '">' + (r.pinned ? '📌 ' : '') + escapeHtml(r.title) + (m5.isDeep3m ? ' <span class="badge b-ok" style="font-size:10px;">🔬3p</span>' : '') + '</div>' +
+        '<div class="b1-row-sub">' + escapeHtml(subMeta || r.summary || '') + '</div>' +
+      '</td>' +
+      '<td style="width:165px;white-space:nowrap;">' + srcBadgeHtml_(r.srcType) + ' <span class="badge ' + (m5.domainMeta ? m5.domainMeta.cls : '') + '">' + escapeHtml((m5.domainMeta ? m5.domainMeta.lbl : '').replace(/^[^\s]+\s*/, '').substring(0, 14)) + '</span></td>' +
+      '<td style="width:102px;white-space:nowrap;">' + stBadge + '</td>' +
+      '<td class="b1-td-act"><div class="b1-row-acts">' +
+        '<button class="btn btn-sm btn-primary" data-act="openRecord" data-id="' + escapeHtml(r.id) + '" title="Mở đọc">📖</button>' +
+        (r.srcType === 'VIDEO' ? '<button class="btn btn-sm btn-purple" data-act="ngUpgrade3m" data-id="' + escapeHtml(r.id) + '" title="Bóc sâu 3p">🔬</button>' : '') +
+        (r.srcUrl ? '<a href="' + escapeHtml(r.srcUrl) + '" target="_blank" rel="noopener" class="btn btn-sm" title="Mở nguồn gốc">🔗</a>' : '') +
+      '</div></td></tr>';
+  }).join('');
+
+  var pager = totalPages > 1 ? ('<div class="b1-pager">' +
+    '<span style="font-size:11.5px;font-weight:800;color:var(--muted);">Hiển thị ' + (startIdx + 1) + '–' + Math.min(total, startIdx + _b3Pro.pageSize) + ' / ' + total + ' hồ sơ (35 dòng/trang)</span>' +
+    '<div style="display:flex;gap:5px;align-items:center;">' +
+      '<button class="btn btn-sm" ' + (_b3Pro.page <= 1 ? 'disabled' : '') + ' data-act="b3ProPage" data-val="' + (_b3Pro.page - 1) + '">← Trước</button>' +
+      '<span class="badge b-info">Trang ' + _b3Pro.page + '/' + totalPages + '</span>' +
+      '<button class="btn btn-sm" ' + (_b3Pro.page >= totalPages ? 'disabled' : '') + ' data-act="b3ProPage" data-val="' + (_b3Pro.page + 1) + '">Sau →</button>' +
+    '</div></div>') : '';
+
+  var selCnt = selIds.length;
+  var floatBar = selCnt ? ('<div class="b1-float-bar">' +
+    '<div style="font-size:12.5px;font-weight:900;">☑️ Đã chọn <b>' + selCnt + '</b> hồ sơ B3</div>' +
+    '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+      '<button class="btn btn-sm btn-amber" ' + (_b3Pro.busy ? 'disabled' : '') + ' data-act="b3BulkTagModal">🏷️ Gắn Tag (' + Math.min(20, selCnt) + ')</button>' +
+      '<button class="btn btn-sm btn-primary" ' + (_b3Pro.busy ? 'disabled' : '') + ' data-act="b3BulkMoveModal">📂 Chuyển Ngăn</button>' +
+      '<button class="btn btn-sm btn-green" ' + (_b3Pro.busy ? 'disabled' : '') + ' data-act="b3BulkExportNlm">📄 Xuất Word/NLM</button>' +
+      (selCnt >= 2 && selCnt <= 3 ? '<button class="btn btn-sm btn-purple" data-act="vaultBulkCompare">⚖️ So Sánh</button>' : '') +
+      '<button class="btn btn-sm btn-red" ' + (_b3Pro.busy ? 'disabled' : '') + ' data-act="b3BulkTrashRun">🗑️ Xóa</button>' +
+      '<button class="btn btn-sm" data-act="b3TblClearSel">Bỏ chọn</button>' +
+    '</div></div>') : '';
+
+  return '<div class="b1-tbl-wrap"><table class="b1-tbl"><thead><tr>' +
+      '<th class="b1-td-ck"><input type="checkbox" data-chg="b3TblTickPage" data-ids="' + escapeHtml(pageIds.join(',')) + '" ' + (allPageTicked ? 'checked' : '') + ' title="Chọn cả trang này"></th>' +
+      '<th>Hồ Sơ · Khóa Học · Kênh (' + total + ')</th>' +
+      '<th style="width:165px;">Nguồn &amp; Lĩnh Vực</th>' +
+      '<th style="width:102px;">Tiến Độ</th>' +
+      '<th style="width:125px;text-align:right;">Thao Tác</th>' +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div>' + pager + floatBar;
+}
+
+function openB3BulkMoveModal_() {
+  var cnt = (VamState.vaultSelIds || []).length;
+  if (!cnt) { VamUI.toast('Hãy tick ít nhất 1 hồ sơ!', true); return; }
+  var opts = (VamState.drawers || []).map(function (d) {
+    return '<option value="' + escapeHtml(d.id) + '">' + escapeHtml((d.cabName || '') + ' → ' + d.name) + '</option>';
+  }).join('');
+  VamUI.openModal('📂 CHUYỂN NGĂN DRIVE HÀNG LOẠT (' + cnt + ' HỒ SƠ)',
+    '<div style="font-size:13px;margin-bottom:8px;">Chọn Ngăn Drive đích cho <b>' + cnt + '</b> hồ sơ đã chọn (tự di chuyển đồng bộ trên Google Drive &amp; Sheet):</div>' +
+    '<select id="b3BulkMoveSel" class="inp">' + opts + '</select>',
+    '<button class="btn btn-sm" data-act="closeModal">Hủy</button><button class="btn btn-primary" data-act="b3BulkMoveRun">📂 Chuyển Ngay (' + cnt + ')</button>');
+}
+
+function openB3BulkTagModal_() {
+  var cnt = Math.min(20, (VamState.vaultSelIds || []).length);
+  if (!cnt) { VamUI.toast('Hãy tick ít nhất 1 hồ sơ!', true); return; }
+  VamUI.openModal('🏷️ GẮN TAG HÀNG LOẠT (' + cnt + ' HỒ SƠ)',
+    '<div style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">Nhập 1 hoặc nhiều Tag cách nhau bằng dấu phẩy — các Tag này sẽ được ghim <b>⭐ Tag Tự Sửa</b> và giữ nguyên toàn bộ Tag cũ của từng bài (tối đa 20 bài/lượt):</div>' +
+    '<input id="b3BulkTagInp" class="inp" placeholder="VD: Claude Code, uu-tien, day-tieng-anh">',
+    '<button class="btn btn-sm" data-act="closeModal">Hủy</button><button class="btn btn-green" data-act="b3BulkTagRun">🏷️ Gắn Tag Ngay (' + cnt + ')</button>');
+}
+
+function openB3ShortcutsModal_() {
+  var rows = [
+    ['Ctrl + K  hoặc  /', 'Nhảy nhanh vào ô Tìm kiếm 0ms (hoặc mở Tìm kiếm Toàn cầu)'],
+    ['[', 'Thu gọn / Mở rộng Cột Trái Tủ Hồ Sơ B3 (bung 100% bề ngang đọc bài)'],
+    ['←  /  →', 'Chuyển ngay sang Tập Trước / Tập Sau khi đang đọc hồ sơ ở B3'],
+    ['ESC', 'Đóng nhanh Popup, Popover Header hoặc Khung đọc toàn màn hình'],
+    ['?', 'Mở bảng hướng dẫn Phím Tắt PC này']
+  ];
+  var html = '<div style="display:flex;flex-direction:column;gap:6px;">' + rows.map(function (r) {
+    return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 9px;border-radius:8px;background:var(--surface-alt);border:1px solid var(--border);font-size:12.5px;">' +
+      '<kbd class="b3p-kbd">' + escapeHtml(r[0]) + '</kbd><span style="flex:1;font-weight:700;">' + escapeHtml(r[1]) + '</span></div>';
+  }).join('') + '</div>';
+  VamUI.openModal('⌨️ PHÍM TẮT ĐIỀU HƯỚNG PC PRO', html, '<button class="btn btn-sm btn-primary" data-act="closeModal">Đã hiểu</button>');
+}
+
+async function handleB3ProClick(act, el) {
+  if (act === 'b3ProTagToggle') {
+    var tg = el.getAttribute('data-val') || '';
+    VamState.v5Tag = (stripVN(VamState.v5Tag || '') === stripVN(tg)) ? '' : tg;
+    _b3Pro.page = 1; VamState.vaultLimit = 25; renderApp(); return true;
+  }
+  if (act === 'b3ProTagClear') { VamState.v5Tag = ''; _b3Pro.page = 1; renderApp(); return true; }
+  if (act === 'b3ProPage') { _b3Pro.page = Math.max(1, parseInt(el.getAttribute('data-val'), 10) || 1); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+  if (act === 'b3TblClearSel') { VamState.vaultSelIds = []; renderApp(); return true; }
+  if (act === 'b3OpenShortcuts') { openB3ShortcutsModal_(); return true; }
+  if (act === 'b3BulkMoveModal') { openB3BulkMoveModal_(); return true; }
+  if (act === 'b3BulkTagModal') { openB3BulkTagModal_(); return true; }
+
+  if (act === 'b3BulkMoveRun') {
+    var dst = (document.getElementById('b3BulkMoveSel') || {}).value || '';
+    var idsM = (VamState.vaultSelIds || []).slice();
+    if (!dst || !idsM.length) return true;
+    VamUI.closeModal(); _b3Pro.busy = true; renderApp();
+    VamBusy.start('📂 Đang chuyển ' + idsM.length + ' hồ sơ sang Ngăn Drive mới...', 8);
+    try {
+      var rMv = await VamApi.post({ mode: 'factory', cmd: 'bulkOp', op: 'move', targetDrawerId: dst, recordIds: idsM }, 45000);
+      if (rMv && rMv.status === 'ok') {
+        var dObj = (VamState.drawers || []).find(function (d) { return d.id === dst; });
+        var idSet = {}; idsM.forEach(function (x) { idSet[x] = true; });
+        (VamState.records || []).forEach(function (r) { if (idSet[r.id]) { r.drawerId = dst; if (dObj && dObj.cabCode) r.cabCode = dObj.cabCode; } });
+        VamState.vaultSelIds = [];
+        VamBusy.done('✅ ' + (rMv.message || ('Đã chuyển ' + idsM.length + ' hồ sơ!')));
+        await refreshAllData(false);
+      } else VamBusy.fail((rMv && rMv.message) || 'Lỗi chuyển ngăn!');
+    } finally { _b3Pro.busy = false; renderApp(); }
+    return true;
+  }
+
+  if (act === 'b3BulkTagRun') {
+    var rawT = String((document.getElementById('b3BulkTagInp') || {}).value || '').trim();
+    var addTags = rawT.split(',').map(function (x) { return x.trim().replace(/^#+/, ''); }).filter(Boolean);
+    if (!addTags.length) { VamUI.toast('Hãy nhập ít nhất 1 Tag!', true); return true; }
+    var idsT = (VamState.vaultSelIds || []).slice(0, 20);
+    VamUI.closeModal(); _b3Pro.busy = true; renderApp();
+    VamBusy.start('🏷️ Đang gắn ' + addTags.length + ' Tag cho ' + idsT.length + ' hồ sơ...', 10);
+    try {
+      var byId = {}; (VamState.records || []).forEach(function (r) { byId[r.id] = r; });
+      var okCnt = 0;
+      for (var i = 0; i < idsT.length; i++) {
+        var r = byId[idsT[i]]; if (!r) continue;
+        var m = r.meta || {};
+        var mergedCus = (Array.isArray(m.customTags) ? m.customTags.slice() : []).concat(addTags);
+        var resT = await VamApi.post({ mode: 'vault', cmd: 'updateTags', recordId: r.id, customTags: mergedCus, tagsVi: m.tagsVi || [], tagsEn: m.tagsEn || [], hiddenTags: m.hiddenTags || [] }, 25000);
+        if (resT && resT.status === 'ok') {
+          r.tags = resT.tags || r.tags;
+          r.meta = resT.meta || r.meta;
+          okCnt++;
+        }
+      }
+      VamState.vaultSelIds = []; _b3Pro.tagStamp = ''; if (typeof _b3Cab !== 'undefined') _b3Cab.cacheStamp = '';
+      VamBusy.done('✅ Đã gắn Tag thành công cho ' + okCnt + '/' + idsT.length + ' hồ sơ!');
+    } finally { _b3Pro.busy = false; renderApp(); }
+    return true;
+  }
+
+  if (act === 'b3BulkExportNlm') {
+    var idsE = (VamState.vaultSelIds || []).slice(0, 60);
+    if (!idsE.length) return true;
+    _b3Pro.busy = true; renderApp();
+    VamBusy.start('📄 Đang xuất ' + idsE.length + ' hồ sơ sang Plain Text chuẩn Word & NotebookLM...', 12);
+    try {
+      var rEx = await VamApi.post({ mode: 'vault', cmd: 'exportCourse', recordIds: idsE, courseTitle: 'Tuyen_Tap_VAM_' + idsE.length + '_HoSo', channelName: 'VAM Cloud Pro' }, 55000);
+      if (rEx && rEx.status === 'ok') {
+        VamBusy.done(rEx.message);
+        VamUI.openModal('📄 XUẤT THÀNH CÔNG ' + rEx.count + ' HỒ SƠ (WORD / NOTEBOOKLM)',
+          '<div style="font-size:13px;font-weight:800;margin-bottom:8px;">' + escapeHtml(rEx.message) + '</div>' +
+          '<textarea class="ta" style="min-height:220px;font-family:monospace;font-size:11.5px;" readonly>' + escapeHtml(rEx.previewText || '') + '</textarea>',
+          (rEx.driveUrl ? '<a href="' + escapeHtml(rEx.driveUrl) + '" target="_blank" rel="noopener" class="btn btn-green">📂 Mở File .TXT Trên Drive ↗</a>' : '') +
+          '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+      } else VamBusy.fail((rEx && rEx.message) || 'Lỗi xuất NotebookLM!');
+    } finally { _b3Pro.busy = false; renderApp(); }
+    return true;
+  }
+
+  if (act === 'b3BulkTrashRun') {
+    var idsD = (VamState.vaultSelIds || []).slice();
+    if (!idsD.length) return true;
+    if (!(await VamUI.confirm('XÓA HÀNG LOẠT B3', 'Chuyển ' + idsD.length + ' hồ sơ đã chọn vào Thùng Rác 30 ngày?'))) return true;
+    _b3Pro.busy = true; renderApp();
+    VamBusy.start('🗑️ Đang chuyển ' + idsD.length + ' hồ sơ vào Thùng Rác...', 8);
+    try {
+      var rTr = await VamApi.post({ mode: 'factory', cmd: 'bulkOp', op: 'trash', recordIds: idsD }, 40000);
+      if (rTr && rTr.status === 'ok') {
+        var rm = {}; idsD.forEach(function (x) { rm[x] = true; });
+        VamState.records = (VamState.records || []).filter(function (r) { return !rm[r.id]; });
+        VamState.vaultSelIds = [];
+        VamBusy.done('✅ Đã chuyển ' + idsD.length + ' hồ sơ vào Thùng Rác!');
+      } else VamBusy.fail((rTr && rTr.message) || 'Lỗi xóa hàng loạt!');
+    } finally { _b3Pro.busy = false; renderApp(); }
+    return true;
+  }
+  return false;
+}
+
+function handleB3ProChange(target) {
+  var k = target && target.getAttribute('data-chg');
+  if (k === 'b3TblTick') {
+    var id = target.getAttribute('data-id');
+    var arr = (VamState.vaultSelIds || []).filter(function (x) { return x !== id; });
+    if (target.checked && id) arr.push(id);
+    VamState.vaultSelIds = arr; renderApp(); return true;
+  }
+  if (k === 'b3TblTickPage') {
+    var ids = String(target.getAttribute('data-ids') || '').split(',').filter(Boolean);
+    var map = {}; (VamState.vaultSelIds || []).forEach(function (x) { map[x] = true; });
+    ids.forEach(function (id) { if (target.checked) map[id] = true; else delete map[id]; });
+    VamState.vaultSelIds = Object.keys(map); renderApp(); return true;
+  }
+  return false;
+}
+
+// =========================================================================
+// PC KEYBOARD SHORTCUTS (Ctrl+K, /, [, ArrowLeft/ArrowRight, ?)
+// =========================================================================
+document.addEventListener('keydown', function (ev) {
+  var tag = (ev.target && ev.target.tagName) ? ev.target.tagName.toUpperCase() : '';
+  var isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (ev.target && ev.target.isContentEditable);
+  var hasModal = !!(document.querySelector('#vamModalOv.open, #vamDlgOv.open, #vamFullReaderOv.open'));
+
+  if ((ev.ctrlKey || ev.metaKey) && String(ev.key || '').toLowerCase() === 'k') {
+    ev.preventDefault();
+    var box = document.querySelector('.b3c-search-in, [data-in="recSearch"], [data-in="radVidSearch"], [data-in="radFbSearch"]');
+    if (box && box.offsetParent !== null) { box.focus(); try { box.select(); } catch (e) {} }
+    else if (typeof openGlobalSearchModal_ === 'function') openGlobalSearchModal_();
+    return;
+  }
+  if (isTyping || hasModal || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+
+  if (ev.key === '/') {
+    var sBox = document.querySelector('.b3c-search-in, [data-in="recSearch"], [data-in="radVidSearch"], [data-in="radFbSearch"]');
+    if (sBox && sBox.offsetParent !== null) { ev.preventDefault(); sBox.focus(); }
+    else if (typeof openGlobalSearchModal_ === 'function') { ev.preventDefault(); openGlobalSearchModal_(); }
+  } else if (ev.key === '[' && VamState.tab === 'step3' && typeof _b3Cab !== 'undefined') {
+    ev.preventDefault();
+    _b3Cab.collapsed = !_b3Cab.collapsed;
+    try { localStorage.setItem('vam_b3_col', _b3Cab.collapsed ? '1' : '0'); } catch (e) {}
+    renderApp();
+  } else if (ev.key === '?' && typeof openB3ShortcutsModal_ === 'function') {
+    ev.preventDefault();
+    openB3ShortcutsModal_();
+  } else if ((ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') && VamState.tab === 'step3' && VamState.activeRecord && typeof getVaultNavList_ === 'function' && typeof openVaultRecordInSplit_ === 'function') {
+    var nav = getVaultNavList_(), list = nav.list || [];
+    var idx = list.findIndex(function (x) { return x.id === VamState.activeRecord.id; });
+    if (idx < 0) return;
+    var nextIdx = ev.key === 'ArrowLeft' ? (idx - 1) : (idx + 1);
+    if (nextIdx >= 0 && nextIdx < list.length) {
+      ev.preventDefault();
+      openVaultRecordInSplit_(list[nextIdx].id);
+    }
+  }
+});
 
 
 // =========================================================================
@@ -5505,7 +6534,7 @@ function renderVaultView_() {
         (VamState.rootUrl ? '<a href="' + escapeHtml(VamState.rootUrl) + '" target="_blank" class="btn btn-sm v57-desk-inline" style="background:#fff;color:#1d4ed8;border-color:#fff;">📂 Drive</a>' : '') +
       '</div></div>';
 
-  if (b3Sub === 'clone' && typeof renderDriveCloneHub_ === 'function') return b3CompactTop + renderDriveCloneHub_();
+  if (b3Sub === 'clone' && typeof renderDriveCloneHub_ === 'function' && !(typeof isB3DesktopPc_ === 'function' && isB3DesktopPc_())) return b3CompactTop + renderDriveCloneHub_();
 
   var plLookup = (typeof buildNightPlaylistLookup_ === 'function') ? buildNightPlaylistLookup_() : {};
   var finalFiltered = (typeof applyVault4AxisFilters_ === 'function') ? applyVault4AxisFilters_(filtered, plLookup) : filtered;
@@ -5532,6 +6561,11 @@ function renderVaultView_() {
 
   var selBar = VamState.vaultSelMode ? '<div class="card" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;padding:8px 10px;background:var(--c-b3-soft);border:2px dashed var(--c-b3);align-items:center;"><b style="font-size:12px;">Đã chọn: ' + (VamState.vaultSelIds || []).length + '</b><button class="btn btn-sm btn-primary" data-act="vaultBulkCompare">⚖️ So Sánh (2–3)</button><button class="btn btn-sm btn-red" data-act="vaultBulkTrash">🗑️ Xóa Loạt</button><button class="btn btn-sm" data-act="toggleVaultSel">Hủy chọn</button></div>' : '';
 
+  if (typeof renderB3CabinetDesktop_ === 'function') {
+    var allActB3 = (VamState.records || []).filter(function (r) { return r.status !== 'TRASHED'; });
+    var deskHtml = renderB3CabinetDesktop_(allActB3, finalFiltered, plLookup, cabs, b3Sub, mgrPanel, selBar, filtered);
+    if (deskHtml) return deskHtml;
+  }
   return b3CompactTop + mgrPanel + selBar +
     '<div class="card card-b3" style="padding:9px 11px;margin-bottom:9px;">' + bar3Rows + '</div>' +
     (typeof renderVaultSeriesOrFlat_ === 'function' ? renderVaultSeriesOrFlat_(finalFiltered, plLookup) : '');
@@ -6631,6 +7665,7 @@ function handleFactoryInput(target) {
 }
 
 function handleFactoryChange(target) {
+  if (typeof handleB3ProChange === 'function' && handleB3ProChange(target)) return true;
   if (typeof handleB1CompactChange === 'function' && handleB1CompactChange(target)) return true;
   if (typeof handleCaptureDockChange === 'function' && handleCaptureDockChange(target)) return true;
   var k = target && target.getAttribute('data-chg');
@@ -7357,7 +8392,7 @@ async function handleExpiryClick(act, el) {
 function classifyNightError_(errTxt) {
   var s = String(errTxt || '').trim();
   if (!s) return { tier: 'OTHER', icon: '⚠️', label: 'Lỗi xử lý', cls: 'is-temp', retryable: true, hint: '' };
-  if (/available to this channel|members[- ]?only|join this channel|private video|video unavailable|deleted video|removed by|copyright|sign in to confirm|age[- ]?restricted|không tồn tại|riêng tư|hội viên/i.test(s)) {
+  if (/available to this chann|members[- ]?only|member-only|join this channel|private video|video unavailable|deleted video|removed by|copyright|sign in to confirm|age[- ]?restricted|không tồn tại|riêng tư|hội viên|khóa quyền xem|khóa nguồn/i.test(s)) {
     return {
       tier: 'PERM', icon: '🔒', label: 'Khóa nguồn / Hội viên', cls: 'is-perm', retryable: false,
       hint: 'Video YouTube bị khóa hội viên / riêng tư — bỏ qua, không cần chạy lại tốn quota!'
@@ -7446,7 +8481,7 @@ function renderCloudHeaderPill_() {
 function renderB2CloudControlBar_(ns) {
   var hb = (ns && ns.heartbeat) || {}, cfg = (ns && ns.cfg) || {};
   var stPill = hb.online
-    ? (hb.isBusy ? '<span class="badge b-ok">🟢 CLOUD ĐANG CHẠY (' + (hb.pct || 0) + '%)</span>' : '<span class="badge b-info">🔥 CLOUD TRỰC NÓNG</span>')
+    ? (hb.isBusy ? (((hb.doneItems || 0) === 0 && (hb.errItems || 0) > 0) ? '<span class="badge b-warn">🟠 ĐANG DUYỆT (' + (hb.pct || 0) + '% · 0 xong)</span>' : '<span class="badge b-ok">🟢 CLOUD ĐANG CHẠY (' + (hb.pct || 0) + '%)</span>') : '<span class="badge b-info">🔥 CLOUD TRỰC NÓNG</span>')
     : '<span class="badge">💤 CLOUD ĐANG NGHỈ</span>';
   return '<div class="b2-ctrl-bar">' +
     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1;">' +

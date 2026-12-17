@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v6.5 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v6.9 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -39,6 +39,7 @@ WARM_STANDBY_SEC = int(os.environ.get("VAM_WARM_STANDBY_SEC") or "90")
 PARALLEL_WORKERS = max(1, min(3, int(os.environ.get("VAM_PARALLEL_WORKERS") or "3")))
 LOCAL_EDGE_MODE = str(os.environ.get("VAM_LOCAL_EDGE_MODE") or "").strip().lower() in ("1", "true", "yes")
 START_TS = time.time()
+PERM_LOCKED_RX = re.compile(r"available to this chann|members[- ]?only|member-only|join this channel|private video|video unavailable|deleted video|removed by the uploader|copyright claim|this live event will begin|sign in to confirm your age|video hội viên|khóa quyền xem", re.I)
 
 GEMINI_KEYS: List[str] = []
 GROQ_KEYS_RAW: List[str] = []
@@ -1041,6 +1042,9 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                         break
                     if len(transcript.split()) >= 30 and not save_mp4:
                         break
+                    if last_yt_err and PERM_LOCKED_RX.search(last_yt_err):
+                        if use_ck or (not LOCAL_EDGE_MODE and not (COOKIE_PATH and os.path.isfile(COOKIE_PATH))):
+                            break
 
         min_w = 10 if is_tiktok(vurl) else 25
         if len(transcript.split()) < min_w and media_file:
@@ -1093,6 +1097,9 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
         paused_mid_video = False
 
         # ===== PHA 1 (MAP): BOC CHI TIET TUNG ME 3 PHUT (CUA SO 15 PHUT, GOI DAU 20 GIAY + CHECKPOINT!) =====
+        if use_yt_direct and not media_file and last_yt_err and PERM_LOCKED_RX.search(last_yt_err):
+            log(f"[FAST-SKIP LOCKED] {vtitle[:42]} -> {last_yt_err[:75]}")
+            return "ERR", "", f"🔒 Video Hội Viên / Riêng tư ({last_yt_err[:72]})"
         if use_yt_direct:
             if is_tiktok(vurl) or len(vid) != 11 or not LIVE_KEYS:
                 if re.search(r"Sign in to confirm|bot|cookies|age|members-only", last_yt_err, re.I):
@@ -1259,7 +1266,7 @@ def run_task(task: Dict[str, Any]) -> bool:
         else:
             todo.append((idx, e))
 
-    err_cnt, last_rec_id, last_err_msg = 0, "", ""
+    err_cnt, locked_cnt, last_rec_id, last_err_msg = 0, 0, "", ""
     need_chain = False
     active_map: Dict[int, Dict[str, Any]] = {}
     recent_res: List[Dict[str, Any]] = []
@@ -1270,7 +1277,8 @@ def run_task(task: Dict[str, Any]) -> bool:
         pct = min(98, int(5 + (finished / max(1, total)) * 93))
         slots = [dict(v) for _, v in sorted(active_map.items())]
         pend = [{"idx": idx2, "title": e2["title"][:55]} for idx2, e2 in todo[next_ptr:next_ptr + 8]]
-        ph = f"⚡ Song song {len(slots)} luồng · Xong {done_cnt}/{total}" + (f" (lỗi {err_cnt})" if err_cnt else "")
+        real_err_now = max(0, err_cnt - locked_cnt)
+        ph = f"⚡ Song song {len(slots)} luồng · Xong {done_cnt}/{total}" + (f" · 🔒 {locked_cnt} khóa" if locked_cnt else "") + (f" · ❌ {real_err_now} lỗi" if real_err_now else "")
         set_hb(isBusy=True, activeTaskId=tid, phase=ph, pct=pct, doneItems=done_cnt, totalItems=total, errItems=err_cnt,
                activeSlots=slots, pendingPreview=pend, recentResults=recent_res[:12])
         if push_sheet:
@@ -1284,7 +1292,7 @@ def run_task(task: Dict[str, Any]) -> bool:
             })
 
     def worker_fn(slot_id: int) -> None:
-        nonlocal next_ptr, done_cnt, err_cnt, last_rec_id, last_err_msg, need_chain
+        nonlocal next_ptr, done_cnt, err_cnt, locked_cnt, last_rec_id, last_err_msg, need_chain
         while True:
             with TASK_LOCK:
                 if rem_sec() < 260:
@@ -1326,6 +1334,8 @@ def run_task(task: Dict[str, Any]) -> bool:
                         log(f"[AUTO-RETRY QUEUED] #{idx} {entry['title'][:45]} ({info[:55]})")
                     else:
                         err_cnt += 1
+                        if info.startswith("🔒") or PERM_LOCKED_RX.search(info):
+                            locked_cnt += 1
                         last_err_msg = info
                         failed_map[str(entry["id"])] = {"idx": idx, "id": str(entry["id"]), "title": entry["title"][:95], "url": entry.get("url") or "", "err": info[:110]}
                         recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": False, "info": info, "recId": ""})
@@ -1345,10 +1355,22 @@ def run_task(task: Dict[str, Any]) -> bool:
     cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
     cp["failedItems"] = sorted(failed_map.values(), key=lambda x: int(x.get("idx") or 9999))[:120]
     real_pct = int((done_cnt / max(1, total)) * 100) if total > 0 else 100
-    final_pct = min(95, real_pct) if need_chain else (100 if err_cnt == 0 else min(99, max(5, real_pct)))
+    real_err_cnt = max(0, err_cnt - locked_cnt)
+    if need_chain:
+        final_pct = min(95, real_pct)
+        final_stage = f"⏳ Bàn giao phiên kế tiếp ({done_cnt}/{total})"
+    elif done_cnt == 0 and err_cnt > 0 and locked_cnt == err_cnt:
+        final_pct = 0
+        final_stage = f"🔒 Khóa hội viên / riêng tư ({locked_cnt}/{total} video — không cần chạy lại)"
+    elif err_cnt > 0:
+        final_pct = 0 if done_cnt == 0 else min(99, max(5, real_pct))
+        final_stage = f"⚠️ Xong {done_cnt}/{total}" + (f" · 🔒 {locked_cnt} khóa" if locked_cnt else "") + (f" · ❌ {real_err_cnt} lỗi" if real_err_cnt else "")
+    else:
+        final_pct = 100
+        final_stage = f"✅ Hoàn tất {done_cnt}/{total}"
     call_gas("updateTask", {
         "taskId": tid, "status": final_st, "title": pl_title,
-        "stage": (f"⏳ Bàn giao phiên kế tiếp ({done_cnt}/{total})" if need_chain else (f"⚠️ Xong {done_cnt}/{total} (còn {err_cnt} lỗi — bấm Chạy Lại Lỗi)" if err_cnt else f"✅ Hoàn tất {done_cnt}/{total}")),
+        "stage": final_stage,
         "pct": final_pct,
         "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
         "resultRecId": last_rec_id, "errorMsg": last_err_msg if err_cnt else ""
@@ -1412,7 +1434,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v6.5 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v6.9 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
