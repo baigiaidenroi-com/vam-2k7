@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v5.8 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v6.2 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -63,7 +63,7 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": ("VAM PC Edge Worker v5.8 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v5.8 (3 Luồng Song Song)"),
+    "workerName": ("VAM PC Edge Worker v6.2 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v6.2 (3 Luồng Song Song)"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -359,56 +359,95 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
         models = [m for m in strong_pref if m in models] + [m for m in models if m not in strong_pref]
     pool = LIVE_KEYS
     n = len(pool)
-    last_err = f"Tất cả {len(GEMINI_KEYS)} Gemini Key đều chết/403 — hãy nạp Key mới ở ⚙️→🔑 AI Key Hub hoặc dán Groq Key vào 🌙 Cloud Worker!"
+    last_err = f"Tất cả {len(GEMINI_KEYS)} Gemini Key đều chết/403 — hãy nạp Key mới ở ⚙️→🔑 AI Key Hub!"
     if n > 0:
-        for mod in models:
-            is_gemma = mod.startswith("gemma-")
-            for _ in range(n):
-                with AI_LOCK:
-                    ki = RR_IDX % n
-                    RR_IDX = (RR_IDX + 1) % n
-                    is_dead = ki in DEAD_KEY_IDXS
-                    cd = KEY_COOLDOWN.get((ki, mod), 0)
-                if is_dead or cd > time.time():
-                    continue
-                entry = pool[ki]
-                if is_gemma and entry.get("mode") == "vertex":
-                    continue
-                send_parts = parts
-                if is_gemma:
-                    send_parts = [{"text": str(p["text"])[:17500]} if ("text" in p and len(str(p["text"])) > 17500) else p for p in parts]
-                body = {
-                    "contents": [{"role": "user", "parts": send_parts}],
-                    "generationConfig": {"temperature": 0.0 if kind == "STT" else 0.3, "maxOutputTokens": 4096 if is_gemma else max_tokens},
-                }
-                try:
-                    r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=(165 if kind == "YT_DIRECT" else 95))
-                    if r.status_code == 200:
-                        pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
-                        txt = "".join(str(p.get("text") or "") for p in pts if not p.get("thought")).strip()
-                        if txt:
-                            return True, txt, mod
-                    elif r.status_code == 429:
-                        with AI_LOCK:
-                            KEY_COOLDOWN[(ki, mod)] = time.time() + (900 if re.search(r"daily|per_day|limit:\s*0", r.text, re.I) else 65)
-                    elif r.status_code in (401, 403):
-                        if re.search(r"leaked|invalid|expired|suspended|permission|denied|not enabled|disabled", r.text, re.I):
+        max_rounds = 2 if kind in ("YT_DIRECT", "STT") else 2
+        for rnd in range(max_rounds):
+            now_t = time.time()
+            soonest_cd = 9999999999.0
+            tried_any = False
+            saw_rate_limit = False
+            for mod in models:
+                is_gemma = mod.startswith("gemma-")
+                for _ in range(n):
+                    with AI_LOCK:
+                        ki = RR_IDX % n
+                        RR_IDX = (RR_IDX + 1) % n
+                        is_dead = ki in DEAD_KEY_IDXS
+                        cd = KEY_COOLDOWN.get((ki, mod), 0)
+                    if is_dead:
+                        continue
+                    if cd > time.time():
+                        if cd < soonest_cd:
+                            soonest_cd = cd
+                        saw_rate_limit = True
+                        continue
+                    entry = pool[ki]
+                    if is_gemma and entry.get("mode") == "vertex":
+                        continue
+                    tried_any = True
+                    send_parts = parts
+                    if is_gemma:
+                        send_parts = [{"text": str(p["text"])[:17500]} if ("text" in p and len(str(p["text"])) > 17500) else p for p in parts]
+                    body = {
+                        "contents": [{"role": "user", "parts": send_parts}],
+                        "generationConfig": {"temperature": 0.0 if kind == "STT" else 0.3, "maxOutputTokens": 4096 if is_gemma else max_tokens},
+                    }
+                    try:
+                        if kind == "YT_DIRECT":
+                            time.sleep(random.uniform(0.6, 1.4))
+                        r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=(165 if kind == "YT_DIRECT" else 95))
+                        if r.status_code == 200:
+                            pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
+                            txt = "".join(str(p.get("text") or "") for p in pts if not p.get("thought")).strip()
+                            if txt:
+                                return True, txt, mod
+                            last_err = f"{mod} HTTP 200 (trả nội dung rỗng)"
+                        elif r.status_code == 429:
+                            saw_rate_limit = True
+                            is_daily = bool(re.search(r"daily|per_day|limit:\s*0", r.text, re.I))
+                            cd_s = 900 if is_daily else 55
                             with AI_LOCK:
-                                DEAD_KEY_IDXS.add(ki)
-                        else:
+                                KEY_COOLDOWN[(ki, mod)] = time.time() + cd_s
+                            if not is_daily and (time.time() + cd_s) < soonest_cd:
+                                soonest_cd = time.time() + cd_s
+                        elif r.status_code in (401, 403):
+                            if re.search(r"leaked|invalid|expired|suspended|permission|denied|not enabled|disabled", r.text, re.I):
+                                with AI_LOCK:
+                                    DEAD_KEY_IDXS.add(ki)
+                            else:
+                                with AI_LOCK:
+                                    KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
+                        elif r.status_code == 404:
                             with AI_LOCK:
                                 KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
-                    elif r.status_code == 404:
-                        with AI_LOCK:
-                            KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
-                    err_snip = ""
-                    try:
-                        err_snip = str(((r.json().get("error") or {}).get("message")) or "")[:75]
-                    except Exception:
-                        pass
-                    last_err = f"{mod} HTTP {r.status_code}" + (f" ({err_snip})" if err_snip else "")
-                except Exception as e:
-                    last_err = f"{mod}: {str(e)[:60]}"
+                        elif r.status_code in (500, 502, 503, 504):
+                            saw_rate_limit = True
+                            with AI_LOCK:
+                                KEY_COOLDOWN[(ki, mod)] = time.time() + 18
+                            if (time.time() + 18) < soonest_cd:
+                                soonest_cd = time.time() + 18
+                        err_snip = ""
+                        try:
+                            err_snip = str(((r.json().get("error") or {}).get("message")) or "")[:80]
+                        except Exception:
+                            pass
+                        last_err = f"{mod} HTTP {r.status_code}" + (f" ({err_snip})" if err_snip else "")
+                        # Neu video bi private/khong ton tai/khong truy cap duoc (400/403 cua YouTube) -> dung ngay khoi lap vo ich!
+                        if kind == "YT_DIRECT" and r.status_code == 400 and re.search(r"private|unavailable|not found|inaccessible|invalid.*uri|restricted", err_snip, re.I):
+                            return False, f"Video bị riêng tư/hạn chế ({err_snip})", ""
+                    except Exception as e:
+                        last_err = f"{mod}: {str(e)[:60]}"
+            # SMART COOLDOWN-WAIT: Neu tat ca Key dang ngu tam 429/503 (<= 68s) -> cho het ngu roi thu lai thay vi fail trong 0.01s!
+            if rnd == 0 and saw_rate_limit and soonest_cd < 9999999999.0 and rem_sec() > 160:
+                wait_s = max(5.0, min(68.0, soonest_cd - time.time() + 2.0))
+                if wait_s <= 68.0:
+                    log(f"[COOLDOWN WAIT] {kind}: tạm nghỉ {wait_s:.0f}s chờ giải tỏa RPM 429/503 rồi thử lại...")
+                    time.sleep(wait_s)
+                    continue
+            if not tried_any and not saw_rate_limit:
+                break
+            break
     if kind == "DEEP" and LIVE_GROQ_KEYS and not prefer_groq:
         ok_g2, txt_g2, mod_g2 = call_groq_chat_pool(parts, max_tokens=min(6144, max_tokens))
         if ok_g2:
@@ -635,6 +674,66 @@ def fetch_yt_transcript_fast(vid: str) -> str:
 
 
 
+def fetch_yt_innertube_captions(vid: str) -> str:
+    """Tang phu de 0.5 (Innertube ANDROID API): lay truc tiep phu de vi/en khong qua yt-dlp, tranh chan bot IP Cloud!"""
+    if not vid or len(vid) != 11:
+        return ""
+    try:
+        r = requests.post(
+            "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+            headers={"Content-Type": "application/json", "User-Agent": "com.google.android.youtube/19.29.37 (Linux; U; Android 14) gzip"},
+            json={
+                "videoId": vid,
+                "context": {"client": {"clientName": "ANDROID", "clientVersion": "19.29.37", "androidSdkVersion": 34, "hl": "vi", "gl": "VN"}}
+            },
+            timeout=14,
+        )
+        if r.status_code != 200:
+            return ""
+        data = r.json()
+        tracks = (((data.get("captions") or {}).get("playerCaptionsTracklistRenderer") or {}).get("captionTracks")) or []
+        if not tracks:
+            return ""
+        # Uu tien phu de thu cong vi -> en -> auto vi -> auto en -> bat ky
+        def track_rank(tr):
+            lc = str(tr.get("languageCode") or "").lower()
+            is_asr = str(tr.get("kind") or "") == "asr"
+            if lc.startswith("vi") and not is_asr: return 0
+            if lc.startswith("vi"): return 1
+            if lc.startswith("en") and not is_asr: return 2
+            if lc.startswith("en"): return 3
+            return 4
+        tracks.sort(key=track_rank)
+        base_u = str(tracks[0].get("baseUrl") or "").strip()
+        if not base_u:
+            return ""
+        sep = "&" if "?" in base_u else "?"
+        rc = requests.get(base_u + sep + "fmt=json3", timeout=14)
+        if rc.status_code != 200:
+            return ""
+        events = (rc.json() or {}).get("events") or []
+        lines: List[str] = []
+        last_sec = -99
+        for ev in events:
+            segs = ev.get("segs") or []
+            txt = "".join(str(s.get("utf8") or "") for s in segs).replace("\n", " ").strip()
+            if not txt:
+                continue
+            sec = int(int(ev.get("tStartMs") or 0) // 1000)
+            if sec - last_sec >= 20:
+                lines.append(f"[{format_ts(sec)}] {txt}")
+                last_sec = sec
+            else:
+                if lines:
+                    lines[-1] = lines[-1] + " " + txt
+                else:
+                    lines.append(f"[{format_ts(sec)}] {txt}")
+        out = "\n".join(lines).strip()
+        return out if len(out.split()) >= 25 else ""
+    except Exception:
+        return ""
+
+
 def fetch_yt_duration_html(vid: str) -> int:
     """Lop 1 chong chan IP Cloud: doc truc tiep lengthSeconds tu HTML trang YouTube (~0.3s, 0 tai media!)."""
     if not vid or len(vid) != 11:
@@ -813,6 +912,8 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
         transcript = ""
         if not is_tiktok(vurl) and len(vid) == 11:
             transcript = fetch_yt_transcript_fast(vid)
+            if len(transcript.split()) < 30:
+                transcript = fetch_yt_innertube_captions(vid) or transcript
 
         media_file = ""
         need_dl = save_mp4 or is_tiktok(vurl) or len(transcript.split()) < 30
@@ -938,6 +1039,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                     return "ERR", "", ("🔒 YouTube Cookie hết hạn/bị chặn" if COOKIE_PATH else "🔒 Không tải được video")
                 return "ERR", "", f"Không lấy được phụ đề/audio ({last_yt_err or 'bị chặn'})"
             yt_canonical = f"https://www.youtube.com/watch?v={vid}"
+            last_direct_err = ""
             for wi, (ws, we) in enumerate(windows):
                 wkey = str(wi)
                 if wkey in chunk_store:
@@ -970,11 +1072,14 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                     if use_chunk_cp:
                         call_gas("saveChunk", {"taskId": task_id, "vid": vid, "chunks": chunk_store}, timeout=25)
                 else:
-                    log(f"[MAP WARN] {vtitle[:30]} win {wi+1}/{n_win}: {txt_m[:80]}")
+                    last_direct_err = str(txt_m or mod_m or "thất bại")[:95]
+                    log(f"[MAP WARN] {vtitle[:30]} win {wi+1}/{n_win}: {last_direct_err}")
+                    if re.search(r"riêng tư|hạn chế|private|unavailable", last_direct_err, re.I):
+                        break
             if paused_mid_video:
-                return "PARTIAL", "", f"⏳ Đã lưu Checkpoint {len(chunk_store)}/{n_win} cửa sổ 15p — nối tiếp ở phiên sau!"
+                return "PARTIAL", "", f"⏳ Đã lưu Checkpoint {len(chunk_store)}/{n_win} cửa sổ 9p — nối tiếp ở phiên sau!"
             if not chunk_store:
-                return "ERR", "", f"Không đọc được YT ({last_yt_err or 'IP/Cookie'}) · Gemini YT-Direct thất bại"
+                return "ERR", "", f"Gemini YT-Direct: {last_direct_err or 'thất bại'} (yt-dlp: {(last_yt_err or 'chặn IP')[:60]})"
             transcript = f"(Đã bóc chi tiết từng {slice_min} phút qua {len(chunk_store)}/{n_win} cửa sổ Gemini Native Video Engine)"
         else:
             use_groq_map = len(LIVE_GROQ_KEYS) >= 1
@@ -1067,6 +1172,7 @@ def run_task(task: Dict[str, Any]) -> bool:
     cp = task.get("checkpoint") if isinstance(task.get("checkpoint"), dict) else {}
     done_ids = set(cp.get("doneIds") or [])
     items_map: Dict[str, Dict[str, Any]] = {str(x.get("id")): x for x in (cp.get("items") or []) if isinstance(x, dict) and x.get("id")}
+    failed_map: Dict[str, Dict[str, Any]] = {str(x.get("id")): x for x in (cp.get("failedItems") or []) if isinstance(x, dict) and x.get("id") and str(x.get("id")) not in done_ids}
 
     up_list = cp.get("upgradeList") if isinstance(cp.get("upgradeList"), list) else []
     if up_list:
@@ -1110,6 +1216,7 @@ def run_task(task: Dict[str, Any]) -> bool:
         if push_sheet:
             cp["doneIds"] = list(done_ids)[-400:]
             cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
+            cp["failedItems"] = sorted(failed_map.values(), key=lambda x: int(x.get("idx") or 9999))[:120]
             call_gas("updateTask", {
                 "taskId": tid, "title": pl_title, "stage": ph, "pct": pct,
                 "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
@@ -1141,6 +1248,7 @@ def run_task(task: Dict[str, Any]) -> bool:
                 active_map.pop(slot_id, None)
                 if st_res == "OK":
                     done_ids.add(entry["id"])
+                    failed_map.pop(str(entry["id"]), None)
                     items_map[str(entry["id"])] = {"idx": idx, "id": str(entry["id"]), "title": entry["title"][:95], "recId": rec_id, "info": info[:45]}
                     done_cnt += 1
                     last_rec_id = rec_id or last_rec_id
@@ -1159,6 +1267,7 @@ def run_task(task: Dict[str, Any]) -> bool:
                     else:
                         err_cnt += 1
                         last_err_msg = info
+                        failed_map[str(entry["id"])] = {"idx": idx, "id": str(entry["id"]), "title": entry["title"][:95], "url": entry.get("url") or "", "err": info[:110]}
                         recent_res.insert(0, {"idx": idx, "title": entry["title"][:55], "ok": False, "info": info, "recId": ""})
                         log(f"[ERR #{idx}/{total}] {entry['title'][:45]} -> {info}")
                 sync_board(True)
@@ -1174,10 +1283,13 @@ def run_task(task: Dict[str, Any]) -> bool:
     final_st = "PARTIAL" if need_chain else ("ERROR" if done_cnt == 0 and err_cnt > 0 else "DONE")
     cp["doneIds"] = list(done_ids)[-400:]
     cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
+    cp["failedItems"] = sorted(failed_map.values(), key=lambda x: int(x.get("idx") or 9999))[:120]
+    real_pct = int((done_cnt / max(1, total)) * 100) if total > 0 else 100
+    final_pct = min(95, real_pct) if need_chain else (100 if err_cnt == 0 else min(99, max(5, real_pct)))
     call_gas("updateTask", {
         "taskId": tid, "status": final_st, "title": pl_title,
-        "stage": (f"⏳ Bàn giao phiên kế tiếp ({done_cnt}/{total})" if need_chain else f"✅ Hoàn tất {done_cnt}/{total}" + (f" (lỗi {err_cnt})" if err_cnt else "")),
-        "pct": min(95, int((done_cnt / max(1, total)) * 100)) if need_chain else 100,
+        "stage": (f"⏳ Bàn giao phiên kế tiếp ({done_cnt}/{total})" if need_chain else (f"⚠️ Xong {done_cnt}/{total} (còn {err_cnt} lỗi — bấm Chạy Lại Lỗi)" if err_cnt else f"✅ Hoàn tất {done_cnt}/{total}")),
+        "pct": final_pct,
         "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
         "resultRecId": last_rec_id, "errorMsg": last_err_msg if err_cnt else ""
     })
@@ -1240,7 +1352,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v5.8 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v6.2 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
