@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v6.9 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v7.1 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -356,19 +356,23 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
             return True, txt_g, mod_g
     global RR_IDX
     models = list(LIVE_STT_MODELS if kind in ("STT", "YT_DIRECT") else LIVE_DEEP_MODELS) or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
-    if prefer_strong:
+    if kind == "YT_DIRECT":
+        yt_pref = ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
+        models = [m for m in yt_pref if m in models] + [m for m in models if m not in yt_pref]
+    elif prefer_strong:
         strong_pref = ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.8-flash"]
         models = [m for m in strong_pref if m in models] + [m for m in models if m not in strong_pref]
     pool = LIVE_KEYS
     n = len(pool)
-    last_err = f"Tất cả {len(GEMINI_KEYS)} Gemini Key đều chết/403 — hãy nạp Key mới ở ⚙️→🔑 AI Key Hub!"
+    has_v1beta = any(e.get("mode") != "vertex" for e in pool)
+    last_err = f"Chưa có Gemini Key sống nào (0/{len(GEMINI_KEYS)}) — hãy kiểm tra AI Key Hub!" if n == 0 else "Gemini tạm bận / chưa phản hồi"
     if n > 0:
-        max_rounds = 2 if kind in ("YT_DIRECT", "STT") else 2
+        max_rounds = 2
         for rnd in range(max_rounds):
-            now_t = time.time()
             soonest_cd = 9999999999.0
             tried_any = False
             saw_rate_limit = False
+            yt_403_keys = set()
             for mod in models:
                 is_gemma = mod.startswith("gemma-")
                 for _ in range(n):
@@ -377,7 +381,10 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                         RR_IDX = (RR_IDX + 1) % n
                         is_dead = ki in DEAD_KEY_IDXS
                         cd = KEY_COOLDOWN.get((ki, mod), 0)
+                        yt_cd = KEY_COOLDOWN.get((ki, "__YT_DIRECT__"), 0) if kind == "YT_DIRECT" else 0
                     if is_dead:
+                        continue
+                    if yt_cd > time.time():
                         continue
                     if cd > time.time():
                         if cd < soonest_cd:
@@ -386,6 +393,8 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                         continue
                     entry = pool[ki]
                     if is_gemma and entry.get("mode") == "vertex":
+                        continue
+                    if kind == "YT_DIRECT" and entry.get("mode") == "vertex" and has_v1beta:
                         continue
                     tried_any = True
                     send_parts = parts
@@ -397,7 +406,7 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     }
                     try:
                         if kind == "YT_DIRECT":
-                            time.sleep(random.uniform(0.6, 1.4))
+                            time.sleep(random.uniform(0.5, 1.2))
                         r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=(165 if kind == "YT_DIRECT" else 95))
                         if r.status_code == 200:
                             pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
@@ -414,12 +423,22 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                             if not is_daily and (time.time() + cd_s) < soonest_cd:
                                 soonest_cd = time.time() + cd_s
                         elif r.status_code in (401, 403):
-                            if re.search(r"leaked|invalid|expired|suspended|permission|denied|not enabled|disabled", r.text, re.I):
+                            is_real_key_dead = bool(re.search(r"API_KEY_INVALID|API key not valid|API key expired|leaked|suspended|billing|has not been used|not enabled", r.text, re.I))
+                            if is_real_key_dead:
                                 with AI_LOCK:
                                     DEAD_KEY_IDXS.add(ki)
+                            elif kind == "YT_DIRECT":
+                                # KHONG BAO GIO giet Key khi YT_DIRECT bi 403 PERMISSION_DENIED (do YouTube/video chan truy cap!)
+                                if entry.get("mode") == "vertex":
+                                    with AI_LOCK:
+                                        KEY_COOLDOWN[(ki, "__YT_DIRECT__")] = time.time() + 3600
+                                else:
+                                    yt_403_keys.add(ki)
+                                    if len(yt_403_keys) >= min(2, max(1, sum(1 for e2 in pool if e2.get("mode") != "vertex"))):
+                                        return False, f"YouTube hạn chế truy cập Gemini YT-Direct (403 trên {mod} — dàn Key vẫn sống!)", ""
                             else:
                                 with AI_LOCK:
-                                    KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
+                                    KEY_COOLDOWN[(ki, mod)] = time.time() + 1200
                         elif r.status_code == 404:
                             with AI_LOCK:
                                 KEY_COOLDOWN[(ki, mod)] = time.time() + 1800
@@ -435,12 +454,10 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                         except Exception:
                             pass
                         last_err = f"{mod} HTTP {r.status_code}" + (f" ({err_snip})" if err_snip else "")
-                        # Neu video bi private/khong ton tai/khong truy cap duoc (400/403 cua YouTube) -> dung ngay khoi lap vo ich!
                         if kind == "YT_DIRECT" and r.status_code == 400 and re.search(r"private|unavailable|not found|inaccessible|invalid.*uri|restricted", err_snip, re.I):
                             return False, f"Video bị riêng tư/hạn chế ({err_snip})", ""
                     except Exception as e:
                         last_err = f"{mod}: {str(e)[:60]}"
-            # SMART COOLDOWN-WAIT: Neu tat ca Key dang ngu tam 429/503 (<= 68s) -> cho het ngu roi thu lai thay vi fail trong 0.01s!
             if rnd == 0 and saw_rate_limit and soonest_cd < 9999999999.0 and rem_sec() > 160:
                 wait_s = max(5.0, min(68.0, soonest_cd - time.time() + 2.0))
                 if wait_s <= 68.0:
@@ -448,6 +465,9 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     time.sleep(wait_s)
                     continue
             if not tried_any and not saw_rate_limit:
+                alive_now = sum(1 for idx_k in range(n) if idx_k not in DEAD_KEY_IDXS)
+                if alive_now == 0:
+                    last_err = f"Tất cả {n} Gemini Key sống đều đã bị thu hồi/403 thực sự — kiểm tra KeyHub!"
                 break
             break
     if kind == "DEEP" and LIVE_GROQ_KEYS and not prefer_groq:
@@ -653,8 +673,13 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
     if norm_note:
         log(f"[PROBE NORM] {norm_note}: {probe_u[:75]}")
 
+    yt_extra = []
+    if HAS_DENO:
+        yt_extra += ["--js-runtimes", "deno", "--remote-components", "ejs:github"]
+    if POT_ALIVE and not LOCAL_EDGE_MODE:
+        yt_extra += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={POT_URL}"]
     try:
-        cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "20", probe_u]
+        cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "20"] + yt_extra + [probe_u]
         p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=55)
         parsed = _parse_yt_probe_json((p.stdout or "").strip(), probe_u, max_items)
         if parsed and parsed[2]:
@@ -667,7 +692,7 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
     if fb_single:
         log(f"[PROBE FALLBACK] Chuyen sang quet video don: {fb_single}")
         try:
-            cmd2 = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--no-playlist", "-J", "--socket-timeout", "18", fb_single]
+            cmd2 = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--no-playlist", "-J", "--socket-timeout", "18"] + yt_extra + [fb_single]
             p2 = subprocess.run(cmd2, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=35)
             parsed2 = _parse_yt_probe_json((p2.stdout or "").strip(), fb_single, 1)
             if parsed2 and parsed2[2]:
@@ -679,7 +704,16 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
     if m_vid and ("list=" not in probe_u.lower() or bool(fb_single)):
         vid1 = m_vid.group(1)
         clean_single = f"https://www.youtube.com/watch?v={vid1}"
-        return f"YouTube ({vid1})", "YouTube", [{"id": vid1, "url": clean_single, "title": f"YouTube Video ({vid1})", "channel": "YouTube", "duration": 0, "playlist_title": ""}]
+        o_tit, o_ch = f"YouTube ({vid1})", "YouTube"
+        try:
+            ro = requests.get("https://www.youtube.com/oembed", params={"url": clean_single, "format": "json"}, timeout=10)
+            if ro.status_code == 200:
+                od = ro.json() or {}
+                o_tit = str(od.get("title") or o_tit)[:150]
+                o_ch = str(od.get("author_name") or o_ch)[:80]
+        except Exception:
+            pass
+        return o_tit, o_ch, [{"id": vid1, "url": clean_single, "title": o_tit, "channel": o_ch, "duration": 0, "playlist_title": ""}]
 
     return u[:80], "YouTube", []
 
@@ -735,64 +769,103 @@ def fetch_yt_transcript_fast(vid: str) -> str:
 
 
 
-def fetch_yt_innertube_captions(vid: str) -> str:
-    """Tang phu de 0.5 (Innertube ANDROID API): lay truc tiep phu de vi/en khong qua yt-dlp, tranh chan bot IP Cloud!"""
-    if not vid or len(vid) != 11:
+def _download_yt_caption_tracks(tracks: List[Dict[str, Any]]) -> str:
+    if not tracks:
         return ""
-    try:
-        r = requests.post(
-            "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
-            headers={"Content-Type": "application/json", "User-Agent": "com.google.android.youtube/19.29.37 (Linux; U; Android 14) gzip"},
-            json={
-                "videoId": vid,
-                "context": {"client": {"clientName": "ANDROID", "clientVersion": "19.29.37", "androidSdkVersion": 34, "hl": "vi", "gl": "VN"}}
-            },
-            timeout=14,
-        )
-        if r.status_code != 200:
-            return ""
-        data = r.json()
-        tracks = (((data.get("captions") or {}).get("playerCaptionsTracklistRenderer") or {}).get("captionTracks")) or []
-        if not tracks:
-            return ""
-        # Uu tien phu de thu cong vi -> en -> auto vi -> auto en -> bat ky
-        def track_rank(tr):
-            lc = str(tr.get("languageCode") or "").lower()
-            is_asr = str(tr.get("kind") or "") == "asr"
-            if lc.startswith("vi") and not is_asr: return 0
-            if lc.startswith("vi"): return 1
-            if lc.startswith("en") and not is_asr: return 2
-            if lc.startswith("en"): return 3
-            return 4
-        tracks.sort(key=track_rank)
-        base_u = str(tracks[0].get("baseUrl") or "").strip()
+    def track_rank(tr):
+        lc = str(tr.get("languageCode") or "").lower()
+        is_asr = str(tr.get("kind") or "") == "asr"
+        if lc.startswith("vi") and not is_asr: return 0
+        if lc.startswith("vi"): return 1
+        if lc.startswith("en") and not is_asr: return 2
+        if lc.startswith("en"): return 3
+        return 4
+    tracks = sorted(tracks, key=track_rank)
+    for tr in tracks[:2]:
+        base_u = str(tr.get("baseUrl") or "").strip()
         if not base_u:
-            return ""
+            continue
         sep = "&" if "?" in base_u else "?"
-        rc = requests.get(base_u + sep + "fmt=json3", timeout=14)
-        if rc.status_code != 200:
-            return ""
-        events = (rc.json() or {}).get("events") or []
-        lines: List[str] = []
-        last_sec = -99
-        for ev in events:
-            segs = ev.get("segs") or []
-            txt = "".join(str(s.get("utf8") or "") for s in segs).replace("\n", " ").strip()
-            if not txt:
+        try:
+            rc = requests.get(base_u + sep + "fmt=json3", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}, timeout=14)
+            if rc.status_code != 200:
                 continue
-            sec = int(int(ev.get("tStartMs") or 0) // 1000)
-            if sec - last_sec >= 20:
-                lines.append(f"[{format_ts(sec)}] {txt}")
-                last_sec = sec
-            else:
-                if lines:
+            events = (rc.json() or {}).get("events") or []
+            lines: List[str] = []
+            last_sec = -99
+            for ev in events:
+                segs = ev.get("segs") or []
+                txt = "".join(str(s.get("utf8") or "") for s in segs).replace("\n", " ").strip()
+                if not txt:
+                    continue
+                sec = int(int(ev.get("tStartMs") or 0) // 1000)
+                if sec - last_sec >= 20:
+                    lines.append(f"[{format_ts(sec)}] {txt}")
+                    last_sec = sec
+                elif lines:
                     lines[-1] = lines[-1] + " " + txt
                 else:
                     lines.append(f"[{format_ts(sec)}] {txt}")
-        out = "\n".join(lines).strip()
-        return out if len(out.split()) >= 25 else ""
-    except Exception:
+            out = "\n".join(lines).strip()
+            if len(out.split()) >= 25:
+                return out
+        except Exception:
+            continue
+    return ""
+
+
+def fetch_yt_innertube_captions(vid: str) -> str:
+    """Tang phu de 0.5 da client (ANDROID_VR -> IOS -> ANDROID 20 -> TVHTML5_EMBED -> Watch HTML): diet bot-check IP Cloud!"""
+    if not vid or len(vid) != 11:
         return ""
+    clients = [
+        ("ANDROID_VR", "1.60.19", {"androidSdkVersion": 32, "deviceMake": "Oculus", "deviceModel": "Quest 3", "osName": "Android", "osVersion": "12L"}, "com.google.android.apps.youtube.vr.oculus/1.60.19 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"),
+        ("IOS", "20.10.4", {"deviceMake": "Apple", "deviceModel": "iPhone16,2", "osName": "iPhone", "osVersion": "18.3.2.22D82"}, "com.google.ios.youtube/20.10.4 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)"),
+        ("ANDROID", "20.10.38", {"androidSdkVersion": 34}, "com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip"),
+        ("TVHTML5_SIMPLY_EMBEDDED_PLAYER", "2.0", {}, "Mozilla/5.0 (SMART-TV; Linux; Tizen 6.5) AppleWebKit/537.36"),
+    ]
+    for cname, cver, extra_c, ua in clients:
+        try:
+            ctx_c = {"clientName": cname, "clientVersion": cver, "hl": "vi", "gl": "VN"}
+            ctx_c.update(extra_c)
+            payload: Dict[str, Any] = {"videoId": vid, "context": {"client": ctx_c}}
+            if "EMBEDDED" in cname:
+                payload["context"]["thirdParty"] = {"embedUrl": "https://www.youtube.com/"}
+            r = requests.post(
+                "https://www.youtube.com/youtubei/v1/player?prettyPrint=false",
+                headers={"Content-Type": "application/json", "User-Agent": ua},
+                json=payload,
+                timeout=12,
+            )
+            if r.status_code != 200:
+                continue
+            data = r.json() or {}
+            tracks = (((data.get("captions") or {}).get("playerCaptionsTracklistRenderer") or {}).get("captionTracks")) or []
+            out = _download_yt_caption_tracks(tracks)
+            if out:
+                log(f"[INNERTUBE OK] {vid} via {cname} ({len(out.split())} words)")
+                return out
+        except Exception:
+            continue
+    # Du phong cuoi: boc truc tiep captionTracks tu HTML trang watch
+    try:
+        rw = requests.get(
+            f"https://www.youtube.com/watch?v={vid}",
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"},
+            cookies={"CONSENT": "YES+cb.20240101-01-p0.en+FX+999"},
+            timeout=12,
+        )
+        if rw.status_code == 200 and '"captionTracks":[' in rw.text:
+            m_ct = re.search(r'"captionTracks"\s*:\s*(\[\{.*?\}\])', rw.text)
+            if m_ct:
+                tr_list = json.loads(m_ct.group(1))
+                out_h = _download_yt_caption_tracks(tr_list)
+                if out_h:
+                    log(f"[HTML CAPTIONS OK] {vid} ({len(out_h.split())} words)")
+                    return out_h
+    except Exception:
+        pass
+    return ""
 
 
 def fetch_yt_duration_html(vid: str) -> int:
@@ -1380,28 +1453,32 @@ def run_task(task: Dict[str, Any]) -> bool:
 
 
 def trigger_self_chain() -> None:
-    """Tu dong noi phien xuyen dem 100% lien hoan: thu GH_DISPATCH_TOKEN truoc -> du phong goi thang VAM Server (khong can them Secret)!"""
+    """Tu dong noi phien xuyen dem 100% lien hoan (2 luot thu + du phong qua VAM Server)."""
     tok = (os.environ.get("GH_DISPATCH_TOKEN") or "").strip()
     repo = (os.environ.get("GITHUB_REPOSITORY") or "").strip()
-    if tok and repo:
+    for att in range(2):
+        if tok and repo:
+            try:
+                r = requests.post(
+                    f"https://api.github.com/repos/{repo}/actions/workflows/vam-cloud-worker.yml/dispatches",
+                    headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
+                    json={"ref": "main", "inputs": {"trigger_reason": f"self_chain_{att+1}"}},
+                    timeout=20,
+                )
+                if r.status_code in (200, 201, 204):
+                    log(f"[CHAIN] Da kich hoat phien Cloud ke tiep (GH_DISPATCH_TOKEN, att={att+1})!")
+                    return
+            except Exception as e:
+                log(f"[CHAIN GH WARN] {e}")
         try:
-            r = requests.post(
-                f"https://api.github.com/repos/{repo}/actions/workflows/vam-cloud-worker.yml/dispatches",
-                headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
-                json={"ref": "main", "inputs": {"trigger_reason": "self_chain"}},
-                timeout=20,
-            )
-            if r.status_code in (200, 201, 204):
-                log("[CHAIN] Da kich hoat phien Cloud ke tiep bang GH_DISPATCH_TOKEN!")
+            res = call_gas("selfChain", timeout=25)
+            log(f"[CHAIN VIA VAM SERVER att={att+1}] {res.get('status')} - {res.get('message')}")
+            if res.get("status") == "ok":
                 return
-        except Exception as e:
-            log(f"[CHAIN GH WARN] {e}")
-    # Du phong thong minh: nho VAM GAS Server goi workflow_dispatch bang VAM_GH_TOKEN_V1 da luu san trong Web App!
-    try:
-        res = call_gas("selfChain", timeout=25)
-        log(f"[CHAIN VIA VAM SERVER] {res.get('status')} - {res.get('message')}")
-    except Exception as e2:
-        log(f"[CHAIN GAS WARN] {e2}")
+        except Exception as e2:
+            log(f"[CHAIN GAS WARN] {e2}")
+        if att == 0:
+            time.sleep(4)
 
 
 def main() -> None:
@@ -1434,7 +1511,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v6.9 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v7.1 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
@@ -1480,7 +1557,16 @@ def main() -> None:
             else:
                 break
     finally:
-        set_hb(isBusy=False, isWarmStandby=False, activeTaskId="", phase="Đã hoàn tất phiên Cloud!", pct=100, activeSlots=[])
+        # CHOT AN TOAN XUYEN DEM: Neu thoat vong lap do can gio (<=280s) nhung van con bai PENDING/PARTIAL -> BAT BUOC noi phien!
+        if not need_chain and not LOCAL_EDGE_MODE:
+            try:
+                chk_p = call_gas("hasPending", timeout=20)
+                if chk_p.get("hasPending"):
+                    need_chain = True
+                    log(f"[CHAIN SAFETY] Con {chk_p.get('count', 1)} tac vu PENDING/PARTIAL -> kich hoat noi phien tu dong!")
+            except Exception:
+                pass
+        set_hb(isBusy=False, isWarmStandby=False, activeTaskId="", phase=("⏳ Đang nối phiên xuyên đêm kế tiếp..." if need_chain else "Đã hoàn tất phiên Cloud!"), pct=(95 if need_chain else 100), activeSlots=[])
         STOP_HB = True
         try:
             call_gas("heartbeat", dict(HB_STATE), timeout=15)

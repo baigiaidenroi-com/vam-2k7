@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v7.0 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v7.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -1490,7 +1490,7 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v7.0</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+ Nạp</button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v7.1</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+ Nạp</button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -1506,15 +1506,15 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261217-VAM-V7.0',
-  VERSION: 'v7.0',
+  BUILD_ID: 'BLD-20261217-VAM-V7.1',
+  VERSION: 'v7.1',
   RELEASE_DATE: '17/12/2026',
-  PHASE_LABEL: 'v7.0 PRO — Cross-Filter Tag Động Theo Tủ + Bảng Quản Lý Hàng Loạt B3 + Phím Tắt PC',
+  PHASE_LABEL: 'v7.1 AUTO-24/7 — Diệt Độc Key-Pool YT-Direct + Innertube Đa Client + Watchdog Xuyên Đêm 24/7',
   WHATS_NEW: [
-    '🏷️ Đợt 2 (v7.0) — Cross-Filter Tag động theo đúng nhánh Tủ đang chọn: Chọn Lĩnh vực/Tủ/Kênh bên Cột Trái -> dải Tag động Cột Phải tự lọc chỉ hiện đúng Tag của mảng đó (ghim ⭐ Tag tự sửa lên đầu)!',
-    '📋 Chế độ 📋 Bảng Quản Lý Hàng Loạt ngay trong B3 (35 dòng/trang, 0 lag 100K+): Tick chọn nhiều hồ sơ để 🏷️ Gắn Tag Loạt, 📂 Chuyển Ngăn Drive đồng bộ, 📄 Xuất Word/NotebookLM 1 chạm, ⚖️ So sánh 2–3 App hoặc 🗑️ Xóa loạt!',
-    '⌨️ Phím Tắt Điều Hướng PC Pro: Ctrl+K hoặc / (Tìm kiếm 0ms), [ (Thu gọn/Mở rộng Tủ Hồ Sơ), ←/→ (Chuyển Tập Trước/Sau khi đang đọc), ? (Mở bảng Phím tắt)!',
-    '🖥️ Kế thừa trọn vẹn v6.5–v6.9 (Full-Width PC 100vw, Tủ Hồ Sơ 6 trục chuẩn MedFlow, Fast-Skip Video Hội Viên, + Nạp 0ms, Bảng gọn B1, Popover Header, ETA B2) & 100% lõi tải 6 tầng + 10 Khối AI!'
+    '🛡️ Diệt triệt để lỗi "Tất cả 18 Gemini Key đều chết/403" trên video công khai: Không còn đưa Key sống vào danh sách chết (DEAD_KEY_IDXS) khi gặp 403 YT-Direct, ưu tiên model hỗ trợ YT-Direct thật & giữ 100% dàn Key sống cho cả phiên!',
+    '🚀 Nâng cấp Innertube 4 Client (ANDROID_VR · iOS · ANDROID 20 · TV Embed) + Watch HTML Captions + oEmbed tiêu đề thật + truyền Deno/PO Token vào probe_entries: vượt bot-check IP Cloud ngay từ tầng phụ đề!',
+    '🤖 Tự chạy Xuyên Đêm 24/7 thật sự (không cần bấm FIX ALL tay): Thêm nút 🤖 Bật Auto 24/7 (GAS Watchdog 10p tự thu hồi tác vụ treo, tự thử lại tối đa 2 lần lỗi tạm, 0 đốt phút GitHub khi rảnh) + chốt hasPending nối phiên liên hoàn trong Worker!',
+    '📱 Diệt trùng gọi API_GET:night trên Mobile (In-Flight Guard + dừng poll khi khóa màn hình) & bảo toàn 100% giao diện B3 Full-Width v7.0 + lõi 10 Khối AI!'
   ]
 };
 var VamState = {
@@ -8392,13 +8392,13 @@ async function handleExpiryClick(act, el) {
 function classifyNightError_(errTxt) {
   var s = String(errTxt || '').trim();
   if (!s) return { tier: 'OTHER', icon: '⚠️', label: 'Lỗi xử lý', cls: 'is-temp', retryable: true, hint: '' };
-  if (/available to this chann|members[- ]?only|member-only|join this channel|private video|video unavailable|deleted video|removed by|copyright|sign in to confirm|age[- ]?restricted|không tồn tại|riêng tư|hội viên|khóa quyền xem|khóa nguồn/i.test(s)) {
+  if (/available to this chann|members[- ]?only|member-only|join this channel|private video|video unavailable|deleted video|removed by|copyright|sign in to confirm your age|age[- ]?restricted|không tồn tại|riêng tư|hội viên|khóa quyền xem|khóa nguồn/i.test(s)) {
     return {
       tier: 'PERM', icon: '🔒', label: 'Khóa nguồn / Hội viên', cls: 'is-perm', retryable: false,
       hint: 'Video YouTube bị khóa hội viên / riêng tư — bỏ qua, không cần chạy lại tốn quota!'
     };
   }
-  if (/429|503|502|504|timeout|timed out|hết thời gian|quá hạn|quét quá|quota|rate limit|tạm|hạn mức|connection|reset|extract any player/i.test(s)) {
+  if (/not a bot|hạn chế truy cập gemini yt-direct|429|503|502|504|timeout|timed out|hết thời gian|quá hạn|quét quá|quota|rate limit|tạm|hạn mức|connection|reset|extract any player/i.test(s)) {
     return {
       tier: 'TEMP', icon: '⏳', label: 'Lỗi tạm / Nghẽn', cls: 'is-temp', retryable: true,
       hint: 'Lỗi tạm thời do nghẽn mạng / 429 / 503 — bấm Chạy Lại Lỗi để thử lại.'
@@ -8490,6 +8490,7 @@ function renderB2CloudControlBar_(ns) {
       (hb.at ? '<small style="color:var(--muted);">(' + escapeHtml(hb.at) + ')</small>' : '') +
     '</div>' +
     '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
+      '<button class="btn btn-sm ' + (cfg.watchdogOn ? 'btn-green' : 'btn-amber') + '" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngToggleWatchdog" data-on="' + (cfg.watchdogOn ? '0' : '1') + '" title="' + escapeHtml(cfg.watchdogLast ? ('Watchdog gần nhất: ' + cfg.watchdogLast) : 'Tự canh & đánh thức hàng đợi xuyên đêm mỗi 10p, 0 đốt phút khi rảnh') + '">' + (cfg.watchdogOn ? '🤖 Auto 24/7: BẬT' : '🤖 Bật Auto 24/7') + '</button>' +
       '<button class="btn btn-sm btn-green" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngWakeWorker">⚡ Đánh Thức</button>' +
       '<button class="btn btn-sm btn-primary" data-act="ngCheckGhRuns">🔍 GitHub LIVE</button>' +
       '<a href="https://github.com/' + escapeHtml(cfg.ghRepo || 'baigiaidenroi-com/vam-2k7') + '/actions" target="_blank" rel="noopener" class="btn btn-sm">🔗 Actions ↗</a>' +
@@ -9580,6 +9581,7 @@ var VAM_DOMAINS_LIST = [
 ];
 
 var _vamNightPollTid = null;
+var _vamNightInFlight = false;
 
 function domainLabel_(code) {
   var hit = VAM_DOMAINS_LIST.find(function (x) { return x[0] === code; });
@@ -9588,6 +9590,9 @@ function domainLabel_(code) {
 
 async function loadNightState(silent) {
   if (!getVamApiUrl() || (VamState.authRequired && !VamState.token)) return;
+  if (silent && typeof document !== 'undefined' && document.hidden) return;
+  if (_vamNightInFlight) return;
+  _vamNightInFlight = true;
   try {
     var r = await VamApi.get('night', { cmd: 'getState', lite: silent ? '1' : '0' }, 25000, !!silent);
     if (r && r.status === 'ok') {
@@ -9604,15 +9609,15 @@ async function loadNightState(silent) {
       var isTypingBox = activeId === 'b2SmartTa' || activeId === 'ngRawUrl' || activeId === 'ngName' || activeId === 'cwYtCk';
       if (!silent || (onLiveVideoScreen && !isTypingBox)) renderApp();
     }
-  } catch (e) {}
+  } catch (e) {} finally { _vamNightInFlight = false; }
 }
 
 function scheduleNightAutoPoll_() {
   clearTimeout(_vamNightPollTid);
   var ns = VamState.nightState; if (!ns) return;
-  var active = (ns.heartbeat && ns.heartbeat.online && (ns.heartbeat.isBusy || ns.heartbeat.isWarmStandby)) ||
-    (ns.queue || []).some(function (q) { return q.status === 'PROCESSING' || q.status === 'PENDING' || q.status === 'PARTIAL'; });
-  if (active) _vamNightPollTid = setTimeout(function () { loadNightState(true); }, 8000);
+  var isLive = !!(ns.heartbeat && ns.heartbeat.online && (ns.heartbeat.isBusy || ns.heartbeat.isWarmStandby));
+  var hasQ = (ns.queue || []).some(function (q) { return q.status === 'PROCESSING' || q.status === 'PENDING' || q.status === 'PARTIAL'; });
+  if (isLive || hasQ) _vamNightPollTid = setTimeout(function () { loadNightState(true); }, isLive ? 12000 : 25000);
 }
 
 function renderNightMiniBar_() {
@@ -9860,6 +9865,14 @@ async function handleNightClick(act, el) {
     var rC = await VamApi.post({ mode: 'night', cmd: cmdC, channelId: el.getAttribute('data-id') }, 30000);
     if (rC && rC.status === 'ok') { VamState.nightState = rC.state; VamUI.toast(rC.message); renderNightMiniBar_(); if (typeof renderCloudHeaderPill_ === 'function') renderCloudHeaderPill_(); renderApp(); }
     else VamUI.toast((rC && rC.message) || 'Lỗi!', true);
+    return true;
+  }
+  if (act === 'ngToggleWatchdog') {
+    var wantOn = el.getAttribute('data-on') === '1';
+    VamBusy.start(wantOn ? '🤖 Đang bật Watchdog Auto Xuyên Đêm 24/7...' : '⏸ Đang tắt Watchdog...', 4);
+    var rWd = await VamApi.post({ mode: 'night', cmd: 'toggleWatchdog', enable: wantOn }, 25000);
+    if (rWd && rWd.status === 'ok') { if (rWd.state) VamState.nightState = rWd.state; VamBusy.done(rWd.message); VamUI.toast(rWd.message); renderApp(); }
+    else VamBusy.fail((rWd && rWd.message) || 'Cần dán 2 tệp .gs (08 & 13) lên Apps Script!');
     return true;
   }
   if (act === 'ngRetryTask' || act === 'ngDelTask' || act === 'ngClearDone' || act === 'ngWakeWorker') {
