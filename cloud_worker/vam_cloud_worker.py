@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v7.2 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v7.3 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -1331,18 +1331,48 @@ def run_task(task: Dict[str, Any]) -> bool:
     todo: List[Tuple[int, Dict[str, Any]]] = []
     done_cnt = 0
     cp_dur_single = int(cp.get("durationSec") or 0)
+    # CHONG TRUNG DA PLAYLIST (v7.3): Soi truoc toan bo videoId da co 10 Khoi trong Kho B3 -> lien ket 0s, 0 chay AI lai!
+    existing_vault: Dict[str, Any] = {}
+    if not up_list:
+        cand_vids = [str(e.get("id") or "") for e in entries if e.get("id") and e["id"] not in done_ids and len(str(e.get("id") or "")) == 11]
+        if cand_vids:
+            try:
+                chk_ex = call_gas("findExistingByVids", {"vids": cand_vids, "requireDeep3m": False}, timeout=25)
+                if chk_ex.get("status") == "ok" and isinstance(chk_ex.get("found"), dict):
+                    existing_vault = chk_ex["found"]
+            except Exception as ex_chk:
+                log(f"[DEDUPE WARN] {ex_chk}")
+
+    to_link_batch: List[Dict[str, Any]] = []
     for idx, e in enumerate(entries, 1):
         if len(entries) == 1 and not e.get("duration") and cp_dur_single > 0:
             e["duration"] = cp_dur_single
-        if e["id"] in done_ids:
+        eid = str(e.get("id") or "")
+        if eid in done_ids:
             done_cnt += 1
+        elif eid in existing_vault and not save_mp4:
+            hit = existing_vault[eid]
+            rid_ex = str(hit.get("recId") or "")
+            done_ids.add(eid)
+            failed_map.pop(eid, None)
+            items_map[eid] = {"idx": idx, "id": eid, "title": str(e.get("title") or hit.get("title") or "")[:95], "recId": rid_ex, "info": "♻️ Đã có sẵn — liên kết 0s"}
+            done_cnt += 1
+            to_link_batch.append({"vid": eid, "recId": rid_ex, "idx": idx})
         else:
             todo.append((idx, e))
+
+    if to_link_batch:
+        log(f"[CROSS-PLAYLIST DEDUPE] Bo qua {len(to_link_batch)}/{total} video da lam -> lien ket 0s vao '{pl_title[:45]}'!")
+        if total > 1:
+            try:
+                call_gas("linkExistingBatch", {"playlistTitle": pl_title, "channelName": pl_ch, "domainCode": dom, "items": to_link_batch}, timeout=25)
+            except Exception as ex_lk:
+                log(f"[LINK BATCH WARN] {ex_lk}")
 
     err_cnt, locked_cnt, last_rec_id, last_err_msg = 0, 0, "", ""
     need_chain = False
     active_map: Dict[int, Dict[str, Any]] = {}
-    recent_res: List[Dict[str, Any]] = []
+    recent_res: List[Dict[str, Any]] = [{"idx": it["idx"], "title": (items_map.get(it["vid"], {}).get("title") or it["vid"])[:55], "ok": True, "info": "♻️ Đã làm ở playlist khác — liên kết 0s!", "recId": it["recId"]} for it in to_link_batch[:6]]
     next_ptr = 0
 
     def sync_board(push_sheet: bool = False) -> None:
@@ -1511,7 +1541,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v7.2 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v7.3 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
