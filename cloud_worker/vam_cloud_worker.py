@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v7.1 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v7.2 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -66,7 +66,7 @@ STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
     "workerName": ("VAM PC Edge Worker v6.2 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v6.2 (3 Luồng Song Song)"),
-    "isBusy": False, "isWarmStandby": False, "activeTaskId": "",
+    "isBusy": False, "isWarmStandby": False, "activeTaskId": "", "activeTaskTitle": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
 }
@@ -1352,14 +1352,14 @@ def run_task(task: Dict[str, Any]) -> bool:
         pend = [{"idx": idx2, "title": e2["title"][:55]} for idx2, e2 in todo[next_ptr:next_ptr + 8]]
         real_err_now = max(0, err_cnt - locked_cnt)
         ph = f"⚡ Song song {len(slots)} luồng · Xong {done_cnt}/{total}" + (f" · 🔒 {locked_cnt} khóa" if locked_cnt else "") + (f" · ❌ {real_err_now} lỗi" if real_err_now else "")
-        set_hb(isBusy=True, activeTaskId=tid, phase=ph, pct=pct, doneItems=done_cnt, totalItems=total, errItems=err_cnt,
+        set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=pl_title[:120], phase=ph, pct=pct, doneItems=done_cnt, totalItems=total, errItems=err_cnt,
                activeSlots=slots, pendingPreview=pend, recentResults=recent_res[:12])
         if push_sheet:
             cp["doneIds"] = list(done_ids)[-400:]
             cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
             cp["failedItems"] = sorted(failed_map.values(), key=lambda x: int(x.get("idx") or 9999))[:120]
             call_gas("updateTask", {
-                "taskId": tid, "title": pl_title, "stage": ph, "pct": pct,
+                "taskId": tid, "status": "PROCESSING", "title": pl_title, "stage": ph, "pct": pct,
                 "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
                 "resultRecId": last_rec_id, "errorMsg": last_err_msg if err_cnt else ""
             })
@@ -1511,7 +1511,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v7.1 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v7.2 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:

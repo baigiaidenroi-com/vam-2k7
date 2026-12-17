@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v7.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v7.2 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -1140,6 +1140,25 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 .eta-pill.is-warn { background: #fef9c3; color: #854d0e; border-color: #fde047; }
 .eta-pill.is-err  { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
 
+/* v7.2 Mobile Topbar Anti-Overlap (Zero Squashing even on 320px-390px screens!) */
+@media (max-width: 768px) {
+  .topbar { height: 46px !important; min-height: 46px !important; padding: 0 8px !important; gap: 6px !important; justify-content: space-between !important; overflow: hidden !important; }
+  .brand-wrap { gap: 4px !important; min-width: 0 !important; flex: 0 1 auto !important; overflow: hidden !important; }
+  .brand-logo { font-size: 13.5px !important; letter-spacing: 0 !important; }
+  .ver-pill { font-size: 9.5px !important; padding: 1px 5px !important; }
+  .cloud-hd-pill, #vamSyncPill { display: none !important; }
+  .top-actions { gap: 4px !important; flex-shrink: 0 !important; flex-wrap: nowrap !important; }
+  .top-actions .icon-btn, .top-actions .act-btn, .top-actions .log-btn { min-width: 30px !important; height: 30px !important; min-height: 30px !important; padding: 0 6px !important; font-size: 11px !important; border-radius: 8px !important; gap: 3px !important; white-space: nowrap !important; }
+  .cap-hd-btn { height: 30px !important; padding: 0 9px !important; font-size: 12px !important; border-radius: 8px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }
+  .cln-mini { top: 46px !important; }
+  .hdr-pop { top: 50px !important; }
+}
+@media (max-width: 440px) {
+  .cap-lbl, .hide-xs { display: none !important; }
+  .cap-hd-btn { min-width: 30px !important; padding: 0 8px !important; font-size: 15px !important; line-height: 1 !important; }
+  .top-actions .icon-btn, .top-actions .act-btn, .top-actions .log-btn { padding: 0 5px !important; font-size: 10.5px !important; }
+}
+
 /* =========================================================================
  * FILE: vam_b3_desktop.css | VAM CLOUD PRO v6.9 (BLD-20261217-VAM-V6.9)
  * MO TA: Mo khoa Full-Width PC (100vw) + Tu Ho So Thong Minh 2 cot chuan
@@ -1490,7 +1509,7 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v7.1</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+ Nạp</button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️ <span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v7.2</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
@@ -1506,15 +1525,15 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261217-VAM-V7.1',
-  VERSION: 'v7.1',
+  BUILD_ID: 'BLD-20261217-VAM-V7.2',
+  VERSION: 'v7.2',
   RELEASE_DATE: '17/12/2026',
-  PHASE_LABEL: 'v7.1 AUTO-24/7 — Diệt Độc Key-Pool YT-Direct + Innertube Đa Client + Watchdog Xuyên Đêm 24/7',
+  PHASE_LABEL: 'v7.2 POLISH — Auto 24/7 Mặc Định 0 Bấm Tay + FIX ALL Hiện Đang Chạy Ngay + Topbar Mobile Sạch 0 Đè',
   WHATS_NEW: [
-    '🛡️ Diệt triệt để lỗi "Tất cả 18 Gemini Key đều chết/403" trên video công khai: Không còn đưa Key sống vào danh sách chết (DEAD_KEY_IDXS) khi gặp 403 YT-Direct, ưu tiên model hỗ trợ YT-Direct thật & giữ 100% dàn Key sống cho cả phiên!',
-    '🚀 Nâng cấp Innertube 4 Client (ANDROID_VR · iOS · ANDROID 20 · TV Embed) + Watch HTML Captions + oEmbed tiêu đề thật + truyền Deno/PO Token vào probe_entries: vượt bot-check IP Cloud ngay từ tầng phụ đề!',
-    '🤖 Tự chạy Xuyên Đêm 24/7 thật sự (không cần bấm FIX ALL tay): Thêm nút 🤖 Bật Auto 24/7 (GAS Watchdog 10p tự thu hồi tác vụ treo, tự thử lại tối đa 2 lần lỗi tạm, 0 đốt phút GitHub khi rảnh) + chốt hasPending nối phiên liên hoàn trong Worker!',
-    '📱 Diệt trùng gọi API_GET:night trên Mobile (In-Flight Guard + dừng poll khi khóa màn hình) & bảo toàn 100% giao diện B3 Full-Width v7.0 + lõi 10 Khối AI!'
+    '🤖 Auto Xuyên Đêm 24/7 TỰ ĐỘNG BẬT MẶC ĐỊNH (0 cần bấm tay!): GAS Watchdog tự kích hoạt 10p/lần ngay khi mở app hoặc xếp link, chỉ tắt nếu bạn chủ động bấm tạm dừng!',
+    '⚡ FIX ALL đồng bộ & hiển thị Đang chạy (1) chuẩn 100%: Không còn ghi đè làm mất trạng thái PROCESSING của tác vụ đang chạy 3 luồng, xóa sạch nhãn lỗi cũ khi xếp lại, bấm FIX ALL tự nhảy sang tab ⚡ Đang chạy hiện tiến độ trực tiếp & thẻ khởi động Worker!',
+    '📱 Đại tu Topbar Mobile chống chồng chéo (320px–440px): Ẩn pill Cloud trùng trên Header Mobile (đã có thanh mini riêng ngay dưới), thu gọn nút + & cụm 🔔/🐞/🔍/⚙️ gọn gàng 0 đè chữ!',
+    '🛡️ Kế thừa trọn vẹn v7.1 (Anti-Poison Key Pool YT-Direct, Innertube 4 Client + HTML Captions, Watchdog 24/7) & v7.0 (Full-Width PC, Tủ Hồ Sơ MedFlow, Cross-Tag, Bảng B3, Phím tắt PC)!'
   ]
 };
 var VamState = {
@@ -2311,7 +2330,7 @@ var VamActLog = (function () {
     var o = opts || {};
     // Bo qua cac thong bao doc file tam thoi de Nhat Ky sach se, khong ngap spam "Da mo ho so!"
     if (!kind && !o.driveUrl && /^(?:đang đọc file từ google drive|đang mở hồ sơ từ drive|đã mở hồ sơ!?|đang đồng bộ)/i.test(normDedup_(msg))) return;
-    var msgNoZero = msg.replace(/❌\s*0\b/g, '').replace(/xóa sạch nhật ký lỗi/gi, 'xóa sạch nhật ký');
+    var msgNoZero = msg.replace(/❌\s*0\b/g, '').replace(/xóa sạch[^!.]*lỗi/gi, 'xóa sạch nhật ký');
     var isErr = /lỗi|error|thất bại|❌|hết thời gian chờ/i.test(msgNoZero);
     var isClone = !!(o.driveUrl || o.driveLabel) || /clone|sao lưu|đẩy mp4|thư mục drive|☁️/i.test(msg);
     var k = kind || (isErr ? 'ERR' : (isClone ? 'CLONE' : 'INFO'));
@@ -8437,7 +8456,14 @@ function summarizeTaskErrors_(t) {
   return sum;
 }
 
+function isTaskLiveRunning_(t, hb) {
+  if (!t) return false;
+  if (t.status === 'PROCESSING') return true;
+  return !!(hb && hb.online && hb.isBusy && hb.activeTaskId && t.id === hb.activeTaskId);
+}
+
 function renderTaskErrorSummaryHtml_(t) {
+  if (t && (t.status === 'PENDING' || t.status === 'PROCESSING') && !t.errorMsg) return '';
   var s = summarizeTaskErrors_(t);
   if (!s.total) return '';
   var parts = [];
@@ -8481,7 +8507,9 @@ function renderCloudHeaderPill_() {
 function renderB2CloudControlBar_(ns) {
   var hb = (ns && ns.heartbeat) || {}, cfg = (ns && ns.cfg) || {};
   var stPill = hb.online
-    ? (hb.isBusy ? (((hb.doneItems || 0) === 0 && (hb.errItems || 0) > 0) ? '<span class="badge b-warn">🟠 ĐANG DUYỆT (' + (hb.pct || 0) + '% · 0 xong)</span>' : '<span class="badge b-ok">🟢 CLOUD ĐANG CHẠY (' + (hb.pct || 0) + '%)</span>') : '<span class="badge b-info">🔥 CLOUD TRỰC NÓNG</span>')
+    ? (hb.isBusy
+        ? (((hb.doneItems || 0) === 0 && (hb.errItems || 0) > 0) ? '<span class="badge b-warn">🟠 ĐANG DUYỆT (' + (hb.pct || 0) + '% · 0 xong)</span>' : '<span class="badge b-ok">🟢 CLOUD ĐANG CHẠY (' + (hb.pct || 0) + '%)</span>')
+        : (hb.isWarmStandby ? '<span class="badge b-info">🔥 CLOUD TRỰC NÓNG</span>' : '<span class="badge b-purp">🚀 ĐANG KHỞI ĐỘNG (~20s)</span>'))
     : '<span class="badge">💤 CLOUD ĐANG NGHỈ</span>';
   return '<div class="b2-ctrl-bar">' +
     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1;">' +
@@ -8490,7 +8518,7 @@ function renderB2CloudControlBar_(ns) {
       (hb.at ? '<small style="color:var(--muted);">(' + escapeHtml(hb.at) + ')</small>' : '') +
     '</div>' +
     '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-      '<button class="btn btn-sm ' + (cfg.watchdogOn ? 'btn-green' : 'btn-amber') + '" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngToggleWatchdog" data-on="' + (cfg.watchdogOn ? '0' : '1') + '" title="' + escapeHtml(cfg.watchdogLast ? ('Watchdog gần nhất: ' + cfg.watchdogLast) : 'Tự canh & đánh thức hàng đợi xuyên đêm mỗi 10p, 0 đốt phút khi rảnh') + '">' + (cfg.watchdogOn ? '🤖 Auto 24/7: BẬT' : '🤖 Bật Auto 24/7') + '</button>' +
+      '<button class="btn btn-sm ' + (cfg.watchdogOn !== false ? 'btn-green' : '') + '" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngToggleWatchdog" data-on="' + (cfg.watchdogOn !== false ? '0' : '1') + '" title="' + escapeHtml(cfg.watchdogLast ? ('Auto 24/7 mặc định BẬT · Lần quét gần nhất: ' + cfg.watchdogLast) : 'Auto Xuyên Đêm 24/7 tự động BẬT — tự canh mỗi 10p, 0 đốt phút khi rảnh') + '">' + (cfg.watchdogOn !== false ? '🤖 Auto 24/7: ON' : '⏸ Auto 24/7: TẮT') + '</button>' +
       '<button class="btn btn-sm btn-green" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngWakeWorker">⚡ Đánh Thức</button>' +
       '<button class="btn btn-sm btn-primary" data-act="ngCheckGhRuns">🔍 GitHub LIVE</button>' +
       '<a href="https://github.com/' + escapeHtml(cfg.ghRepo || 'baigiaidenroi-com/vam-2k7') + '/actions" target="_blank" rel="noopener" class="btn btn-sm">🔗 Actions ↗</a>' +
@@ -8538,6 +8566,30 @@ function renderNightLiveBoardV2_(hb) {
     }).join('') + '</div>') : '';
 
   return '<div class="card" style="padding:10px 11px;margin-bottom:9px;border:2px solid #7c3aed;background:var(--surface);">' + slotsHtml + pendHtml + resHtml + '</div>';
+}
+
+function renderB2BootOrLiveCard_(hb, vWait) {
+  if (hb && hb.online && hb.isBusy) {
+    var pct = Math.max(5, hb.pct || 0);
+    var tit = hb.activeTaskTitle || ((hb.activeSlots && hb.activeSlots[0] && hb.activeSlots[0].title) || 'Tác vụ Cloud Worker đang xử lý');
+    return '<div class="card" style="padding:11px;margin-bottom:8px;border:2px solid #16a34a;background:#f0fdf4;">' +
+      '<div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:11.5px;">' +
+        '<div><span class="badge b-ok">⚡ ĐANG CHẠY TRỰC TIẾP</span> <span class="badge b-info">' + (hb.doneItems || 0) + '/' + (hb.totalItems || '?') + '</span> <b>' + pct + '%</b></div>' +
+        '<small style="color:var(--muted);">' + escapeHtml(hb.at || '') + '</small></div>' +
+      '<div style="font-weight:900;font-size:13.5px;margin-top:4px;">🎬 ' + escapeHtml(tit) + '</div>' +
+      '<div class="ng-prog-track"><div class="ng-prog-fill" style="width:' + pct + '%;background:#16a34a;"></div></div>' +
+      '<div style="font-size:11.5px;color:#166534;font-weight:800;margin-top:4px;">' + escapeHtml(hb.phase || 'Đang chạy song song 3 luồng...') + '</div></div>';
+  }
+  if (vWait && vWait.length) {
+    var nxt = vWait[0];
+    return '<div class="card" style="padding:11px;margin-bottom:8px;border:2px dashed #7c3aed;background:#faf5ff;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+        '<span class="badge b-purp">🚀 ĐANG KHỞI ĐỘNG CLOUD WORKER (~15–25 GIÂY)</span>' +
+        '<button class="btn btn-sm btn-primary" data-act="ngReload">🔄 Cập nhật ngay</button></div>' +
+      '<div style="font-weight:900;font-size:13px;margin-top:6px;">Tiếp theo sẽ nhận việc: ' + escapeHtml(nxt.title || nxt.url) + '</div>' +
+      '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">Máy ảo GitHub Actions đang bật (còn ' + vWait.length + ' tác vụ trong hàng đợi). Trang sẽ tự động hiện 3 luồng LIVE ngay khi nhận việc — không cần bấm lại!</div></div>';
+  }
+  return '';
 }
 
 
@@ -9503,10 +9555,11 @@ function fmtEtaMinutes_(mins) {
 function computeB2QueueHealthEta_(ns) {
   var q = (ns && ns.queue) || [], hb = (ns && ns.heartbeat) || {};
   var runN = 0, waitN = 0, errN = 0, doneN = 0, remVideos = 0, unprobedPl = 0;
+  var isLive = (typeof isTaskLiveRunning_ === 'function') ? isTaskLiveRunning_ : function (x) { return x.status === 'PROCESSING'; };
   q.forEach(function (t) {
     var st = String(t.status || '');
     var tot = parseInt(t.totalItems, 10) || 0, dn = parseInt(t.doneItems, 10) || 0;
-    if (st === 'PROCESSING') {
+    if (isLive(t, hb)) {
       runN++;
       remVideos += tot > 0 ? Math.max(1, tot - dn) : (/PLAYLIST|CHANNEL/i.test(t.platform || '') ? 8 : 1);
     } else if (st === 'PENDING' || st === 'PARTIAL') {
@@ -9521,6 +9574,7 @@ function computeB2QueueHealthEta_(ns) {
     }
   });
 
+  if (runN === 0 && hb.online && hb.isBusy) runN = 1;
   // Tinh toc do thuc te tu cac mau gan nhat trong phien
   var ratePerMin = 0, isRealRate = false;
   if (_s4EtaSamples.length >= 2) {
@@ -11423,12 +11477,15 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
     '<div style="display:flex;gap:6px;margin-bottom:8px;"><button class="btn btn-green" style="flex:1;font-weight:900;padding:8px;" data-act="b2FixAll" data-tab="' + tab + '">⚡ FIX ALL — Đồng Bộ &amp; Đánh Thức Xử Lý</button><button class="btn" data-act="b2FixAll" data-tab="' + tab + '" title="Làm mới">🔄</button></div>';
 
   if (tab === 'video') {
-    var vRun = vidQ.filter(function (x) { return x.status === 'PROCESSING'; });
-    var vWait = vidQ.filter(function (x) { return x.status === 'PENDING' || x.status === 'PARTIAL' || x.status === 'ERROR'; });
-    var vDone = vidQ.filter(function (x) { return x.status === 'DONE'; });
+    var hbV = ns.heartbeat || {};
+    var isLiveFn = (typeof isTaskLiveRunning_ === 'function') ? isTaskLiveRunning_ : function (x) { return x.status === 'PROCESSING'; };
+    var vRun = vidQ.filter(function (x) { return isLiveFn(x, hbV); });
+    var vWait = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && (x.status === 'PENDING' || x.status === 'PARTIAL' || x.status === 'ERROR'); });
+    var vDone = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && x.status === 'DONE'; });
+    var runDispCnt = vRun.length || (hbV.online && hbV.isBusy ? 1 : 0);
     var ctrlBar = (typeof renderB2CloudControlBar_ === 'function') ? renderB2CloudControlBar_(ns) : '';
     var subTabs = '<div class="mf-q-tabs">' +
-      '<button class="mf-qtab ' + (qSub === 'run' ? 'active' : '') + '" data-act="b2QSub" data-val="run">⚡ Đang chạy (' + vRun.length + ')</button>' +
+      '<button class="mf-qtab ' + (qSub === 'run' ? 'active' : '') + '" data-act="b2QSub" data-val="run">⚡ Đang chạy (' + runDispCnt + ')</button>' +
       '<button class="mf-qtab ' + (qSub === 'wait' ? 'active' : '') + '" data-act="b2QSub" data-val="wait">📥 Đang chờ / Lỗi (' + vWait.length + ')</button>' +
       '<button class="mf-qtab ' + (qSub === 'done' ? 'active' : '') + '" data-act="b2QSub" data-val="done">✅ Đã xong (' + vDone.length + ')</button>' +
       '<button class="mf-qtab ' + (qSub === 'ch' ? 'active' : '') + '" data-act="b2QSub" data-val="ch">📡 Kênh theo dõi (' + ((ns.channels || []).length) + ')</button></div>';
@@ -11442,14 +11499,20 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
     }
     var listV = qSub === 'run' ? vRun : (qSub === 'done' ? vDone : vWait);
     var rowsV = listV.slice(0, 25).map(function (t) {
+      var isActLive = isLiveFn(t, hbV);
+      var liveMatch = isActLive && hbV.online && hbV.isBusy && hbV.activeTaskId === t.id;
+      var dDone = liveMatch && hbV.totalItems ? (hbV.doneItems || 0) : (t.doneItems || 0);
+      var dTot = liveMatch && hbV.totalItems ? hbV.totalItems : (t.totalItems || 0);
+      var dPct = liveMatch && hbV.pct ? hbV.pct : (t.pct || 0);
+      var dStage = liveMatch && hbV.phase ? hbV.phase : (t.stage || '');
       var errSum = (typeof summarizeTaskErrors_ === 'function') ? summarizeTaskErrors_(t) : { total: 0, perm: 0, temp: 0, key: 0 };
       var onlyPerm = errSum.total > 0 && errSum.temp === 0 && errSum.key === 0 && errSum.other === 0;
-      var barCol = t.status === 'DONE' ? '#16a34a' : (t.status === 'ERROR' ? '#dc2626' : '#7c3aed');
-      return '<div class="card" style="padding:10px;margin-bottom:7px;border-left:5px solid ' + (t.status === 'DONE' ? (((t.totalItems > 0 && (t.doneItems || 0) < t.totalItems) || t.errorMsg) ? (onlyPerm ? '#94a3b8' : '#d97706') : '#16a34a') : (t.status === 'ERROR' ? '#dc2626' : '#7c3aed')) + ';">' +
-        '<div style="display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:11.5px;"><div><span class="badge b-info">' + escapeHtml(t.platform) + '</span> <span class="badge">' + escapeHtml(domainLabel_(t.domainCode)) + '</span> ' + (t.totalItems ? ('<span class="badge b-ok">' + (t.doneItems || 0) + '/' + t.totalItems + '</span> ') : '') + '<b>' + (t.pct || 0) + '%</b></div><small style="color:var(--muted);">' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(t.updatedAt, false) : t.updatedAt) + '</small></div>' +
+      var barCol = isActLive ? '#16a34a' : (t.status === 'DONE' ? '#16a34a' : (t.status === 'ERROR' ? '#dc2626' : '#7c3aed'));
+      return '<div class="card" style="padding:10px;margin-bottom:7px;border-left:5px solid ' + (isActLive ? '#16a34a' : (t.status === 'DONE' ? (((t.totalItems > 0 && (t.doneItems || 0) < t.totalItems) || t.errorMsg) ? (onlyPerm ? '#94a3b8' : '#d97706') : '#16a34a') : (t.status === 'ERROR' ? '#dc2626' : '#7c3aed'))) + ';">' +
+        '<div style="display:flex;justify-content:space-between;gap:5px;flex-wrap:wrap;font-size:11.5px;"><div>' + (isActLive ? '<span class="badge b-ok">⚡ ĐANG CHẠY</span> ' : '') + '<span class="badge b-info">' + escapeHtml(t.platform) + '</span> <span class="badge">' + escapeHtml(domainLabel_(t.domainCode)) + '</span> ' + (dTot ? ('<span class="badge b-ok">' + dDone + '/' + dTot + '</span> ') : '') + '<b>' + dPct + '%</b></div><small style="color:var(--muted);">' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(t.updatedAt, false) : t.updatedAt) + '</small></div>' +
         '<div style="font-weight:900;font-size:13px;margin-top:4px;">' + escapeHtml(t.title || t.url) + '</div>' +
-        '<div class="ng-prog-track"><div class="ng-prog-fill" style="width:' + Math.max(4, t.pct || 0) + '%;background:' + barCol + ';"></div></div>' +
-        '<div style="font-size:11.5px;color:var(--muted);margin-top:3px;">' + escapeHtml(t.stage || '') + (t.errorMsg ? (' · <span style="color:#b91c1c;">' + escapeHtml(t.errorMsg) + '</span>') : '') + '</div>' +
+        '<div class="ng-prog-track"><div class="ng-prog-fill" style="width:' + Math.max(4, dPct) + '%;background:' + barCol + ';"></div></div>' +
+        '<div style="font-size:11.5px;color:' + (isActLive ? '#166534;font-weight:800' : 'var(--muted)') + ';margin-top:3px;">' + escapeHtml(dStage) + (t.errorMsg && !isActLive ? (' · <span style="color:#b91c1c;">' + escapeHtml(t.errorMsg) + '</span>') : '') + '</div>' +
         (typeof renderTaskErrorSummaryHtml_ === 'function' ? renderTaskErrorSummaryHtml_(t) : '') +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;">' +
           (typeof renderTaskActionBtnHtml_ === 'function' ? renderTaskActionBtnHtml_(t) : '') +
@@ -11461,7 +11524,7 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
           '<button class="btn btn-sm" data-act="b2EditUrl" data-url="' + escapeHtml(t.url) + '" data-title="' + escapeHtml(t.title || '') + '">✏️ Sửa</button>' +
           '<button class="btn btn-sm btn-red" data-act="ngDelTask" data-id="' + escapeHtml(t.id) + '">🗑️ Xóa</button>' +
         '</div>' + (typeof renderPlaylistFullListHtml_ === 'function' ? renderPlaylistFullListHtml_(t) : '') + '</div>';
-    }).join('') || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Trống! Dán link YouTube / TikTok ở Bước 1 phía trên rồi bấm <b>▶ Xếp Hàng &amp; Chạy Xuyên Đêm Ngay</b>.</div>';
+    }).join('') || ((qSub === 'run' && typeof renderB2BootOrLiveCard_ === 'function' && renderB2BootOrLiveCard_(hbV, vWait)) || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Trống! Dán link YouTube / TikTok ở Bước 1 phía trên rồi bấm <b>▶ Xếp Hàng &amp; Chạy Xuyên Đêm Ngay</b>.</div>');
     var etaBar = (typeof renderB2QueueHealthEtaHtml_ === 'function') ? renderB2QueueHealthEtaHtml_(ns) : '';
     return fixBar + ctrlBar + etaBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(ns.heartbeat) : '') + subTabs + rowsV;
   }
@@ -11539,12 +11602,18 @@ async function handleB2StudioClick(act, el) {
     var tF = el.getAttribute('data-tab') || 'video';
     VamBusy.start('⚡ Đang đồng bộ & đánh thức xử lý...', 5);
     if (tF === 'video') {
+      VamState.b2QSub = 'run';
       var rFa = await VamApi.post({ mode: 'night', cmd: 'retryAllFailed' }, 25000).catch(function () { return null; });
       if (rFa && rFa.state) VamState.nightState = rFa.state;
       else if (typeof loadNightState === 'function') await loadNightState(false);
+      if (typeof renderNightMiniBar_ === 'function') renderNightMiniBar_();
+      if (typeof renderCloudHeaderPill_ === 'function') renderCloudHeaderPill_();
+      if (typeof scheduleNightAutoPoll_ === 'function') scheduleNightAutoPoll_();
+      setTimeout(function () { if (typeof loadNightState === 'function') loadNightState(true); }, 6000);
+      setTimeout(function () { if (typeof loadNightState === 'function') loadNightState(true); }, 16000);
     }
     await refreshAllData(false);
-    VamBusy.done('✅ Đã đồng bộ & đánh thức toàn bộ hàng đợi!'); renderApp(); return true;
+    VamBusy.done((rFa && rFa.message) || '✅ Đã đồng bộ & đánh thức toàn bộ hàng đợi!'); renderApp(); return true;
   }
   if (act === 'b2RunVideoNow' || act === 'b2SaveChannelFromB2') {
     var rawV = String(VamState.b2Paste || '').trim(), psV = smartExtractMessyUrls_(rawV);
