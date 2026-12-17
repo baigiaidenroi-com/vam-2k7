@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v6.2 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v6.5 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -26,6 +26,7 @@ import tempfile
 import threading
 import time
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 from typing import Any, Dict, List, Optional, Tuple
 import requests
 
@@ -548,6 +549,57 @@ def is_tiktok(u: str) -> bool:
     return bool(re.search(r"tiktok\.com", u or "", re.I))
 
 
+def normalize_probe_url(u: str) -> Tuple[str, str, str]:
+    """Chuan hoa link YouTube watch?v=...&list=... de tranh treo yt-dlp --flat-playlist."""
+    raw = str(u or "").strip()
+    if not re.search(r"youtube\.com|youtu\.be", raw, re.I):
+        return raw, "", ""
+    try:
+        pu = urlparse(raw)
+        qs = parse_qs(pu.query)
+        vid = (qs.get("v") or [""])[0].strip()
+        lid = (qs.get("list") or [""])[0].strip()
+        if not vid and "youtu.be" in (pu.netloc or "").lower():
+            vid = pu.path.strip("/").split("/")[0]
+        if lid:
+            if re.match(r"^(RD|LL|WL)", lid, re.I):
+                if vid:
+                    return f"https://www.youtube.com/watch?v={vid}", "", f"Mix/Radio ({lid[:8]}) -> video don"
+            elif vid and ("/watch" in (pu.path or "").lower() or "youtu.be" in (pu.netloc or "").lower()):
+                return f"https://www.youtube.com/playlist?list={lid}", f"https://www.youtube.com/watch?v={vid}", f"Chuan hoa Playlist ({lid[:10]})"
+    except Exception:
+        pass
+    return raw, "", ""
+
+
+def _parse_yt_probe_json(s: str, fallback_url: str, max_items: int) -> Optional[Tuple[str, str, List[Dict[str, Any]]]]:
+    jp = s.find("{")
+    if jp < 0:
+        return None
+    try:
+        d = json.loads(s[jp:])
+        pl_t = str(d.get("title") or fallback_url)[:140]
+        pl_ch = str(d.get("uploader") or d.get("channel") or "YouTube")
+        if isinstance(d.get("entries"), list) and d["entries"]:
+            arr = []
+            for i, e in enumerate(d["entries"][:max_items]):
+                if not isinstance(e, dict):
+                    continue
+                vid = str(e.get("id") or "")
+                vurl = str(e.get("webpage_url") or e.get("url") or (f"https://www.youtube.com/watch?v={vid}" if vid else ""))
+                if not vurl.startswith("http") and vid:
+                    vurl = f"https://www.youtube.com/watch?v={vid}"
+                vt = str(e.get("title") or f"Video #{i+1}")
+                if vurl and vt not in ("[Private video]", "[Deleted video]"):
+                    arr.append({"id": vid or hashlib.md5(vurl.encode()).hexdigest()[:11], "url": vurl, "title": vt[:150], "channel": str(e.get("uploader") or pl_ch), "duration": int(e.get("duration") or 0), "playlist_title": pl_t})
+            if arr:
+                return pl_t, pl_ch, arr
+        vid = str(d.get("id") or hashlib.md5(fallback_url.encode()).hexdigest()[:11])
+        return pl_t, pl_ch, [{"id": vid, "url": str(d.get("webpage_url") or fallback_url), "title": pl_t, "channel": pl_ch, "duration": int(d.get("duration") or 0), "playlist_title": ""}]
+    except Exception:
+        return None
+
+
 def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[str, Any]]]:
     u = str(url or "").strip()
     if is_tiktok(u):
@@ -555,17 +607,17 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
         mh = re.search(r"tiktok\.com/@([^/?#]+)", u, re.I)
         ch = f"@{mh.group(1)}" if mh else "TikTok"
         for imp in (True, False):
-            cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--no-check-certificates", "--socket-timeout", "20"]
-            if imp:
-                cmd += ["--impersonate", "chrome"]
-            if not is_single:
-                cmd += ["--flat-playlist", "--playlist-end", str(max_items)]
-            cmd += ["-J", u]
-            p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=50)
-            s = (p.stdout or "").strip()
-            jp = s.find("{")
-            if jp >= 0:
-                try:
+            try:
+                cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--no-check-certificates", "--socket-timeout", "20"]
+                if imp:
+                    cmd += ["--impersonate", "chrome"]
+                if not is_single:
+                    cmd += ["--flat-playlist", "--playlist-end", str(max_items)]
+                cmd += ["-J", u]
+                p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=50)
+                s = (p.stdout or "").strip()
+                jp = s.find("{")
+                if jp >= 0:
                     d = json.loads(s[jp:])
                     if isinstance(d.get("entries"), list) and d["entries"]:
                         arr = []
@@ -575,8 +627,10 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
                         return f"TikTok {ch}", ch, arr
                     vid = str(d.get("id") or hashlib.md5(u.encode()).hexdigest()[:12])
                     return str(d.get("title") or ch)[:150], ch, [{"id": vid, "url": str(d.get("webpage_url") or u), "title": str(d.get("title") or ch)[:150], "channel": ch}]
-                except Exception:
-                    pass
+            except subprocess.TimeoutExpired:
+                log(f"[PROBE TIMEOUT] TikTok imp={imp}: {u[:60]}")
+            except Exception as ex_tk:
+                log(f"[PROBE WARN] TikTok imp={imp}: {str(ex_tk)[:80]}")
         try:
             if is_single:
                 r = requests.get("https://www.tikwm.com/api/", params={"url": u, "hd": "1"}, timeout=18)
@@ -594,33 +648,39 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
             pass
         return f"TikTok {ch}", ch, ([{"id": hashlib.md5(u.encode()).hexdigest()[:12], "url": u, "title": f"TikTok {ch}", "channel": ch}] if is_single else [])
 
-    cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "25", u]
-    p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=65)
-    s = (p.stdout or "").strip()
-    jp = s.find("{")
-    if jp >= 0:
+    probe_u, fb_single, norm_note = normalize_probe_url(u)
+    if norm_note:
+        log(f"[PROBE NORM] {norm_note}: {probe_u[:75]}")
+
+    try:
+        cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "20", probe_u]
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=55)
+        parsed = _parse_yt_probe_json((p.stdout or "").strip(), probe_u, max_items)
+        if parsed and parsed[2]:
+            return parsed
+    except subprocess.TimeoutExpired:
+        log(f"[PROBE TIMEOUT 55s] Quet danh sach qua han: {probe_u[:75]}")
+    except Exception as ex_yt:
+        log(f"[PROBE ERR] {str(ex_yt)[:100]}")
+
+    if fb_single:
+        log(f"[PROBE FALLBACK] Chuyen sang quet video don: {fb_single}")
         try:
-            d = json.loads(s[jp:])
-            pl_t = str(d.get("title") or u)[:140]
-            pl_ch = str(d.get("uploader") or d.get("channel") or "YouTube")
-            if isinstance(d.get("entries"), list) and d["entries"]:
-                arr = []
-                for i, e in enumerate(d["entries"][:max_items]):
-                    vid = str(e.get("id") or "")
-                    vurl = str(e.get("webpage_url") or e.get("url") or (f"https://www.youtube.com/watch?v={vid}" if vid else ""))
-                    if not vurl.startswith("http") and vid:
-                        vurl = f"https://www.youtube.com/watch?v={vid}"
-                    vt = str(e.get("title") or f"Video #{i+1}")
-                    if vurl and vt not in ("[Private video]", "[Deleted video]"):
-                        arr.append({"id": vid or hashlib.md5(vurl.encode()).hexdigest()[:11], "url": vurl, "title": vt[:150], "channel": str(e.get("uploader") or pl_ch), "duration": int(e.get("duration") or 0), "playlist_title": pl_t})
-                if arr:
-                    return pl_t, pl_ch, arr
-            vid = str(d.get("id") or hashlib.md5(u.encode()).hexdigest()[:11])
-            return pl_t, pl_ch, [{"id": vid, "url": str(d.get("webpage_url") or u), "title": pl_t, "channel": pl_ch, "duration": int(d.get("duration") or 0), "playlist_title": ""}]
-        except Exception:
-            pass
-    m_v = re.search(r"(?:v=|youtu\.be/|/shorts/)([A-Za-z0-9_-]{11})", u)
-    return u[:80], "YouTube", ([{"id": m_v.group(1), "url": u, "title": u[:90], "channel": "YouTube", "duration": 0, "playlist_title": ""}] if m_v else [])
+            cmd2 = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--no-playlist", "-J", "--socket-timeout", "18", fb_single]
+            p2 = subprocess.run(cmd2, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=35)
+            parsed2 = _parse_yt_probe_json((p2.stdout or "").strip(), fb_single, 1)
+            if parsed2 and parsed2[2]:
+                return parsed2
+        except Exception as ex_fb:
+            log(f"[PROBE FALLBACK WARN] {str(ex_fb)[:80]}")
+
+    m_vid = re.search(r"(?:v=|youtu\.be/|/shorts/|/embed/)([A-Za-z0-9_\-]{11})", fb_single or u)
+    if m_vid and ("list=" not in probe_u.lower() or bool(fb_single)):
+        vid1 = m_vid.group(1)
+        clean_single = f"https://www.youtube.com/watch?v={vid1}"
+        return f"YouTube ({vid1})", "YouTube", [{"id": vid1, "url": clean_single, "title": f"YouTube Video ({vid1})", "channel": "YouTube", "duration": 0, "playlist_title": ""}]
+
+    return u[:80], "YouTube", []
 
 
 def upload_drive_resumable(local_path: str, fname: str) -> str:
@@ -1184,7 +1244,7 @@ def run_task(task: Dict[str, Any]) -> bool:
         set_hb(isBusy=True, activeTaskId=tid, phase=f"🔍 Đang quét danh sách: {url[:45]}...", pct=5, activeSlots=[], pendingPreview=[], recentResults=[])
         pl_title, pl_ch, entries = probe_entries(url, max_items=40)
     if not entries:
-        call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "Không quét được video nào", "errorMsg": "Link trống hoặc bị chặn", "pct": 100})
+        call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "Không quét được video nào (timeout/bị chặn)", "errorMsg": "Link trống, playlist bị chặn hoặc quét quá 55s — bấm Sửa để kiểm tra link", "pct": 0})
         return False
 
     total = len(entries)
@@ -1352,7 +1412,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v6.2 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v6.5 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
@@ -1360,9 +1420,17 @@ def main() -> None:
             cl = call_gas("claimNext", {"includeError": True} if LOCAL_EDGE_MODE else None)
             if cl.get("claimed") and cl.get("task"):
                 set_hb(isWarmStandby=False)
-                if run_task(cl["task"]):
-                    need_chain = True
-                    break
+                t_cur = cl["task"]
+                try:
+                    if run_task(t_cur):
+                        need_chain = True
+                        break
+                except Exception as ex_t:
+                    log(f"[TASK CRASH GUARD] {t_cur.get('id')}: {ex_t}")
+                    try:
+                        call_gas("updateTask", {"taskId": t_cur.get("id", ""), "status": "ERROR", "stage": "Lỗi ngoại lệ khi xử lý tác vụ", "errorMsg": str(ex_t)[:200], "pct": 0})
+                    except Exception:
+                        pass
                 continue
             if WARM_STANDBY_SEC > 0 and rem_sec() > 300:
                 until = time.time() + WARM_STANDBY_SEC
@@ -1372,8 +1440,16 @@ def main() -> None:
                     cl2 = call_gas("claimNext")
                     if cl2.get("claimed") and cl2.get("task"):
                         set_hb(isWarmStandby=False)
-                        if run_task(cl2["task"]):
-                            need_chain = True
+                        t_cur2 = cl2["task"]
+                        try:
+                            if run_task(t_cur2):
+                                need_chain = True
+                        except Exception as ex_t2:
+                            log(f"[TASK CRASH GUARD] {t_cur2.get('id')}: {ex_t2}")
+                            try:
+                                call_gas("updateTask", {"taskId": t_cur2.get("id", ""), "status": "ERROR", "stage": "Lỗi ngoại lệ khi xử lý tác vụ", "errorMsg": str(ex_t2)[:200], "pct": 0})
+                            except Exception:
+                                pass
                         got_new = True
                         break
                     time.sleep(5)
