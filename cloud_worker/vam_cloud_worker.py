@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v7.6 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v7.9 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -1119,6 +1119,12 @@ def find_missing_blocks(md_text: str) -> List[int]:
 
 def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, dom_lbl: str, dom_blocks: str, digest_md: str, desc_block: str, short_mode: bool) -> Tuple[str, str]:
     hdr = f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | KHÓA/PLAYLIST: {pl_title or "Video lẻ"} | THỜI LƯỢNG: {format_ts(dur_sec) if dur_sec else "N/A"} | LĨNH VỰC: {dom_lbl}'
+    fmt_strict = (
+        "LUẬT ĐỊNH DẠNG BẮT BUỘC (KHÔNG ĐƯỢC VI PHẠM): "
+        "(a) Mỗi hàng bảng Markdown BẮT BUỘC xuống dòng riêng (`\n`), tuyệt đối KHÔNG viết bảng trên 1 dòng; "
+        "(b) CẤM TUYỆT ĐỐI tự bịa URL giả/placeholder (như example.com, trello.com/b/xxxxxx, your-link) — chỉ ghi URL thật từ nguồn, không có link thì chỉ ghi tên công cụ; "
+        "(c) Khối code/prompt nhiều dòng đặt trong fenced block ```ngon_ngu ... ``` xuống dòng đàng hoàng."
+    )
     critique_5_lenses = (
         "RIÊNG PHẦN PHẢN BIỆN & GIỚI HẠN ẨN (tích hợp sâu vào Khối 8 hoặc mục Phản Biện chuyên sâu): "
         "BẮT BUỘC phân tích sắc bén qua ĐÚNG 5 LĂNG KÍNH (gắn nhãn rõ `[Nguồn @MM:SS]` vs `[Phản biện chuyên gia]`): "
@@ -1138,6 +1144,7 @@ def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, d
             "## KHỐI 3: TÀI NGUYÊN, CÔNG CỤ, CODE, LỆNH & LINK THẬT (kèm mốc [MM:SS], giữ nguyên URL thật từ nguồn/mô tả)",
             "## KHỐI 4: KẾ HOẠCH HÀNH ĐỘNG 3 BƯỚC ÁP DỤNG NGAY (cụ thể từng thao tác)",
             f"VÀ ĐỦ 6 KHỐI CHUYÊN NGÀNH TỪ `## KHỐI 5:` ĐẾN `## KHỐI 10:` THEO KHUNG: {dom_blocks}",
+            fmt_strict,
             critique_5_lenses,
             "CUỐI CÙNG, chèn đúng 1 khối JSON chuẩn:",
             '<VAM_META_JSON>{"densityScore": 8.5, "oneLiner": "1 câu kết luận sắc bén (<=160 ký tự, không có chữ KHỐI 1)", "tagsVi": ["Tag1", "Tag2", "Tag3", "Tag4"], "tagsEn": ["Tag1", "Tag2", "Tag3", "Tag4"]}</VAM_META_JSON>',
@@ -1151,6 +1158,7 @@ def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, d
         desc_block,
         "BẮT BUỘC ĐỦ ĐÚNG 3 TIÊU ĐỀ SAU (mỗi khối viết sâu 250–500 từ, dẫn mốc giờ [MM:SS]):",
         "## KHỐI 1: TÓM TẮT 30 GIÂY & MA TRẬN CHẤM ĐIỂM 4 TIÊU CHÍ — Chấm bảng 4 tiêu chí /10 (Độ thực chiến · Mật độ kiến thức mới · Độ sâu chuyên môn · Khả năng áp dụng 0đ/ngay) + Điểm tổng + Nêu rõ bài toán gốc, đối tượng nên xem & giá trị cốt lõi nhất.",
+        fmt_strict,
         "## KHỐI 3: KHO TÀI NGUYÊN, CÔNG CỤ, CODE, LỆNH & LINK ĐÃ BÓC — Liệt kê ĐẦY ĐỦ 100% công cụ, thư viện, repo, URL thật (ưu tiên lấy chuẩn từ Mô tả YouTube & Map), snippet code/prompt/câu lệnh/câu thoại nguyên văn kèm mốc [MM:SS] & công dụng (dùng bảng Markdown khi >= 3 công cụ).",
         "## KHỐI 4: KẾ HOẠCH HÀNH ĐỘNG TỪNG BƯỚC ÁP DỤNG NGAY — Chia lộ trình 3–5 bước thực thi cụ thể (Làm ngay trong 15 phút đầu -> Triển khai hoàn chỉnh -> Cách kiểm chứng kết quả), kèm mốc [MM:SS] tham chiếu.",
         "CUỐI CÙNG, chèn đúng 1 khối JSON chuẩn ở dòng cuối:",
@@ -1164,6 +1172,7 @@ def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, d
         f"KHUNG 6 KHỐI CHUYÊN NGÀNH BẮT BUỘC ({dom_lbl}): {dom_blocks}",
         "YÊU CẦU ĐỘ SÂU TUYỆT ĐỐI:",
         "- Mỗi khối từ KHỐI 5 đến KHỐI 10 viết sâu 250–450 từ, bám sát chứng cứ từ video (gắn mốc giờ [MM:SS]), trích nguyên văn Code/Prompt/Câu thoại/Bảng so sánh dùng được ngay (Copy-Ready), KHÔNG nói lý thuyết sáo rỗng.",
+        "- " + fmt_strict,
         "- " + critique_5_lenses,
         "- KHỐI 10 phải trình bày thực chiến, kèm tối thiểu 4 cặp `Hỏi -> Đáp ngắn -> Bẫy hay nhầm` chuẩn ôn tập Active Recall / Flashcard.",
         "\n=== BẢN PHÂN TÍCH PHÁP Y TỪNG MẺ 3 PHÚT (CHÚ Ý CÁC MỤC ⑤ DẤU VẾT PHẢN BIỆN) ===\n" + digest_md
@@ -1178,7 +1187,16 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
     try:
         on_stage("📥 Lấy phụ đề / tải audio")
         transcript = ""
-        if not is_tiktok(vurl) and len(vid) == 11:
+        if upgrade_rec_id and not save_mp4:
+            try:
+                on_stage("📂 Đọc bản bóc băng gốc 5TB")
+                tr_ld = call_gas("loadRecTranscript", {"recordId": upgrade_rec_id}, timeout=25)
+                if tr_ld.get("status") == "ok" and tr_ld.get("hasTranscript") and len(str(tr_ld.get("transcript") or "").split()) >= 80:
+                    transcript = str(tr_ld["transcript"])
+                    log(f"[UPGRADE FAST-REUSE] {vtitle[:38]}: dùng sẵn {len(transcript.split())} từ transcript trên Drive 5TB (0 tải lại YT)!")
+            except Exception as ex_tr:
+                log(f"[UPGRADE TRANSCRIPT WARN] {ex_tr}")
+        if not transcript and not is_tiktok(vurl) and len(vid) == 11:
             transcript = fetch_yt_transcript_fast(vid)
             if len(transcript.split()) < 30:
                 transcript = fetch_yt_innertube_captions(vid) or transcript
@@ -1473,7 +1491,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             "techTags": meta_ai.get("tags") if isinstance(meta_ai.get("tags"), list) else [],
             "tagsVi": meta_ai.get("tagsVi") if isinstance(meta_ai.get("tagsVi"), list) else [],
             "tagsEn": meta_ai.get("tagsEn") if isinstance(meta_ai.get("tagsEn"), list) else [],
-            "deep3m": True, "depthVer": "v3", "wordCount": word_cnt, "blocksComplete": blocks_done,
+            "deep3m": True, "depthVer": "v3.1", "wordCount": word_cnt, "blocksComplete": blocks_done,
             "upgradeRecordId": upgrade_rec_id,
             "modelUsed": mod_used, "reportMd": md_10, "transcript": transcript[:110000],
             "driveMediaUrl": drive_mp4_url, "channelId": channel_id,
@@ -1487,7 +1505,216 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
         shutil.rmtree(wdir, ignore_errors=True)
 
 
+
+def is_forum_url(u: str) -> bool:
+    return bool(re.search(r"voz\.vn/t/|tinhte\.vn/thread/|reddit\.com/r/[^/]+/comments/|xamvn\.", u or "", re.I))
+
+
+def fetch_forum_page_auto(page_url: str) -> Tuple[str, str]:
+    """Multi-Layer Forum Fetcher: Tang 1 curl_cffi Chrome TLS -> Tang 2 Jina Reader (vuot Cloudflare 0d!)."""
+    try:
+        from curl_cffi import requests as cf_req
+        r = cf_req.get(page_url, impersonate="chrome", timeout=22, headers={"Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
+        if r.status_code == 200 and len(r.text) > 1500 and "Just a moment..." not in r.text and "cf-browser-verification" not in r.text:
+            return "html", r.text
+    except Exception:
+        pass
+    try:
+        r2 = requests.get(page_url, timeout=18, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
+        if r2.status_code == 200 and len(r2.text) > 1500 and "Just a moment..." not in r2.text:
+            return "html", r2.text
+    except Exception:
+        pass
+    try:
+        rj = requests.get("https://r.jina.ai/" + page_url, timeout=35, headers={"Accept": "text/plain", "User-Agent": "VAM-Cloud-v7.9"})
+        if rj.status_code == 200 and len(rj.text) > 600 and "Just a moment" not in rj.text[:400]:
+            return "md", rj.text
+    except Exception:
+        pass
+    return "", ""
+
+
+def _strip_tags_clean(h: str) -> str:
+    s = re.sub(r"<blockquote[^>]*>[\s\S]*?</blockquote>", " ", h, flags=re.I)
+    s = re.sub(r"<script[^>]*>[\s\S]*?</script>|<style[^>]*>[\s\S]*?</style>", " ", s, flags=re.I)
+    s = re.sub(r"<br\s*/?>|</p>|</div>|</li>", "\n", s, flags=re.I)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = s.replace("&nbsp;", " ").replace("&amp;", "&").replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", '"').replace("&#39;", "'")
+    return re.sub(r"[ \t]+", " ", re.sub(r"\n{3,}", "\n\n", s)).strip()
+
+
+def parse_forum_page_content(mode: str, raw: str, page_num: int, op_name_ref: List[str]) -> Tuple[str, str, int, List[Dict[str, Any]]]:
+    title, box, max_pg = "", "", page_num
+    posts: List[Dict[str, Any]] = []
+    if mode == "html":
+        mt = re.search(r'<h1[^>]*class="[^"]*p-title-value[^"]*"[^>]*>([\s\S]*?)</h1>|<title>([\s\S]*?)</title>', raw, re.I)
+        if mt:
+            title = _strip_tags_clean(mt.group(1) or mt.group(2) or "").replace("| theNEXTvoz", "").strip()[:160]
+        bcs = re.findall(r'itemprop="name">([^<]{2,50})<', raw, re.I)
+        if bcs:
+            box = bcs[-1].strip()
+        for mp in re.finditer(r'/page-(\d+)', raw):
+            n = int(mp.group(1))
+            if n > max_pg and n <= 500:
+                max_pg = n
+        arts = re.findall(r'<article[^>]*class="[^"]*message--post[^"]*"[\s\S]*?</article>', raw, re.I)
+        for idx, art in enumerate(arts):
+            mpid = re.search(r'data-content="post-(\d+)"|id="js-post-(\d+)"', art, re.I)
+            pid = (mpid.group(1) or mpid.group(2)) if mpid else f"p{page_num}_{idx}"
+            mau = re.search(r'data-author="([^"]+)"', art, re.I)
+            author = (mau.group(1).strip() if mau else "Anon")
+            if not op_name_ref[0] and page_num == 1 and idx == 0:
+                op_name_ref[0] = author
+            is_op = bool(op_name_ref[0] and author.lower() == op_name_ref[0].lower())
+            mtm = re.search(r'datetime="([^"]+)"', art, re.I)
+            tm = mtm.group(1) if mtm else ""
+            mb = re.search(r'<div[^>]*class="[^"]*bbWrapper[^"]*"[^>]*>([\s\S]*?)</div>\s*<div[^>]*class="js-selectToQuote', art, re.I) or re.search(r'<div[^>]*class="[^"]*bbWrapper[^"]*"[^>]*>([\s\S]*?)</div>', art, re.I)
+            b_html = mb.group(1) if mb else art
+            links = [u.rstrip(".,;)") for u in re.findall(r'https?://[^\s\x22\x27<>]+', b_html) if not re.search(r'voz\.vn/(?:members|attachments|goto|styles|data)', u, re.I)][:6]
+            txt = _strip_tags_clean(b_html)[:2200]
+            if len(txt) < 6:
+                continue
+            wcnt = len(txt.split())
+            has_num = bool(re.search(r'\d+\s*(%|k|tr|triệu|usd|\$|vnd|gb|tb|token|tháng)', txt, re.I))
+            has_deb = bool(re.search(r'\b(nhưng|tuy nhiên|sai|cẩn thận|bị bóp|đắt|rẻ|phí tiền|không nên|khuyên|so sánh|test thực tế|lỗi|giới hạn|chặn)\b', txt, re.I))
+            tier, score = "JUNK", 0
+            if is_op:
+                tier, score = "S", 100 + (50 if page_num == 1 else 0)
+            elif links or (wcnt >= 40 and has_num) or wcnt >= 65:
+                tier, score = "A", 45 + len(links) * 8 + min(30, wcnt // 4)
+            elif wcnt >= 22 and (has_deb or has_num):
+                tier, score = "B", 26 + min(20, wcnt // 5)
+            posts.append({"postId": pid, "page": page_num, "author": author, "isOP": is_op, "time": tm, "reacts": 0, "text": txt, "links": links, "codes": [], "tier": tier, "score": score})
+    else:
+        mt = re.search(r'^Title:\s*(.+)$', raw, re.M)
+        if mt:
+            title = mt.group(1).replace("| theNEXTvoz", "").strip()[:160]
+        for mp in re.finditer(r'/page-(\d+)', raw):
+            n = int(mp.group(1))
+            if n > max_pg and n <= 500:
+                max_pg = n
+        chunks = re.split(r'(?m)(?=^#{1,4}\s+\[|^\*{2}[A-Za-z0-9_.\-]{2,30}\*{2}|\n\s*#\d+\s*\n)', raw)
+        for idx, ch in enumerate(chunks):
+            txt = re.sub(r'!\[[^\]]*\]\([^)]+\)', '', ch).strip()
+            txt = re.sub(r'\n{3,}', '\n\n', txt)[:2000]
+            if len(txt.split()) < 18:
+                continue
+            is_op = (page_num == 1 and idx <= 1)
+            links = [u.rstrip(".,;)") for u in re.findall(r'https?://[^\s\)\]\x22\x27<>]+', txt) if not re.search(r'voz\.vn/(?:members|attachments|goto|styles|data)', u, re.I)][:5]
+            posts.append({"postId": f"m{page_num}_{idx}", "page": page_num, "author": "OP" if is_op else f"Member#{idx+1}", "isOP": is_op, "time": "", "reacts": 0, "text": txt, "links": links, "codes": [], "tier": "S" if is_op else "A", "score": 100 if is_op else 40})
+    return title, box, max_pg, posts
+
+
+def run_forum_task(task: Dict[str, Any]) -> bool:
+    """Tu dong cao & mo xe Forum hang tram trang 1-Click xuyen dem (Checkpoint tung 8 trang + Map-Reduce!)."""
+    tid, url, dom = task["id"], task["url"], task.get("domainCode") or "VIBE_AI"
+    clean_u = re.sub(r"/page-\d+/?$", "", re.sub(r"[#?].*$", "", str(url or "").strip())).rstrip("/")
+    cp = task.get("checkpoint") if isinstance(task.get("checkpoint"), dict) else {}
+    last_done = int(cp.get("lastPageDone") or 0)
+    max_pages = int(cp.get("totalPages") or 0)
+    total_raw = int(cp.get("totalPosts") or 0)
+    title = str(cp.get("title") or task.get("title") or clean_u)[:150]
+    box_name = str(cp.get("box") or "")
+    op_ref = [str(cp.get("opAuthor") or "")]
+    gold_posts: List[Dict[str, Any]] = list(cp.get("goldPosts") or [])
+    seen_ids = {str(p.get("postId")) for p in gold_posts if isinstance(p, dict)}
+    need_chain = False
+
+    start_pg = last_done + 1
+    cap_pages = 120
+    pg = start_pg
+    while True:
+        if max_pages > 0 and pg > min(max_pages, cap_pages):
+            break
+        if rem_sec() < 420:
+            need_chain = True
+            break
+        p_url = clean_u if pg == 1 else f"{clean_u}/page-{pg}"
+        pct_now = min(70, int(5 + ((pg - 1) / max(1, min(max_pages or 10, cap_pages))) * 65))
+        set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=title[:110], phase=f"💬 Cào Forum trang {pg}/{max_pages or '?'} ({len(gold_posts)} bài vàng)...", pct=pct_now, doneItems=pg - 1, totalItems=max_pages or pg, activeSlots=[{"slot": 1, "idx": pg, "total": max_pages or pg, "title": f"{title[:42]} (Trang {pg})", "stage": "💬 Cào Forum"}])
+        mode, raw = fetch_forum_page_auto(p_url)
+        if not raw:
+            if pg == 1:
+                call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "🔒 Forum bị Cloudflare chặn IP Cloud", "errorMsg": "Cloudflare chặn IP máy ảo — chạy PC Edge 1-Click hoặc Bookmarklet ở B1 → 💬 Forum!", "pct": 0})
+                return False
+            break
+        t_pg, b_pg, mp_pg, ps = parse_forum_page_content(mode, raw, pg, op_ref)
+        if t_pg and (pg == 1 or title.startswith("http")):
+            title = t_pg
+        if b_pg and not box_name:
+            box_name = b_pg
+        if mp_pg > max_pages:
+            max_pages = mp_pg
+        total_raw += len(ps)
+        for p in ps:
+            if p["tier"] != "JUNK" and str(p["postId"]) not in seen_ids:
+                seen_ids.add(str(p["postId"]))
+                gold_posts.append(p)
+        last_done = pg
+        if pg % 8 == 0 or pg == 1:
+            cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldPosts": gold_posts[:450]})
+            call_gas("updateTask", {"taskId": tid, "status": "PROCESSING", "title": title, "stage": f"💬 Đã cào {last_done}/{max_pages} trang ({len(gold_posts)} bài vàng)", "pct": pct_now, "doneItems": last_done, "totalItems": max_pages, "checkpoint": cp})
+        if max_pages == 0 or pg >= min(max_pages, cap_pages):
+            break
+        pg += 1
+        time.sleep(random.uniform(0.9, 1.5))
+
+    if need_chain:
+        cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldPosts": gold_posts[:500]})
+        call_gas("updateTask", {"taskId": tid, "status": "PARTIAL", "title": title, "stage": f"⏳ Lưu Checkpoint Forum trang {last_done}/{max_pages} — nối phiên tự động...", "pct": min(70, int((last_done / max(1, max_pages)) * 70)), "doneItems": last_done, "totalItems": max_pages, "checkpoint": cp})
+        return True
+
+    gold_posts.sort(key=lambda x: (int(x.get("page") or 1), -int(x.get("score") or 0)))
+    buckets, cur_b, ps0, pe0 = [], [], 1, 1
+    for gp in gold_posts[:450]:
+        pno = int(gp.get("page") or 1)
+        if not cur_b:
+            ps0, pe0 = pno, pno
+        if (pno - ps0 >= 15 or len(cur_b) >= 35) and len(cur_b) >= 6:
+            buckets.append((f"Trang {ps0}–{pe0}", cur_b))
+            cur_b, ps0, pe0 = [gp], pno, pno
+        else:
+            cur_b.append(gp)
+            pe0 = max(pe0, pno)
+    if cur_b:
+        buckets.append((f"Trang {ps0}–{pe0}", cur_b))
+
+    chunks_out: List[Dict[str, Any]] = []
+    for bi, (rlbl, bposts) in enumerate(buckets, 1):
+        set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=title[:110], phase=f"🔬 Map Forum ({bi}/{len(buckets)}): {rlbl}...", pct=70 + int((bi / max(1, len(buckets))) * 18))
+        blob = "\n".join(f"[Trang {p.get('page')} · #{p.get('postId')} @{p.get('author')}{' (OP)' if p.get('isOP') else ''}]: {str(p.get('text') or '')[:480]}" for p in bposts)
+        pr_c = f'Phân tích chặng {rlbl} của thớt Forum "{title}". Trả về DUY NHẤT 1 JSON hợp lệ:\n{{"pages":"{rlbl}","summary":"2-3 câu diễn biến chính","keyShift":"Thay đổi quan điểm (nếu có)","pros":[{{"point":"...","cite":"Trang X · #id @Author"}}],"cons":[{{"point":"...","cite":"Trang X · #id @Author"}}],"resources":["..."]}}\n\n{blob[:22000]}'
+        ok_c, txt_c, _ = call_gemini_smart([{"text": pr_c}], kind="DEEP", max_tokens=4096, prefer_groq=bool(LIVE_GROQ_KEYS))
+        if ok_c:
+            m_j = re.search(r"\{[\s\S]*\}", txt_c)
+            try:
+                chunks_out.append(json.loads(m_j.group(0)) if m_j else {"pages": rlbl, "summary": txt_c[:400], "pros": [], "cons": []})
+            except Exception:
+                chunks_out.append({"pages": rlbl, "summary": txt_c[:400], "pros": [], "cons": []})
+
+    set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=title[:110], phase="⚖️ Reduce Phán Quyết, Tranh Luận 2 Chiều & 10 Khối Forum...", pct=92)
+    op_post = next((p for p in gold_posts if p.get("isOP") and int(p.get("page") or 1) == 1), gold_posts[0] if gold_posts else None)
+    pr_syn = f'Tổng hợp toàn bộ thớt Forum "{title}" ({max_pages} trang, {total_raw} bài) thành DUY NHẤT 1 JSON tiếng Việt có dấu (bảng Markdown phải xuống dòng mỗi hàng, CẤM bịa URL placeholder):\n{{"consensus":{{"verdict":"Kết luận 1 câu sắc bén","proPct":65,"conPct":35,"score":8.5,"summary":"3-4 câu tổng cục","actionNow":"Lời khuyên thực dụng ngay"}},"debate":{{"pros":[{{"point":"...","cite":"Trang X · #id"}}],"cons":[{{"point":"...","cite":"Trang X · #id"}}],"hiddenLimits":["Chi phí ẩn / Rủi ro 1","Giới hạn ẩn 2","Khi nào KHÔNG làm theo"]}},"timeline":[{{"pages":"Trang 1–15","summary":"...","keyShift":"..."}}],"tags":["Tag1","Tag2","Tag3","Tag4"],"blocks10Md":"Bài Markdown đủ ## KHỐI 1 đến ## KHỐI 10"}}\n\n=== BÀI OP ===\n{str((op_post or {}).get("text") or "")[:3000]}\n\n=== CÁC CHẶNG ===\n{json.dumps(chunks_out, ensure_ascii=False)[:24000]}'
+    ok_s, txt_s, _ = call_gemini_smart([{"text": pr_syn}], kind="DEEP", max_tokens=8192, prefer_groq=(len(LIVE_KEYS) == 0), prefer_strong=True)
+    syn_obj: Dict[str, Any] = {}
+    if ok_s:
+        m_sj = re.search(r"\{[\s\S]*\}", txt_s)
+        try:
+            syn_obj = json.loads(m_sj.group(0)) if m_sj else {}
+        except Exception:
+            syn_obj = {"consensus": {"verdict": title, "proPct": 50, "conPct": 50, "score": 8, "summary": txt_s[:300]}, "blocks10Md": txt_s}
+
+    site_lbl = "VOZ" if "voz.vn" in clean_u.lower() else ("TinhTe" if "tinhte.vn" in clean_u.lower() else urlparse(clean_u).netloc)
+    forum_payload = {"site": site_lbl, "box": box_name, "title": title, "threadUrl": clean_u, "totalPages": max_pages or 1, "lastPageDone": last_done, "totalPosts": total_raw, "opAuthor": op_ref[0], "opPost": op_post, "goldPosts": gold_posts[:450], "chunks": chunks_out, "synthesis": syn_obj or None}
+    sv = call_gas("pushForum", {"forumData": forum_payload, "domainCode": dom}, timeout=75)
+    rid = str(sv.get("recordId") or "")
+    call_gas("updateTask", {"taskId": tid, "status": "DONE" if rid else "ERROR", "title": title, "stage": f"✅ Xong Forum {last_done}/{max_pages} trang ({len(gold_posts)} bài vàng)" if rid else "Lỗi lưu Forum", "pct": 100 if rid else 0, "doneItems": last_done, "totalItems": max_pages or 1, "resultRecId": rid, "errorMsg": "" if rid else str(sv.get("message") or "")})
+    return False
+
+
 def run_task(task: Dict[str, Any]) -> bool:
+    if str(task.get("platform") or "") == "FORUM_THREAD" or is_forum_url(str(task.get("url") or "")):
+        return run_forum_task(task)
     tid, url, dom, save_mp4, ch_id = task["id"], task["url"], task.get("domainCode") or "VIBE_AI", bool(task.get("saveMp4")), task.get("channelId") or ""
     cp = task.get("checkpoint") if isinstance(task.get("checkpoint"), dict) else {}
     done_ids = set(cp.get("doneIds") or [])
@@ -1594,7 +1821,7 @@ def run_task(task: Dict[str, Any]) -> bool:
                         active_map[slot_id]["stage"] = st_txt
                     sync_board(False)
 
-            st_res, rec_id, info = process_one_video(entry, dom, save_mp4, ch_id, on_stage, slot_id=slot_id, ep_idx=idx, pl_title=(pl_title if total > 1 else ""), upgrade_rec_id=str(entry.get("recId") or (cp.get("upgradeRecordId") if total == 1 else "") or ""), task_id=tid)
+            st_res, rec_id, info = process_one_video(entry, str(entry.get("domainCode") or dom), save_mp4, ch_id, on_stage, slot_id=slot_id, ep_idx=int(entry.get("episodeIdx") or idx), pl_title=(str(entry.get("playlistTitle") or "") if up_list else (pl_title if total > 1 else "")), upgrade_rec_id=str(entry.get("recId") or (cp.get("upgradeRecordId") if total == 1 else "") or ""), task_id=tid)
             with TASK_LOCK:
                 active_map.pop(slot_id, None)
                 if st_res == "OK":
@@ -1721,7 +1948,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v7.6 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v7.9 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
