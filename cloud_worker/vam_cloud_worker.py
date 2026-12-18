@@ -1762,6 +1762,9 @@ def run_task(task: Dict[str, Any]) -> bool:
     if str(task.get("platform") or "") == "PDF_BOOK":
         from vam_book_engine.book_pipeline import run_pdf_book_task
         return run_pdf_book_task(task, call_gas, set_hb, log, rem_sec, call_gemini_smart, DOMAINS_CFG)
+    if str(task.get("platform") or "") == "PDF_BOOK_DIGEST":
+        from vam_book_engine.book_pipeline import run_pdf_book_digest_only_task
+        return run_pdf_book_digest_only_task(task, call_gas, set_hb, log, rem_sec, call_gemini_smart)
     if str(task.get("platform") or "") == "FORUM_THREAD" or is_forum_url(str(task.get("url") or "")):
         return run_forum_task(task)
     tid, url, dom, save_mp4, ch_id = task["id"], task["url"], task.get("domainCode") or "VIBE_AI", bool(task.get("saveMp4")), task.get("channelId") or ""
@@ -2001,7 +2004,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v8.5.0 BOOK FULL ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v8.6.0 BOOK DEEP DIGEST ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:

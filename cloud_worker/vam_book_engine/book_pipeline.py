@@ -14,6 +14,10 @@ from typing import Any, Callable, Dict, List, Tuple
 import requests
 from PIL import Image
 
+from .deep_digest import (
+    build_digest_word_plain_text,
+    run_book_deep_digest,
+)
 from .groq_editor import (
     build_notebooklm_pack,
     build_word_plain_text,
@@ -425,12 +429,6 @@ def run_pdf_book_task(
         chapters = segment_into_chapters(all_pages, toc_list, title)
         total_words = sum(int(c.get("wordCount") or 0) for c in chapters)
 
-        set_hb(isBusy=True, activeTaskId=tid, phase="🧠 Groq đang tổng hợp 10 Khối Đa Ngành + Bản Word + NotebookLM...", pct=93)
-        summary_10b, sum_meta = generate_10_blocks_book_summary(title, book_mode, chapters, domains_cfg, call_gemini_smart, log)
-        word_plain = build_word_plain_text(title, chapters)
-        nlm_pack = build_notebooklm_pack(title, book_mode, chapters, summary_10b)
-        html_files, html_meta = build_book_html_bundle(title, book_mode, phys_pages, chapters, fig_url_map)
-
         master_obj = {
             "schemaVer": 1, "translateReady": True, "sourceLang": "vi",
             "title": title, "bookMode": book_mode, "totalPages": phys_pages,
@@ -438,8 +436,46 @@ def run_pdf_book_task(
             "figUrlMap": fig_url_map, "chapters": chapters,
         }
 
-        set_hb(isBusy=True, activeTaskId=tid, phase="☁️ Đang lưu 4 thành phẩm sách lên Kho Drive 5TB...", pct=96)
-        r_m = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_MASTER.json", "content": json.dumps(master_obj, ensure_ascii=False)}, timeout=65)
+        master_fid = str(cp.get("masterFileId") or "")
+        master_url = str(cp.get("masterUrl") or "")
+        if not master_fid:
+            r_m = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_MASTER.json", "content": json.dumps(master_obj, ensure_ascii=False)}, timeout=65)
+            master_fid = str(r_m.get("fileId") or "")
+            master_url = str(r_m.get("fileUrl") or "")
+            cp["masterFileId"] = master_fid
+            cp["masterUrl"] = master_url
+
+        # AUTO DEEP DIGEST (3-5 PAGES ZERO-OMISSION + VERBATIM QUOTES) FOR EVERY NEW BOOK!
+        set_hb(isBusy=True, activeTaskId=tid, phase="🔬 Đang bóc sâu xuyên sách (3–5 trang/mẻ + trích dẫn nguyên văn)...", pct=89)
+        digest_obj, dg_need_chain = run_book_deep_digest(
+            master_obj, vault_rel, tid, cp, call_gas, set_hb, log, rem_sec, call_gemini_smart, is_standalone=False
+        )
+        if dg_need_chain or digest_obj is None:
+            return True
+
+        dg_stats = digest_obj.get("stats") or {}
+        digest_word_txt = build_digest_word_plain_text(title, digest_obj)
+
+        dg_chapters_for_10b = [
+            {
+                "idx": c["chapterIdx"], "title": c["chapterTitle"],
+                "startPage": (c["windows"][0]["startPage"] if c.get("windows") else 1),
+                "endPage": (c["windows"][-1]["endPage"] if c.get("windows") else 1),
+                "wordCount": sum(int(w.get("digestWords") or 0) for w in (c.get("windows") or [])),
+                "markdown": "\n\n".join(str(w.get("digestMd") or "") for w in (c.get("windows") or [])),
+            }
+            for c in (digest_obj.get("chapters") or [])
+        ] or chapters
+
+        set_hb(isBusy=True, activeTaskId=tid, phase="🧠 Groq đang tổng hợp 10 Khối Đa Ngành + Bản Word + NotebookLM...", pct=95)
+        summary_10b, sum_meta = generate_10_blocks_book_summary(title, book_mode, dg_chapters_for_10b, domains_cfg, call_gemini_smart, log)
+        word_plain = build_word_plain_text(title, chapters)
+        nlm_pack = build_notebooklm_pack(title, book_mode, chapters, summary_10b)
+        html_files, html_meta = build_book_html_bundle(title, book_mode, phys_pages, chapters, fig_url_map)
+
+        set_hb(isBusy=True, activeTaskId=tid, phase="☁️ Đang lưu 5 thành phẩm sách + Bản Bóc Sâu 3–5 Tr lên Kho 5TB...", pct=97)
+        r_dg = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_DEEP_DIGEST.json", "content": json.dumps(digest_obj, ensure_ascii=False)}, timeout=65)
+        r_dw = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_DEEP_DIGEST_WORD.txt", "content": digest_word_txt}, timeout=65)
         r_w = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "WORD_PLAIN_CLEAN.txt", "content": word_plain}, timeout=65)
         r_n = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "NOTEBOOKLM_PACK.md", "content": nlm_pack}, timeout=65)
 
@@ -456,7 +492,12 @@ def run_pdf_book_task(
             for c in chapters
         ]
         artifacts = {
-            "masterFileId": str(r_m.get("fileId") or ""), "masterUrl": str(r_m.get("fileUrl") or ""),
+            "masterFileId": master_fid, "masterUrl": master_url,
+            "digestFileId": str(r_dg.get("fileId") or ""), "digestUrl": str(r_dg.get("fileUrl") or ""),
+            "digestWordFileId": str(r_dw.get("fileId") or ""), "digestWordUrl": str(r_dw.get("fileUrl") or ""),
+            "digestWindowCount": int(dg_stats.get("totalWindows") or 0),
+            "digestQuoteCount": int(dg_stats.get("totalQuotes") or 0),
+            "digestWords": int(dg_stats.get("digestWords") or 0),
             "wordFileId": str(r_w.get("fileId") or ""), "wordUrl": str(r_w.get("fileUrl") or ""),
             "nlmFileId": str(r_n.get("fileId") or ""), "nlmUrl": str(r_n.get("fileUrl") or ""),
             "htmlFileId": html_index_id, "htmlUrl": html_index_url,
@@ -480,7 +521,7 @@ def run_pdf_book_task(
             "currentPhase": "DONE_100", "doneBatches": tot_batches, "donePages": phys_pages,
             "resultRecId": rec_id, "translateReady": True, "artifacts": artifacts,
         })
-        fin_stage = f"✅ HOÀN TẤT 100%: {phys_pages} tr · {len(chapters)} chương · {total_words:,} từ · Đủ 4 thành phẩm trong B3!"
+        fin_stage = f"✅ HOÀN TẤT 100%: {phys_pages} tr · {len(chapters)} ch · 🔬 {dg_stats.get('totalWindows', 0)} mẻ bóc sâu · 💬 {dg_stats.get('totalQuotes', 0)} trích dẫn gốc!"
         call_gas("bookSaveCheckpoint", {
             "taskId": tid, "vaultRelPath": vault_rel, "stateObj": cp,
             "status": "DONE", "stage": fin_stage, "pct": 100, "resultRecId": rec_id, "errorMsg": "",
@@ -515,3 +556,94 @@ def run_pdf_book_task(
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
         gc.collect()
+
+
+def run_pdf_book_digest_only_task(
+    task: Dict[str, Any],
+    call_gas: Callable[..., Dict[str, Any]],
+    set_hb: Callable[..., None],
+    log: Callable[[str], None],
+    rem_sec: Callable[[], float],
+    call_gemini_smart: Callable[..., Tuple[bool, str, str]],
+) -> bool:
+    """Run 3-5 Page Deep Digest on an ALREADY digitized book via BOOK_MASTER.json (ZERO re-OCR!)."""
+    tid = str(task.get("id") or "")
+    title = str(task.get("title") or "Bóc Sâu Sách").replace("🔬 ", "").replace("📚 ", "").strip()
+    cp = task.get("checkpoint") if isinstance(task.get("checkpoint"), dict) else {}
+    rec_id = str(cp.get("recordId") or "").strip()
+    master_fid = str(cp.get("masterFileId") or "").strip()
+    vault_rel = str(cp.get("vaultRelPath") or f"97_VAM_BOOK_VAULT/DIGEST_{rec_id or tid}").strip()
+
+    if not master_fid or not rec_id:
+        call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "Thiếu masterFileId hoặc recordId!", "errorMsg": "Khong tim thay BOOK_MASTER.json tren Drive 5TB.", "pct": 0})
+        return False
+
+    if cp.get("stateFileId"):
+        try:
+            ld = call_gas("bookLoadState", {"stateFileId": cp["stateFileId"]}, timeout=35)
+            if ld.get("status") == "ok" and ld.get("found") and isinstance(ld.get("state"), dict):
+                cp = dict(cp, **ld["state"])
+        except Exception:
+            pass
+
+    try:
+        set_hb(isBusy=True, activeTaskId=tid, phase=f"📥 Đang tải BOOK_MASTER.json từ 5TB (0 OCR lại): {title[:36]}...", pct=3)
+        rd = call_gas("bookReadFile", {"fileId": master_fid}, timeout=55)
+        if rd.get("status") != "ok" or not rd.get("content"):
+            raise RuntimeError("Khong doc duoc BOOK_MASTER.json tu Drive 5TB!")
+        master_obj = json.loads(rd["content"])
+
+        digest_obj, need_chain = run_book_deep_digest(
+            master_obj, vault_rel, tid, cp, call_gas, set_hb, log, rem_sec, call_gemini_smart, is_standalone=True
+        )
+        if need_chain or digest_obj is None:
+            return True
+
+        dg_stats = digest_obj.get("stats") or {}
+        digest_word_txt = build_digest_word_plain_text(str(master_obj.get("title") or title), digest_obj)
+
+        set_hb(isBusy=True, activeTaskId=tid, phase="☁️ Đang lưu BOOK_DEEP_DIGEST + Bản Word lên Kho 5TB...", pct=96)
+        r_dg = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_DEEP_DIGEST.json", "content": json.dumps(digest_obj, ensure_ascii=False)}, timeout=65)
+        r_dw = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_DEEP_DIGEST_WORD.txt", "content": digest_word_txt}, timeout=65)
+
+        dg_patch = {
+            "digestFileId": str(r_dg.get("fileId") or ""), "digestUrl": str(r_dg.get("fileUrl") or ""),
+            "digestWordFileId": str(r_dw.get("fileId") or ""), "digestWordUrl": str(r_dw.get("fileUrl") or ""),
+            "digestWindowCount": int(dg_stats.get("totalWindows") or 0),
+            "digestQuoteCount": int(dg_stats.get("totalQuotes") or 0),
+            "digestWords": int(dg_stats.get("digestWords") or 0),
+        }
+        set_hb(isBusy=True, activeTaskId=tid, phase="🗄️ Đang gắn Tab Bóc Sâu 3–5 Tr vào hồ sơ B3...", pct=99)
+        ps = call_gas("bookPushDigest", {"recordId": rec_id, "digestPatch": dg_patch}, timeout=45)
+        if ps.get("status") != "ok":
+            raise RuntimeError("Loi gan Ban Boc Sau vao B3: " + str(ps.get("message") or ""))
+
+        tot_w = int(dg_stats.get("totalWindows") or 0)
+        cp.update({"currentPhase": "DONE_100", "doneBatches": tot_w, "totalBatches": tot_w, "resultRecId": rec_id, "digestPatch": dg_patch})
+        fin_stage = f"✅ HOÀN TẤT BÓC SÂU 3–5 TR: {tot_w} mẻ · 💬 {dg_stats.get('totalQuotes', 0)} trích dẫn nguyên văn · ~{dg_stats.get('digestWords', 0):,} từ!"
+        call_gas("bookSaveCheckpoint", {
+            "taskId": tid, "vaultRelPath": vault_rel, "stateObj": cp,
+            "status": "DONE", "stage": fin_stage, "pct": 100, "resultRecId": rec_id, "errorMsg": "",
+        }, timeout=55)
+        log(f"[BOOK DIGEST DONE] {title} -> recId={rec_id} ({tot_w} windows, {dg_stats.get('totalQuotes', 0)} quotes)")
+        return False
+    except QuotaExhaustedError as qe:
+        log(f"[BOOK DIGEST PAUSED_QUOTA] {tid}: {qe}")
+        cp["currentPhase"] = "PAUSED_QUOTA"
+        try:
+            call_gas("bookSaveCheckpoint", {
+                "taskId": tid, "vaultRelPath": vault_rel, "stateObj": cp, "status": "PAUSED_QUOTA",
+                "stage": f"🌙 Hết hạn mức AI tại mẻ {cp.get('digestDone', 0)}/{cp.get('digestTotal', 0)} — Ngủ đông, tự chạy tiếp sau 5h!",
+                "pct": int(int(cp.get("digestDone") or 0) * 95 / max(1, int(cp.get("digestTotal") or 1))),
+                "errorMsg": str(qe)[:200],
+            }, timeout=55)
+        except Exception:
+            pass
+        return False
+    except Exception as ex:
+        log(f"[BOOK DIGEST ERR] {tid}: {ex}")
+        try:
+            call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "❌ Lỗi Bóc Sâu 3–5 Tr (giữ nguyên CP)", "errorMsg": str(ex)[:220]}, timeout=35)
+        except Exception:
+            pass
+        return False
