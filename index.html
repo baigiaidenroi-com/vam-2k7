@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v9.8.0 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v9.8.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -2101,12 +2101,43 @@ body { padding-top: var(--vam-top-h) !important; }
   .step-hero-sub { display: none !important; }
 }
 
+/* === v9.8.1 FIX: ZERO TOP OVERLAP + 6-TAB SINGLE ROW PC + BOOK BATCH VISUAL DASHBOARD === */
+#vamNightBar { display: none !important; }
+.cln-mini { position: relative !important; top: auto !important; z-index: 20 !important; margin-bottom: 6px !important; }
+@media (min-width: 920px) {
+  .mf-top-tabs { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 6px !important; margin-bottom: 10px !important; }
+  .mf-tab { padding: 8px 6px !important; font-size: 12px !important; white-space: nowrap !important; }
+}
+.bk-stat-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 7px 0 6px;
+}
+@media (max-width: 680px) { .bk-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; } }
+.bk-stat-box {
+  padding: 6px 8px; border-radius: 8px; background: var(--surface-alt, #f8fafc);
+  border: 1px solid var(--border); display: flex; flex-direction: column; gap: 1px;
+}
+.bk-stat-box small { font-size: 10px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+.bk-stat-box b { font-size: 13px; font-weight: 900; color: var(--ink); }
+.bk-stat-box.is-now { background: #eff6ff; border-color: #60a5fa; }
+.bk-stat-box.is-now b { color: #1d4ed8; }
+.bk-stat-box.is-done { background: #f0fdf4; border-color: #86efac; }
+.bk-stat-box.is-done b { color: #15803d; }
+.bk-stat-box.is-rem { background: #fffbeb; border-color: #fcd34d; }
+.bk-stat-box.is-rem b { color: #b45309; }
+body.dark .bk-stat-box.is-now { background: #1e3a8a; border-color: #3b82f6; }
+body.dark .bk-stat-box.is-now b { color: #bfdbfe; }
+body.dark .bk-stat-box.is-done { background: #064e3b; border-color: #10b981; }
+body.dark .bk-stat-box.is-done b { color: #a7f3d0; }
+body.dark .bk-stat-box.is-rem { background: #451a03; border-color: #d97706; }
+body.dark .bk-stat-box.is-rem b { color: #fde68a; }
+.bk-batch-grid.is-all { max-height: 150px; overflow-y: auto; padding: 4px 2px; }
+
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v9.8.0</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="open3LanePopup" title="Xem & điều khiển Đa Nhiệm 3 Làn LIVE (Video · Sách PDF · Forum)"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 <span class="step-long">TRANG CHỦ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1<span class="step-long">: THU HOẠCH</span></button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2<span class="step-long">: MỔ XẺ &amp; AI</span></button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3<span class="step-long">: KHO HỒ SƠ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4<span class="step-long">: Ý TƯỞNG</span></button></nav><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v9.8.1</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="open3LanePopup" title="Xem & điều khiển Đa Nhiệm 3 Làn LIVE (Video · Sách PDF · Forum)"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 <span class="step-long">TRANG CHỦ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1<span class="step-long">: THU HOẠCH</span></button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2<span class="step-long">: MỔ XẺ &amp; AI</span></button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3<span class="step-long">: KHO HỒ SƠ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4<span class="step-long">: Ý TƯỞNG</span></button></nav><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
 <nav class="bottom-nav"><button class="bnav-item act-home" data-act="goTab" data-val="home"><span style="font-size:18px;">🏠</span><span>Trang Chủ</span></button><button class="bnav-item" data-act="goTab" data-val="step1"><span style="font-size:18px;">📥</span><span>B1 Thu</span></button><button class="bnav-item" data-act="goTab" data-val="step2"><span style="font-size:18px;">🔬</span><span>B2 Mổ AI</span></button><button class="bnav-item" data-act="goTab" data-val="step3"><span style="font-size:18px;">🗄️</span><span>B3 Kho</span></button><button class="bnav-item" data-act="goTab" data-val="step4"><span style="font-size:18px;">🧱</span><span>B4 Ý Tưởng</span></button></nav>
@@ -2121,8 +2152,8 @@ body { padding-top: var(--vam-top-h) !important; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261218-VAM-V9.8.0',
-  VERSION: 'v9.8.0',
+  BUILD_ID: 'BLD-20261218-VAM-V9.8.1',
+  VERSION: 'v9.8.1',
   RELEASE_DATE: '18/12/2026',
   PHASE_LABEL: 'v9.8.0 CLEAN STUDIO FINAL — Topbar 1 Hàng Cố Định + Mobile Thin + Forum B2 Riêng + Up PDF Không Khóa + Cầu Nối Shortcut .lnk',
   WHATS_NEW: [
@@ -11951,6 +11982,179 @@ function extractLegacyRightPanelHtml_(w, recId, hasCritiqueCmd, chIdx, busyWinKe
 
 
 // =========================================================================
+// FILE: vam_book_pc_tool.js | VAM CLOUD PRO v9.8.1 (PC SHORTCUT .BAT BUILDER)
+// MO TA: Tao & tai ngay 1 tep Windows .BAT tu chay (PowerShell co san tren
+//        Win 10/11, 0 can Python, tu gan san VAM_GAS_EXEC_URL):
+//        - Ho tro DereferenceLinks=$false -> CHON 100+ FILE SHORTCUT (.lnk)
+//          CUNG LUC hoac keo tha CA THU MUC -> giai ma PDF goc -> bom 5 TB!
+// =========================================================================
+
+function buildWindowsShortcutBatContent_(gasUrl, bookMode, batchSize) {
+  var u = String(gasUrl || '').trim();
+  var bm = String(bookMode || 'EDU_LANG').trim();
+  var bs = parseInt(batchSize, 10) || 15;
+  var lines = [
+    '@echo off',
+    'title VAM Cloud Pro v9.8.1 - UP 100 SHORTCUT (.LNK) & PDF LEN KHO 5 TB',
+    'powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=(Get-Content -LiteralPath \'%~f0\' -Raw -Encoding UTF8) -split \'#__VAM_PS_BODY__\',2; [IO.File]::WriteAllText(\'%TEMP%\\vam_up_lnk_v98.ps1\', $c[1], [Text.UTF8Encoding]::new($true))"',
+    'powershell -NoProfile -ExecutionPolicy Bypass -STA -File "%TEMP%\\vam_up_lnk_v98.ps1" %*',
+    'echo.',
+    'pause',
+    'exit /b 0',
+    '#__VAM_PS_BODY__',
+    '[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12',
+    'Add-Type -AssemblyName System.Windows.Forms',
+    'Add-Type -AssemblyName System.Net.Http',
+    '$ErrorActionPreference = "Stop"',
+    '$GasUrl = "' + u.replace(/"/g, '') + '"',
+    '$DefaultMode = "' + bm + '"',
+    '$DefaultBatch = ' + bs,
+    'Write-Host "=======================================================================" -ForegroundColor Cyan',
+    'Write-Host "  VAM CLOUD PRO v9.8.1 - UP HANG LOAT SHORTCUT (.LNK) & PDF LEN 5 TB" -ForegroundColor Yellow',
+    'Write-Host "  (Giai ma 100% file Shortcut .lnk sang PDF goc - 0 can cai Python!)" -ForegroundColor Gray',
+    'Write-Host "=======================================================================" -ForegroundColor Cyan',
+    'if (-not $GasUrl -or ($GasUrl -notmatch "script\\.google\\.com")) {',
+    '  $GasUrl = Read-Host "Dan Link Web App (/exec) cua VAM CHINH"',
+    '}',
+    '$rawInputs = @()',
+    'if ($args.Count -gt 0) { $rawInputs = @($args) }',
+    'else {',
+    '  Write-Host ""',
+    '  Write-Host "  [1] Mo cua so chon NHIEU file Shortcut (.lnk) hoac .PDF cung luc (MAC DINH)"',
+    '  Write-Host "  [2] Mo cua so chon CA THU MUC chua Shortcut / PDF (quet sau 3 cap)"',
+    '  $ch = Read-Host "Chon [1/2] (Enter = 1)"',
+    '  if ($ch -eq "2") {',
+    '    $fb = New-Object System.Windows.Forms.FolderBrowserDialog',
+    '    $fb.Description = "Chon thu muc chua cac Shortcut (.lnk) hoac sach PDF"',
+    '    if ($fb.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $rawInputs = @($fb.SelectedPath) }',
+    '  } else {',
+    '    $dlg = New-Object System.Windows.Forms.OpenFileDialog',
+    '    $dlg.Title = "Chon 1 hoac NHIEU file Shortcut (.lnk) / Sach PDF"',
+    '    $dlg.Filter = "Shortcut & PDF (*.lnk;*.pdf)|*.lnk;*.pdf|Tat ca (*.*)|*.*"',
+    '    $dlg.Multiselect = $true',
+    '    $dlg.DereferenceLinks = $false',
+    '    if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $rawInputs = @($dlg.FileNames) }',
+    '  }',
+    '}',
+    'if ($rawInputs.Count -eq 0) { Write-Host "[THONG BAO] Ban chua chon file/thu muc nao."; exit 0 }',
+    '$ws = New-Object -ComObject WScript.Shell',
+    '$seen = @{}; $pdfs = New-Object System.Collections.ArrayList; $skipped = New-Object System.Collections.ArrayList',
+    'function Test-IsRealPdf([string]$fp) {',
+    '  try {',
+    '    if (-not (Test-Path -LiteralPath $fp -PathType Leaf)) { return $false }',
+    '    $fi = Get-Item -LiteralPath $fp',
+    '    if ($fi.Length -lt 64) { return $false }',
+    '    $fs = [IO.File]::OpenRead($fp); $b = New-Object byte[] 5; [void]$fs.Read($b, 0, 5); $fs.Close()',
+    '    return ([Text.Encoding]::ASCII.GetString($b) -eq "%PDF-")',
+    '  } catch { return $false }',
+    '}',
+    'function Add-TargetPath([string]$p, [int]$depth, [string]$srcTag) {',
+    '  if (-not $p -or $depth -gt 3) { return }',
+    '  if (Test-Path -LiteralPath $p -PathType Container) {',
+    '    Get-ChildItem -LiteralPath $p -Force -ErrorAction SilentlyContinue | ForEach-Object {',
+    '      if ($_.PSIsContainer) { Add-TargetPath $_.FullName ($depth + 1) $srcTag }',
+    '      elseif ($_.Extension -match "^\\.(lnk|pdf)$") { Add-TargetPath $_.FullName $depth $srcTag }',
+    '    }',
+    '    return',
+    '  }',
+    '  if (-not (Test-Path -LiteralPath $p -PathType Leaf)) { [void]$skipped.Add("Khong thay: $p"); return }',
+    '  $ext = [IO.Path]::GetExtension($p).ToLowerInvariant()',
+    '  if ($ext -eq ".lnk") {',
+    '    try {',
+    '      $tgt = $ws.CreateShortcut($p).TargetPath',
+    '      if (-not $tgt -or -not (Test-Path -LiteralPath $tgt)) { [void]$skipped.Add("Shortcut hong: $([IO.Path]::GetFileName($p))"); return }',
+    '      Add-TargetPath $tgt ($depth + 1) "Shortcut"',
+    '    } catch { [void]$skipped.Add("Loi giai ma: $([IO.Path]::GetFileName($p))") }',
+    '    return',
+    '  }',
+    '  if ($ext -ne ".pdf") { return }',
+    '  $key = $p.ToLowerInvariant()',
+    '  if ($seen.ContainsKey($key)) { return }',
+    '  if (-not (Test-IsRealPdf $p)) { [void]$skipped.Add("Khong phai PDF hop le: $([IO.Path]::GetFileName($p))"); return }',
+    '  $fi = Get-Item -LiteralPath $p',
+    '  if ($fi.Length -gt (102 * 1024 * 1024)) { [void]$skipped.Add("Vuot 100MB (dung Duong 1 Link Drive): $($fi.Name)"); return }',
+    '  $seen[$key] = $true',
+    '  [void]$pdfs.Add([PSCustomObject]@{ Path = $fi.FullName; Name = $fi.Name; Size = $fi.Length; MB = [Math]::Round($fi.Length / 1MB, 2); Src = $srcTag })',
+    '}',
+    'Write-Host "`n[1/3] Dang giai ma Shortcut (.lnk) & quet file PDF goc..." -ForegroundColor Cyan',
+    'foreach ($inp in $rawInputs) { Add-TargetPath $inp 0 "File" }',
+    'if ($skipped.Count -gt 0) { Write-Host "  [Bo qua $($skipped.Count) muc]:" -ForegroundColor DarkYellow; $skipped | Select-Object -First 6 | ForEach-Object { Write-Host "   - $_" } }',
+    'if ($pdfs.Count -eq 0) { Write-Host "[LOI] Khong tim thay file .PDF that nao (<= 100 MB)!" -ForegroundColor Red; exit 1 }',
+    'Write-Host "`n[2/3] Tim thay $($pdfs.Count) cuon SACH PDF THAT:" -ForegroundColor Green',
+    '$idx = 0; foreach ($it in $pdfs) { $idx++; Write-Host ("  {0,2}. {1} ({2} MB) [{3}]" -f $idx, $it.Name, $it.MB, $it.Src) }',
+    '$mPick = Read-Host "`nChe do sach: [1] Tieng Anh (EDU_LANG) | [2] Nuoi Day Con (PARENTING) | [3] Tong Hop (GENERAL) (Enter = $DefaultMode)"',
+    'if ($mPick -eq "1") { $DefaultMode = "EDU_LANG" } elseif ($mPick -eq "2") { $DefaultMode = "PARENTING" } elseif ($mPick -eq "3") { $DefaultMode = "GENERAL" }',
+    '$http = New-Object System.Net.Http.HttpClient; $http.Timeout = [TimeSpan]::FromSeconds(120)',
+    'function Invoke-GasJson($obj) {',
+    '  $json = ($obj | ConvertTo-Json -Depth 6 -Compress)',
+    '  $c = New-Object System.Net.Http.StringContent($json, [Text.Encoding]::UTF8, "text/plain")',
+    '  $resp = $http.PostAsync($GasUrl, $c).GetAwaiter().GetResult()',
+    '  return ($resp.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json)',
+    '}',
+    '$okCnt = 0; $errCnt = 0; $chunkSz = 4 * 1024 * 1024',
+    'Write-Host "`n[3/3] Dang bom $($pdfs.Count) cuon PDF thang len Kho Drive 5 TB..." -ForegroundColor Cyan',
+    'for ($i = 0; $i -lt $pdfs.Count; $i++) {',
+    '  $it = $pdfs[$i]; $n = $i + 1',
+    '  Write-Host "`n  ($n/$($pdfs.Count)) $($it.Name) ($($it.MB) MB)..." -ForegroundColor White',
+    '  try {',
+    '    $init = Invoke-GasJson @{ mode="book"; cmd="initDirectUpload"; fileName=$it.Name; fileSize=$it.Size; origin="" }',
+    '    if ($init.status -ne "ok" -or -not $init.uploadUrl) { throw "Khong mo duoc phien 5TB: $($init.message)" }',
+    '    $fs = [IO.File]::OpenRead($it.Path); $offset = [long]0; $fileId = ""',
+    '    try {',
+    '      while ($offset -lt $it.Size) {',
+    '        $len = [int][Math]::Min($chunkSz, $it.Size - $offset)',
+    '        $buf = New-Object byte[] $len; $read = $fs.Read($buf, 0, $len)',
+    '        if ($read -le 0) { break }',
+    '        if ($read -lt $len) { [Array]::Resize([ref]$buf, $read) }',
+    '        $endMinus = $offset + $read - 1',
+    '        $okChunk = $false',
+    '        for ($att = 1; $att -le 3; $att++) {',
+    '          $bc = New-Object System.Net.Http.ByteArrayContent(,$buf)',
+    '          $bc.Headers.ContentType = [System.Net.Http.Headers.MediaTypeHeaderValue]::Parse("application/pdf")',
+    '          $bc.Headers.ContentRange = New-Object System.Net.Http.Headers.ContentRangeHeaderValue($offset, $endMinus, $it.Size)',
+    '          $rPut = $http.PutAsync($init.uploadUrl, $bc).GetAwaiter().GetResult()',
+    '          $code = [int]$rPut.StatusCode',
+    '          if ($code -eq 200 -or $code -eq 201) {',
+    '            $body = $rPut.Content.ReadAsStringAsync().GetAwaiter().GetResult()',
+    '            try { $fileId = ($body | ConvertFrom-Json).id } catch {}',
+    '            $okChunk = $true; break',
+    '          } elseif ($code -eq 308) { $okChunk = $true; break }',
+    '          Start-Sleep -Seconds (2 * $att)',
+    '        }',
+    '        if (-not $okChunk) { throw "Loi bom chunk tai byte $offset" }',
+    '        $offset += $read; $pct = [Math]::Min(98, [int]($offset * 100 / [Math]::Max(1, $it.Size)))',
+    '        Write-Host ("`r    -> Da bom {0}% ({1} / {2} MB)" -f $pct, [Math]::Round($offset/1MB,1), $it.MB) -NoNewline',
+    '      }',
+    '    } finally { $fs.Close() }',
+    '    Write-Host ""',
+    '    if (-not $fileId) { throw "Khong nhan duoc File ID tu Drive!" }',
+    '    $fin = Invoke-GasJson @{ mode="book"; cmd="finalizeDirectUpload"; fileId=$fileId; fileName=$it.Name; fileSize=$it.Size; target=$init.target; relPath=$init.relPath; folderUrl=$init.folderUrl; bookMode=$DefaultMode; batchSize=$DefaultBatch; autoWake=($i -eq 0 -or $i -eq ($pdfs.Count - 1)) }',
+    '    if ($fin.status -ne "ok") { throw "Loi xep hang: $($fin.message)" }',
+    '    $okCnt++; Write-Host "    [OK] Da luu Kho 5TB & xep hang Lan SACH PDF!" -ForegroundColor Green',
+    '  } catch { $errCnt++; Write-Host "    [LOI] $($_.Exception.Message)" -ForegroundColor Red }',
+    '}',
+    'Write-Host "`n=======================================================================" -ForegroundColor Cyan',
+    'Write-Host "  HOAN TAT: Thanh cong $okCnt / $($pdfs.Count) cuon PDF! (Loi: $errCnt)" -ForegroundColor Green',
+    'Write-Host "  Mo App VAM -> B2 -> Sach PDF de xem tien do tung Me LIVE!" -ForegroundColor Yellow',
+    'Write-Host "=======================================================================" -ForegroundColor Cyan'
+  ];
+  return lines.join('\r\n') + '\r\n';
+}
+
+function downloadWindowsShortcutBat_() {
+  var gasUrl = (typeof VAM_CFG !== 'undefined' && VAM_CFG.API_URL && VAM_CFG.API_URL.indexOf('script.google.com') > -1) ? VAM_CFG.API_URL : '';
+  var bm = (typeof _vamBookUI !== 'undefined' && _vamBookUI.mode) ? _vamBookUI.mode : 'EDU_LANG';
+  var bs = (typeof _vamBookUI !== 'undefined' && _vamBookUI.batchSize) ? _vamBookUI.batchSize : 15;
+  var batTxt = buildWindowsShortcutBatContent_(gasUrl, bm, bs);
+  var blob = new Blob([batTxt], { type: 'application/octet-stream' });
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = 'VAM_UP_100_SHORTCUT_PDF.bat';
+  a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+  VamUI.toast('💻 Đã tải VAM_UP_100_SHORTCUT_PDF.bat (đã gắn sẵn Link VAM)! Mở trên PC chọn 100 Shortcut cùng lúc hoặc kéo-thả cả thư mục lên file .bat!');
+}
+
+
+// =========================================================================
 // FILE: vam_book_ui.js | VAM CLOUD PRO v8.4.1 (BOOK ENGINE GD1+GD2)
 // MO TA: Trung Tam Nap & Theo Doi Sach PDF Tieng Viet Xuyen Dem (KHONG DICH):
 //        - Duong 1: Dan Link Drive (300MB+ / Folder PDF) -> 0s upload
@@ -12049,35 +12253,47 @@ function renderBookIngestFormHtml_(compact) {
         (_vamBookUI.upActive ? '➕ Đang bơm ngầm — Bấm Chọn / Kéo-Thả THÊM Nhiều File PDF Ngay Lúc Này!' : '📂 Bấm Chọn Hoặc Kéo-Thả Nhiều File PDF (&lt; 100 MB) Vào Đây') +
       '</span></label>' +
       '<div id="vamBookUpLiveZone">' + renderBookUploadProgressHtml_() + '</div>' +
-      '<div class="bk-pc-hint">💡 <b>Tủ sách PC xếp bằng File Shortcut (.lnk 2KB)?</b> Trình duyệt bị Windows chặn chọn nhiều Shortcut — dùng công cụ 1-Click <code>pc_bridge\KEO_THA_SHORTCUT_PDF_VAO_DAY.bat</code>: kéo thả <b>10–200 Shortcut hoặc cả thư mục</b> là tự giải mã file gốc &amp; đẩy thẳng 5 TB (kể cả file &gt; 100 MB)!</div>' +
+      '<div class="bk-pc-hint" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
+        '<div style="flex:1;min-width:220px;">💡 <b>Tủ sách PC xếp bằng File Shortcut (.lnk 2KB)?</b> Trình duyệt bị Windows khóa chọn nhiều Shortcut — bấm tải tool 1-Click bên phải về PC (chỉ 1 file <code>.bat</code>, tự gắn sẵn link VAM, <b>nháy đúp chọn 100 Shortcut cùng lúc</b> hoặc kéo thả cả thư mục)!</div>' +
+        '<button class="btn btn-sm btn-amber" style="font-weight:900;flex-shrink:0;" data-act="bkDownloadShortcutTool">💻 Tải Tool PC Up 100 Shortcut (.bat)</button>' +
+      '</div>' +
     '</div>' + renderBookReceiptHtml_() + '</div>';
 }
 
-function renderBookBatchPillsHtml_(cp, isLive) {
-  var tot = parseInt(cp.totalBatches, 10) || 0, done = parseInt(cp.doneBatches, 10) || 0, cur = parseInt(cp.currentBatch, 10) || (isLive ? Math.min(tot, done + 1) : 0);
-  if (!tot) return '<div style="font-size:11px;color:var(--muted);margin-top:5px;">⏳ Chưa chia Mẻ — Cloud Worker sẽ tự đếm trang, xẻ 2 mặt &amp; chia từng Mẻ (' + (cp.batchSize || 15) + ' tr/Mẻ) ngay khi nhận việc.</div>';
-  var bMap = (cp.batchMap && typeof cp.batchMap === 'object') ? cp.batchMap : {}, sIdx = 1, eIdx = tot;
-  if (tot > 36) { var pv = Math.max(1, cur || done || 1); sIdx = Math.max(1, pv - 12); eIdx = Math.min(tot, sIdx + 35); if (eIdx - sIdx < 35) sIdx = Math.max(1, eIdx - 35); }
-  var pills = [];
-  if (sIdx > 1) pills.push('<span class="bk-pill is-done">M1..' + (sIdx - 1) + ' ✓</span>');
-  for (var i = sIdx; i <= eIdx; i++) {
+function renderBookBatchPillsHtml_(cp, isLive, liveTot, liveDone, liveCur) {
+  var tot = Math.max(parseInt(cp.totalBatches, 10) || 0, liveTot || 0);
+  var done = Math.max(parseInt(cp.doneBatches, 10) || 0, liveDone || 0);
+  var cur = Math.max(parseInt(cp.currentBatch, 10) || 0, liveCur || 0) || (isLive ? Math.min(tot, done + 1) : 0);
+  if (!tot) return '<div style="font-size:11px;color:var(--muted);margin-top:5px;">⏳ Đang đọc số trang PDF để chia Mẻ (' + (cp.batchSize || 15) + ' tr/Mẻ)...</div>';
+  var bMap = (cp.batchMap && typeof cp.batchMap === 'object') ? cp.batchMap : {}, bSz = parseInt(cp.batchSize, 10) || 15, pills = [];
+  // LIST ALL BATCHES CLEARLY (1..tot) so user sees every single batch Done / Live / Remaining!
+  for (var i = 1; i <= tot; i++) {
     var isDone = !!bMap[String(i)] || (i <= done), isNow = !isDone && isLive && (i === cur || i === done + 1);
     var cls = isDone ? 'is-done' : (isNow ? 'is-now' : 'is-wait');
-    var tip = isDone ? ('Mẻ ' + i + '/' + tot + ': Đã lưu CP Drive 5TB') : (isNow ? ('Mẻ ' + i + '/' + tot + ': Đang chạy LIVE') : ('Mẻ ' + i + '/' + tot + ': Chờ'));
+    var pFrom = (i - 1) * bSz + 1, pTo = i * bSz;
+    var tip = 'Mẻ ' + i + '/' + tot + ' (Tr.' + pFrom + '–' + pTo + '): ' + (isDone ? 'Đã xong & lưu CP 5TB' : (isNow ? 'ĐANG CHẠY LIVE' : 'Chưa xong (chờ lượt)'));
     pills.push('<span class="bk-pill ' + cls + '" title="' + tip + '">' + (isDone ? '✓' : (isNow ? '⚡' : '')) + 'M' + i + '</span>');
   }
-  if (eIdx < tot) pills.push('<span class="bk-pill is-wait">..M' + tot + '</span>');
-  return '<div class="bk-batch-grid">' + pills.join('') + '</div>';
+  return '<div class="bk-batch-grid is-all">' + pills.join('') + '</div>';
 }
 
 function renderOneBookCardHtml_(t, hb) {
   var cp = (t.checkpoint && typeof t.checkpoint === 'object') ? t.checkpoint : {};
   var isLive = (t.status === 'PROCESSING') || !!(hb && hb.online && hb.isBusy && hb.activeTaskId === t.id);
-  var liveMatch = isLive && hb && hb.online && hb.activeTaskId === t.id;
-  var doneB = parseInt(cp.doneBatches, 10) || parseInt(t.doneItems, 10) || 0, totB = parseInt(cp.totalBatches, 10) || parseInt(t.totalItems, 10) || 0;
-  var doneP = parseInt(cp.donePages, 10) || 0, totP = parseInt(cp.totalPages, 10) || 0;
-  var pct = liveMatch && hb.pct ? hb.pct : (t.pct || (totB > 0 ? Math.round(doneB * 100 / totB) : 0));
+  var liveMatch = isLive && hb && hb.online && (hb.activeTaskId === t.id || !hb.activeTaskId);
   var stage = liveMatch && hb.phase ? hb.phase : (t.stage || '');
+  // Extract real-time batch numbers from BOTH Checkpoint AND Live Heartbeat (even during Batch 1!)
+  var mMe = String(stage || '').match(/Mẻ\s+(\d+)\s*\/\s*(\d+)/i);
+  var mPg = String(stage || '').match(/Tr\.?\s*(\d+)\s*[–\-]\s*(\d+)\s*\/\s*(\d+)/i);
+  var totB = Math.max(parseInt(cp.totalBatches, 10) || 0, parseInt(t.totalItems, 10) || 0, liveMatch ? (parseInt(hb.totalItems, 10) || 0) : 0, mMe ? (parseInt(mMe[2], 10) || 0) : 0);
+  var doneB = Math.max(parseInt(cp.doneBatches, 10) || 0, parseInt(t.doneItems, 10) || 0, liveMatch ? (parseInt(hb.doneItems, 10) || 0) : 0);
+  var curB = (mMe ? parseInt(mMe[1], 10) : 0) || (parseInt(cp.currentBatch, 10) || 0) || (isLive && totB > 0 ? Math.min(totB, doneB + 1) : 0);
+  if (t.status === 'DONE' && totB > 0) doneB = totB;
+  var remB = Math.max(0, totB - doneB);
+  var totP = Math.max(parseInt(cp.totalPages, 10) || 0, mPg ? (parseInt(mPg[3], 10) || 0) : 0);
+  var doneP = Math.max(parseInt(cp.donePages, 10) || 0, t.status === 'DONE' ? totP : (doneB * (parseInt(cp.batchSize, 10) || 15)));
+  if (totP > 0 && doneP > totP) doneP = totP;
+  var pct = liveMatch && hb.pct ? hb.pct : (t.pct || (totB > 0 ? Math.round(doneB * 100 / totB) : 0));
   var stMap = {
     PROCESSING: { lbl: '⚡ ĐANG CHẠY', cls: 'b-ok', border: '#16a34a', bar: '#16a34a' },
     PARTIAL: { lbl: '⏳ ĐANG DỞ (CP 5TB)', cls: 'b-warn', border: '#d97706', bar: '#f59e0b' },
@@ -12091,7 +12307,13 @@ function renderOneBookCardHtml_(t, hb) {
   var szTxt = cp.sourceSizeMB ? ('💾 ' + cp.sourceSizeMB + ' MB' + (cp.cleanSizeMB ? (' → ' + cp.cleanSizeMB + ' MB') : '')) : '';
   var figTxt = cp.figureCount ? (' · 🖼️ ' + cp.figureCount + ' hình') : '';
   var probeHint = (cp.scanPages !== undefined && totP > 0) ? (' · 📷 Scan: ' + cp.scanPages + '/' + totP + (cp.doubleSpreadPages ? (' · 📖 2-mặt: ' + cp.doubleSpreadPages) : '') + figTxt) : '';
-  var meText = totB > 0 ? ('📦 Mẻ ' + doneB + ' / ' + totB + ' (' + pct + '%) · 📄 Tr.' + doneP + '/' + totP + ' (' + (cp.batchSize || 15) + ' tr/Mẻ)') : ('📦 Chờ chia Mẻ · ' + pct + '%');
+  var meText = totB > 0 ? ('📦 Đang làm Mẻ ' + (curB || Math.min(totB, doneB + 1)) + ' / ' + totB + ' · ✅ Xong ' + doneB + ' · ⏳ Còn ' + remB + ' mẻ') : ('📦 Đang đếm trang & chia Mẻ · ' + pct + '%');
+  var statStrip = (totB > 0 && t.status !== 'DONE') ? ('<div class="bk-stat-strip">' +
+    '<div class="bk-stat-box is-now"><small>🔥 Đang làm</small><b>Mẻ ' + (curB || Math.min(totB, doneB + 1)) + ' / ' + totB + '</b></div>' +
+    '<div class="bk-stat-box is-done"><small>✅ Đã xong</small><b>' + doneB + ' mẻ</b></div>' +
+    '<div class="bk-stat-box is-rem"><small>⏳ Còn chưa xong</small><b>' + remB + ' mẻ</b></div>' +
+    '<div class="bk-stat-box"><small>📄 Trang (' + (cp.batchSize || 15) + ' tr/Mẻ)</small><b>' + (totP ? (doneP + ' / ' + totP + ' tr') : (pct + '%')) + '</b></div>' +
+  '</div>') : '';
   var btns = [];
   if (isLive) btns.push('<button class="btn btn-sm" data-act="bkCtrl" data-op="pause" data-id="' + escapeHtml(t.id) + '">⏸️ Tạm Dừng (Giữ CP)</button>');
   else if (t.status !== 'DONE') {
@@ -12111,8 +12333,9 @@ function renderOneBookCardHtml_(t, hb) {
       '<small style="color:var(--muted);font-weight:700;">CP cuối: ' + escapeHtml(cp.lastCpAt || t.updatedAt || '') + '</small></div>' +
     '<div style="font-weight:900;font-size:13.5px;margin-top:5px;">' + escapeHtml(t.title || cp.sourceName || 'Sách PDF') + '</div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:12px;font-weight:900;color:' + (isLive ? '#15803d' : 'var(--ink)') + ';"><span>' + escapeHtml(meText) + '</span><span style="font-size:13px;">' + pct + '%</span></div>' +
+    statStrip +
     '<div class="bk-prog-track"><div class="bk-prog-fill ' + (isLive ? 'is-anim' : '') + '" style="width:' + Math.max(pct > 0 ? 4 : 0, pct) + '%;background:' + stInfo.bar + ';"></div></div>' +
-    renderBookBatchPillsHtml_(cp, isLive) +
+    renderBookBatchPillsHtml_(cp, isLive, totB, doneB, curB) +
     '<div style="font-size:11.5px;color:' + (isLive ? '#166534;font-weight:800' : 'var(--muted)') + ';margin-top:6px;">' + escapeHtml(stage + probeHint) + (t.errorMsg && !isLive ? (' · <span style="color:#b91c1c;font-weight:800;">' + escapeHtml(t.errorMsg) + '</span>') : '') + '</div>' +
     '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">' + btns.join('') + '</div></div>';
 }
@@ -12297,6 +12520,7 @@ async function handleBookClick(act, el) {
     _capDock.raw = ''; await enqueueBookDriveLinks_(rawDrv, true); return true;
   }
   if (act === 'bkDismissReceipt') { _vamBookUI.lastReceipt = null; renderApp(); return true; }
+  if (act === 'bkDownloadShortcutTool') { if (typeof downloadWindowsShortcutBat_ === 'function') downloadWindowsShortcutBat_(); return true; }
   if (act === 'bkUpRm') { var qid = el.getAttribute('data-qid') || ''; _vamBookUI.upQueue = (_vamBookUI.upQueue || []).filter(function (x) { return x.id !== qid; }); refreshBookUploadUiInPlace_(false); return true; }
   if (act === 'bkUpClear') { _vamBookUI.upQueue = (_vamBookUI.upQueue || []).filter(function (x) { return x.status === 'wait' || x.status === 'up'; }); refreshBookUploadUiInPlace_(false); return true; }
   if (act === 'bkSub') { _vamBookUI.filterSub = el.getAttribute('data-val') || 'active'; renderApp(); return true; }
@@ -14200,23 +14424,9 @@ function scheduleNightAutoPoll_() {
 }
 
 function renderNightMiniBar_() {
-  var el = document.getElementById('vamNightBar'); if (!el) return;
-  var ns = VamState.nightState;
-  if (!ns) { el.className = 'cln-mini ng-mini hidden'; el.innerHTML = ''; return; }
-  var hb = ns.heartbeat || {}, q = ns.queue || [];
-  var runIt = q.find(function (x) { return x.status === 'PROCESSING'; });
-  var pendCnt = q.filter(function (x) { return x.status === 'PENDING' || x.status === 'PARTIAL'; }).length;
-  var show = (hb.online && (hb.isBusy || hb.isWarmStandby)) || !!runIt;
-  if (!show) { el.className = 'cln-mini ng-mini hidden'; el.innerHTML = ''; return; }
-  var pct = hb.isBusy ? (hb.pct || (runIt ? runIt.pct : 15)) : (runIt ? runIt.pct : 100);
-  var txt = hb.isBusy
-    ? ('🌙 Cloud ' + pct + '% · ' + (hb.doneItems || 0) + '/' + (hb.totalItems || '?') + (pendCnt ? (' (+' + pendCnt + ' chờ)') : '') + ' · ' + (hb.phase || 'Đang xử lý...'))
-    : (hb.isWarmStandby ? ('🔥 Cloud Trực Nóng · ' + (hb.phase || 'Sẵn sàng nhận link trong 3s')) : ('⏳ Cloud đang chạy ' + (runIt ? runIt.title : '') + ' (' + pct + '%)'));
-  el.className = 'cln-mini ng-mini';
-  el.innerHTML = '<div class="cln-mini-row">' +
-      '<span class="cln-mini-txt" data-act="openNightChannels">' + escapeHtml(txt) + '</span>' +
-      '<div class="cln-mini-btns"><button class="cln-mbtn" data-act="ngReload">🔄</button><button class="cln-mbtn" data-act="openNightChannels">Xem</button></div>' +
-    '</div><div class="cln-mini-track"><div class="cln-mini-fill" style="width:' + Math.max(5, pct) + '%;background:#a855f7;"></div></div>';
+  // v9.8.1: Disabled fixed overlay bar so it NEVER covers B2 tabs (live 3-Lane progress is in fixed Header pill #vamCloudPill!)
+  var el = document.getElementById('vamNightBar');
+  if (el) { el.className = 'cln-mini ng-mini hidden'; el.innerHTML = ''; }
 }
 
 

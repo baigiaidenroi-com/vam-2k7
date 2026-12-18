@@ -207,6 +207,15 @@ def run_pdf_book_task(
                 "scanPages": scan_phys_cnt, "digitalPages": max(0, phys_pages - scan_phys_cnt),
                 "doubleSpreadPages": spread_phys_cnt, "hasBookmarkToc": len(toc_list) > 0, "tocCount": len(toc_list),
             })
+            # Persist batch plan IMMEDIATELY so UI shows M1..M{tot_batches} right during Batch 1!
+            try:
+                call_gas("bookSaveCheckpoint", {
+                    "taskId": tid, "vaultRelPath": vault_rel, "stateObj": cp, "status": "PROCESSING",
+                    "stage": f"📦 Đã chia {tot_batches} mẻ ({phys_pages} trang · {scan_phys_cnt} scan) — Đang chạy Mẻ 1/{tot_batches}...",
+                    "pct": max(6, int(len([k for k, v in batch_map.items() if k.isdigit() and v]) * 80 / max(1, tot_batches)) + 5),
+                }, timeout=45)
+            except Exception as e_init_cp:
+                log(f"[BOOK INIT CP WARN] {e_init_cp}")
 
             build_clean_pdf = not bool(cp.get("cleanPdfId"))
             out_doc = fitz.open() if build_clean_pdf else None
