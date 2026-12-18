@@ -1900,8 +1900,8 @@ body.dark .frm-idea-card.is-super { background: rgba(153, 27, 27, 0.22); border-
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261218-VAM-V9.5.0',
-  VERSION: 'v9.5.0',
+  BUILD_ID: 'BLD-20261218-VAM-V9.5.1',
+  VERSION: 'v9.5.1',
   RELEASE_DATE: '18/12/2026',
   PHASE_LABEL: 'v9.5.0 FORUM MASTER STUDIO & 3-LANE MULTITASK — ALL Comment 100% + Radar Link + 3 Làn Song Song Không Lock + Vá 3 Lỗi Sách',
   WHATS_NEW: [
@@ -8971,24 +8971,24 @@ function buildForumHarvesterScript_() {
     '      if(rcEl){var mR=norm(rcEl.textContent).match(/(\\d+)/); reacts=mR?parseInt(mR[1],10):1; if(/others|người khác/i.test(rcEl.textContent))reacts+=2;}',
     '      var bodyEl=el.querySelector(".message-body .bbWrapper, .bbWrapper, .message-content");',
     '      if(!bodyEl)return;',
-    '      var cl=bodyEl.cloneNode(true), qInfo="";',
+    '      var cl=bodyEl.cloneNode(true), replyTo=null;',
     '      cl.querySelectorAll("blockquote.bbCodeBlock--quote, blockquote").forEach(function(bq){',
-    '        var qa=bq.getAttribute("data-quote")||""; var qs=bq.getAttribute("data-source")||"";',
-    '        if(!qInfo&&(qa||qs)) qInfo="[Trả lời "+(qs?("#"+qs.replace(/\\D+/g,"")):"")+(qa?(" @"+qa):"")+"] ";',
+    '        if(!replyTo){var qa=(bq.getAttribute("data-quote")||"").trim(), qs=(bq.getAttribute("data-source")||"").replace(/\\D+/g,""); var bc=bq.cloneNode(true); bc.querySelectorAll("blockquote").forEach(function(n){n.remove();}); var sn=norm(bc.textContent).slice(0,170); if(qa||qs||sn) replyTo={author:qa,postId:qs,snippet:sn};}',
     '        bq.remove();',
     '      });',
-    '      var links=[], seenL={}; cl.querySelectorAll("a[href]").forEach(function(a){var h=a.href||""; if(/^https?:/i.test(h)&&!/voz\\.vn\\/(members|attachments|goto)/i.test(h)&&!seenL[h]){seenL[h]=1;links.push(h);}});',
-    '      var codes=[]; cl.querySelectorAll("pre, code").forEach(function(cd){var ct=cd.textContent.trim(); if(ct.length>15)codes.push(ct.slice(0,500));});',
-    '      var txt=(qInfo+norm(cl.textContent)).slice(0,2200);',
-    '      if(txt.length<4)return;',
-    '      var wCnt=txt.split(/\\s+/).length, score=0, tier="JUNK";',
-    '      var hasNum=/\\d+\\s*(%|k|tr|triệu|usd|\\$|vnd|gb|tb|token|phút|giờ|tháng|năm)/i.test(txt);',
+    '      var links=[], seenL={}; cl.querySelectorAll("a[href]").forEach(function(a){var h=(a.href||"").replace(/[.,;:!?)]+$/,""); if(/^https?:/i.test(h)&&!/(?:voz\\.vn|tinhte\\.vn)\\/(?:members|attachments|goto|styles|data|reactions|account|login|forums\\/)/i.test(h)&&!/\\.(?:png|jpg|jpeg|gif|webp|svg|ico)(?:\\?|$)/i.test(h)&&!seenL[h.toLowerCase()]){seenL[h.toLowerCase()]=1;links.push(h);}});',
+    '      var codes=[]; cl.querySelectorAll("pre, code").forEach(function(cd){var ct=cd.textContent.trim(); if(ct.length>15)codes.push(ct.slice(0,550));});',
+    '      var txt=norm(cl.textContent).slice(0,5000);',
+    '      if(!txt&&!links.length&&!codes.length)return;',
+    '      var wCnt=txt?txt.split(/\\s+/).length:0, score=0, tier="B";',
+    '      var hasNum=/\\d+\\s*(%|k|tr|triệu|usd|\\$|vnd|gb|tb|token|users?|tháng|năm)/i.test(txt);',
     '      var hasDebate=/\\b(nhưng|tuy nhiên|sai|cẩn thận|bị bóp|đắt|rẻ|phí tiền|không nên|khuyên|so sánh|test thực tế|lỗi|giới hạn|chặn|lừa)\\b/i.test(txt);',
-    '      if(isOP){tier="S";score=100+(pg===1?50:0);}',
-    '      else if(reacts>=3||codes.length>0||links.length>0||(wCnt>=45&&hasNum)){tier="A";score=40+reacts*5+(links.length*8)+(codes.length*12)+Math.min(25,Math.floor(wCnt/5));}',
-    '      else if(wCnt>=25&&(hasDebate||hasNum)){tier="B";score=25+reacts*4+Math.min(20,Math.floor(wCnt/6));}',
-    '      else if(wCnt>=40){tier="B";score=18+Math.min(15,Math.floor(wCnt/8));}',
-    '      out.push({postId:pid,page:pg,author:author,isOP:isOP,time:tm,reacts:reacts,text:txt,links:links.slice(0,6),codes:codes.slice(0,2),tier:tier,score:score});',
+    '      if(isOP&&(pg===1||wCnt>=18||links.length)){tier="S";score=130+(pg===1?40:0)+Math.min(40,reacts*3);}',
+    '      else if((links.length&&wCnt>=16)||reacts>=10||(wCnt>=55&&hasNum)||codes.length){tier="S";score=88+Math.min(45,reacts*4)+links.length*10;}',
+    '      else if(links.length||reacts>=3||wCnt>=45){tier="A";score=45+Math.min(30,reacts*4)+links.length*8+Math.min(25,Math.floor(wCnt/5));}',
+    '      else if(wCnt<12&&!links.length&&!codes.length&&reacts<2){tier="C";score=Math.max(1,reacts*2);}',
+    '      else{tier="B";score=18+Math.min(20,Math.floor(wCnt/3))+reacts*3+(hasDebate?6:0);}',
+    '      out.push({postId:pid,page:pg,author:author,isOP:isOP,time:tm,reacts:reacts,replyTo:replyTo,text:txt,links:links,codes:codes.slice(0,3),tier:tier,score:score});',
     '    });',
     '    return out;',
     '  };',
@@ -9025,15 +9025,19 @@ function buildForumHarvesterScript_() {
     '        doc=new DOMParser().parseFromString(await resp.text(),"text/html");',
     '      }',
     '      var ps=parseDoc(doc,pg,opRef); totalRaw+=ps.length;',
-    '      ps.forEach(function(p){if(!seenId[p.postId]&&p.tier!=="JUNK"){seenId[p.postId]=1;allPosts.push(p);}});',
-    '      if(pg%10===0||pg===pTo){try{localStorage.setItem(cpKey,JSON.stringify({lastPageDone:pg,opAuthor:opRef.name,totalRaw:totalRaw,posts:allPosts.slice(0,700)}));}catch(eLs){}}',
+    '      ps.forEach(function(p){if(!seenId[p.postId]){seenId[p.postId]=1;allPosts.push(p);}});',
+    '      if(pg%10===0||pg===pTo){try{localStorage.setItem(cpKey,JSON.stringify({lastPageDone:pg,opAuthor:opRef.name,totalRaw:totalRaw,posts:allPosts.slice(0,1500)}));}catch(eLs){}}',
     '    }catch(eP){}',
     '    if(pg<pTo) await new Promise(function(r){setTimeout(r,850);});',
     '  }',
     '  var opPost=allPosts.find(function(p){return p.isOP&&p.page===1;})||allPosts[0]||null;',
-    '  var payload={site:isVoz?"VOZ":host,box:boxName,title:title,threadUrl:cleanUrl,totalPages:maxPg,lastPageDone:Math.min(pTo,maxPg),totalPosts:totalRaw,opAuthor:opRef.name||"",opPost:opPost,goldPosts:allPosts.slice(0,600)};',
+    '  var tc={S:0,A:0,B:0,C:0,ALL:allPosts.length}; allPosts.forEach(function(x){if(tc[x.tier]!==undefined)tc[x.tier]++;});',
+    '  var pgMap={}; allPosts.forEach(function(x){var g=parseInt(x.page,10)||1; if(!pgMap[g])pgMap[g]={page:g,total:0,s:0,a:0,links:0}; pgMap[g].total++; if(x.tier==="S")pgMap[g].s++; else if(x.tier==="A")pgMap[g].a++; pgMap[g].links+=(x.links||[]).length;});',
+    '  var pgIdx=Object.keys(pgMap).map(Number).sort(function(a,b){return a-b;}).map(function(k){return pgMap[k];});',
+    '  var golds=allPosts.filter(function(x){return x.tier==="S"||x.tier==="A";}).sort(function(a,b){return (b.score||0)-(a.score||0);}).slice(0,150);',
+    '  var payload={schemaVer:2,site:isVoz?"VOZ":host,box:boxName,title:title,threadUrl:cleanUrl,totalPages:maxPg,lastPageDone:Math.min(pTo,maxPg),totalPosts:allPosts.length,opAuthor:opRef.name||"",opPost:opPost,tierCounts:tc,pageIndex:pgIdx,goldPosts:golds,allPosts:allPosts};',
     '  var jsonStr=JSON.stringify(payload);',
-    '  stEl.textContent="✅ XONG "+pFrom+"->"+pTo+"/"+maxPg+" trang! Loc "+allPosts.length+" bai vang / "+totalRaw+" bai ("+Math.round(jsonStr.length/1024)+" KB).";',
+    '  stEl.textContent="✅ XONG 100% "+pFrom+"->"+pTo+"/"+maxPg+" trang! Giữ ĐỦ "+allPosts.length+" ALL cmt (🔴S:"+tc.S+" 🟡A:"+tc.A+") ("+Math.round(jsonStr.length/1024)+" KB).";',
     '  var dlBtn=document.createElement("button"); dlBtn.textContent="⬇️ Tai .vamforum.json"; dlBtn.style.cssText="background:#16a34a;color:#fff;border:0;border-radius:7px;padding:6px 10px;font-weight:800;cursor:pointer;";',
     '  dlBtn.onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([jsonStr],{type:"application/json"}));a.download=(title.replace(/[^a-zA-Z0-9]+/g,"_").slice(0,40)||"forum")+"_p"+pTo+".vamforum.json";a.click();};',
     '  var cpBtn=document.createElement("button"); cpBtn.textContent="📋 Copy JSON"; cpBtn.style.cssText="background:#2563eb;color:#fff;border:0;border-radius:7px;padding:6px 10px;font-weight:800;cursor:pointer;";',
@@ -9124,7 +9128,8 @@ function renderForumHarvestView_() {
 
 function tryParseForumJson_(txt) {
   var obj = JSON.parse(String(txt || '').trim());
-  if (!obj || !obj.threadUrl || !Array.isArray(obj.goldPosts)) throw new Error('JSON không đúng chuẩn VAM Forum Harvester!');
+  if (!obj || !obj.threadUrl || (!Array.isArray(obj.goldPosts) && !Array.isArray(obj.allPosts))) throw new Error('JSON không đúng chuẩn VAM Forum Harvester!');
+  if (!Array.isArray(obj.goldPosts)) obj.goldPosts = (obj.allPosts || []).filter(function (x) { return x.tier === 'S' || x.tier === 'A'; }).slice(0, 150);
   return obj;
 }
 
@@ -9133,7 +9138,13 @@ async function runForumIngestAndAnalyze_(runAi) {
   if (!p) { VamUI.toast('Chưa có dữ liệu Forum nào để nạp!', true); return; }
   _frmH.busy = true; _frmH.errMsg = ''; _frmH.pct = 8; _frmH.stepText = '💾 Đang lưu gói Forum & gộp bài vàng lên Drive 5 TB...'; renderApp();
   try {
-    var rIn = await VamApi.post({ mode: 'forum', cmd: 'ingest', forumData: p, domainCode: _frmH.domain || 'VIBE_AI' }, 55000);
+    var pSend = Object.assign({}, p);
+    if (Array.isArray(p.allPosts) && p.allPosts.length && !p.allPostsFileId) {
+      _frmH.stepText = '☁️ Đang lưu 100% ' + p.allPosts.length + ' ALL bình luận lên Kho Drive 5 TB...'; renderApp();
+      var sv5 = await VamApi.post({ mode: 'forum', cmd: 'saveVault', vaultRelPath: '96_VAM_FORUM_VAULT/' + String(p.title || 'Forum').replace(/[^A-Za-z0-9]+/g, '_').substring(0, 36) + '_' + Date.now(), fileName: 'FORUM_ALL_POSTS.json', content: JSON.stringify({ schemaVer: 2, site: p.site, box: p.box, title: p.title, threadUrl: p.threadUrl, totalPages: p.totalPages, lastPageDone: p.lastPageDone, totalPosts: p.allPosts.length, opAuthor: p.opAuthor, tierCounts: p.tierCounts || null, pageIndex: p.pageIndex || [], posts: p.allPosts }) }, 75000);
+      if (sv5 && sv5.status === 'ok' && sv5.fileId) { pSend.allPostsFileId = sv5.fileId; if (sv5.folderUrl) pSend.vaultFolderUrl = sv5.folderUrl; delete pSend.allPosts; }
+    }
+    var rIn = await VamApi.post({ mode: 'forum', cmd: 'ingest', forumData: pSend, domainCode: _frmH.domain || 'VIBE_AI' }, 55000);
     if (!rIn || rIn.status !== 'ok') throw new Error((rIn && rIn.message) || 'Lỗi lưu Forum!');
     var recId = rIn.recordId;
     if (!runAi) {
@@ -9174,7 +9185,7 @@ async function runForumIngestAndAnalyze_(runAi) {
     VamUI.toast('🎉 Đã mổ xẻ xong Forum (' + buckets.length + ' chặng) & lưu Drive 5 TB!');
     _frmH.parsed = null; _frmH.pasteRaw = '';
     await refreshAllData(false);
-    VamState.readTab = 'forum_verdict';
+    VamState.readTab = 'forum_radar';
     if (typeof openRecordById_ === 'function') openRecordById_(recId);
   } catch (e) {
     _frmH.errMsg = e.message || String(e);
@@ -9490,7 +9501,7 @@ function renderForumRadarBodyHtml_(rec, fd, posts, linksArr) {
   return verdictCard + ideasHtml + linksHtml;
 }
 
-function renderForumAllPostsBodyHtml_(rec, fd, posts, allVaultReady, loadingVault) {
+function renderForumAllPostsBodyHtml_(rec, fd, posts, allVaultReady, loadingVault, vaultErr, hasAllFid) {
   var tUrl = fd.threadUrl || rec.srcUrl || '', q = stripVN(_frmRdr.search || '').trim();
   var cHiddenCount = 0;
   var filtered = posts.filter(function (p) {
@@ -9513,6 +9524,21 @@ function renderForumAllPostsBodyHtml_(rec, fd, posts, allVaultReady, loadingVaul
       (loadingVault ? '<span class="badge b-warn">⏳ Đang tải ALL từ 5TB...</span>' : (allVaultReady ? '<span class="badge b-ok">✅ Đủ 100% ALL</span>' : '')) +
     '</div></div>';
 
+  var totExpected = parseInt(fd.totalPosts || (rec.meta && rec.meta.totalPosts) || 0, 10) || 0;
+  var stateBanner = '';
+  if (loadingVault) {
+    stateBanner = '<div class="card" style="padding:18px;text-align:center;font-weight:800;color:#6d28d9;margin-bottom:9px;">⏳ Đang nạp trọn vẹn 100% ' + (totExpected || '') + ' bình luận từ Kho Drive 5 TB...</div>';
+  } else if (vaultErr) {
+    stateBanner = '<div class="card" style="padding:14px;margin-bottom:9px;border:1.5px solid #ef4444;background:#fef2f2;color:#991b1b;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><span>⚠️ Lỗi tải kho ALL từ 5TB: ' + escapeHtml(vaultErr) + '</span><button class="btn btn-sm btn-primary" data-act="frmReloadVault" data-id="' + escapeHtml(rec.id) + '">🔄 Thử Tải Lại</button></div>';
+  } else if (!hasAllFid && (!posts.length || (totExpected > 0 && posts.length < totExpected))) {
+    stateBanner = '<div class="card" style="padding:14px 16px;margin-bottom:10px;border:2px dashed #ea580c;background:#fff7ed;">' +
+      '<div style="font-size:14px;font-weight:900;color:#c2410c;margin-bottom:5px;">📦 Thớt này được cào từ phiên bản cũ (trước v9.5) — chưa có tệp 100% ALL Comment (' + totExpected + ' bài) trên Drive 5 TB!</div>' +
+      '<div style="font-size:12.5px;color:#7c2d12;line-height:1.55;margin-bottom:9px;">Bấm 1 trong 2 nút dưới để cào lại trọn vẹn <b>100% mọi bình luận từ Trang 1 → ' + (fd.totalPages || 1) + '</b> + tự xây <b>Radar Link &amp; Phân Tầng S/A/B/C</b> (hồ sơ cũ sẽ tự động gộp cập nhật, không tạo bản trùng):</div>' +
+      '<div style="display:flex;gap:7px;flex-wrap:wrap;">' +
+        '<button class="btn btn-orange" style="font-weight:900;" data-act="frmRecrawlAll" data-url="' + escapeHtml(tUrl) + '" data-dom="' + escapeHtml((rec.meta && rec.meta.domainCode) || 'VIBE_AI') + '">🚀 Cào Lại 100% ALL Comment (Làn FORUM / PC Edge)</button>' +
+        '<button class="btn btn-primary" style="font-weight:800;" data-act="frmJumpUpdatePages">🔖 Dùng Bookmarklet Cào ALL (20s vượt Cloudflare)</button>' +
+      '</div></div>';
+  }
   var cBanner = (cHiddenCount > 0 || _frmRdr.showC) ? ('<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 11px;margin-bottom:9px;border-radius:9px;background:var(--surface-alt);border:1px dashed var(--border);font-size:12.5px;">' +
     '<span>' + (_frmRdr.showC ? '👁️ Đang hiển thị đủ cả bình luận ngắn/hóng (Tầng C)' : ('🙈 Đang thu gọn <b>' + cHiddenCount + '</b> bình luận chấm/hóng (Tầng C) cho dễ đọc')) + '</span>' +
     '<button class="btn btn-sm" data-act="frmToggleShowC">' + (_frmRdr.showC ? 'Thu gọn Tầng C' : 'Bung xem đủ 100%') + '</button></div>') : '';
@@ -9538,9 +9564,9 @@ function renderForumAllPostsBodyHtml_(rec, fd, posts, allVaultReady, loadingVaul
       '<div style="font-size:' + fsPx + 'px;line-height:1.62;white-space:pre-wrap;word-break:break-word;">' + escapeHtml(p.text || '') + '</div>' +
       ((p.links && p.links.length) ? ('<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;">' + p.links.map(function (u) { return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener" class="badge b-purp" style="text-decoration:none;">🔗 ' + escapeHtml(u.replace(/^https?:\/\//i, '').substring(0, 56)) + ' ↗</a>'; }).join('') + '</div>') : '') +
     '</article>';
-  }).join('') || '<div class="card" style="text-align:center;padding:22px;color:var(--muted);">Không có bình luận nào khớp bộ lọc.</div>';
+  }).join('') || (stateBanner ? '' : '<div class="card" style="text-align:center;padding:22px;color:var(--muted);">Không có bình luận nào khớp bộ lọc.</div>');
 
-  return searchBar + cBanner + cards +
+  return searchBar + stateBanner + cBanner + cards +
     (filtered.length > _frmRdr.limit ? '<button class="btn btn-primary" style="width:100%;margin-bottom:14px;" data-act="frmGoldMore">+ Xem thêm 40 bình luận (' + _frmRdr.limit + '/' + filtered.length + ')</button>' : '');
 }
 
@@ -9549,10 +9575,11 @@ function renderForumTabContent_(rec, tabKey) {
   if (!fd) return '<div class="card" style="text-align:center;padding:22px;color:var(--muted);">Hồ sơ này chưa có dữ liệu Forum cấu trúc. Hãy cào thớt ở B1 → 💬 Forum!</div>';
   var m = rec.meta || {}, allFid = fd.allPostsFileId || m.allPostsFileId || '';
   var ent = _frmRdr.cache[rec.id];
-  if (allFid && !ent && (tabKey === 'forum_all' || tabKey === 'forum_gold')) {
+  if (allFid && !ent) {
     setTimeout(function () { ensureForumAllLoaded_(rec); }, 20);
   }
   var posts = (ent && Array.isArray(ent.allPosts) && ent.allPosts.length) ? ent.allPosts : (Array.isArray(fd.goldPosts) ? fd.goldPosts : []);
+  if (!posts.length && fd.opPost && fd.opPost.text) posts = [Object.assign({ postId: 'op1', page: 1, author: fd.opAuthor || 'OP', isOP: true, tier: 'S', score: 150 }, fd.opPost)];
   var linksArr = getEffectiveForumLinks_(fd, posts);
   var syn = fd.synthesis || {}, deb = syn.debate || {}, tUrl = fd.threadUrl || rec.srcUrl || '';
 
@@ -9560,7 +9587,7 @@ function renderForumTabContent_(rec, tabKey) {
   if (tabKey === 'forum_radar' || tabKey === 'forum_verdict') {
     rightHtml = renderForumRadarBodyHtml_(rec, fd, posts, linksArr);
   } else if (tabKey === 'forum_all' || tabKey === 'forum_gold') {
-    rightHtml = renderForumAllPostsBodyHtml_(rec, fd, posts, !!(ent && ent.allPosts), !!(ent && ent.loading));
+    rightHtml = renderForumAllPostsBodyHtml_(rec, fd, posts, !!(ent && ent.allPosts), !!(ent && ent.loading), (ent && ent.err) || '', !!allFid);
   } else if (tabKey === 'forum_debate') {
     var pros = Array.isArray(deb.pros) ? deb.pros : [], cons = Array.isArray(deb.cons) ? deb.cons : [], lims = Array.isArray(deb.hiddenLimits) ? deb.hiddenLimits : [];
     var mkSide = function (arr, bg, bd, ic) {
@@ -9605,6 +9632,22 @@ async function handleForumReaderClick_(act, el) {
     VamState.readTab = 'forum_all'; renderApp(); return true;
   }
   if (act === 'frmGoldMore') { _frmRdr.limit += 40; renderApp(); return true; }
+  if (act === 'frmReloadVault') {
+    var ridF = el.getAttribute('data-id') || ''; delete _frmRdr.cache[ridF];
+    if (VamState.activeRecord && VamState.activeRecord.id === ridF) await ensureForumAllLoaded_(VamState.activeRecord);
+    return true;
+  }
+  if (act === 'frmRecrawlAll') {
+    var uF = el.getAttribute('data-url') || '', dF = el.getAttribute('data-dom') || 'VIBE_AI';
+    if (!uF) { VamUI.toast('Thiếu link thớt Forum gốc!', true); return true; }
+    VamUI.toast('🚀 Đang xếp cào lại 100% ALL Comment vào Làn FORUM...');
+    var rEn = await VamApi.post({ mode: 'night', cmd: 'enqueueNightUrls', rawUrls: uF, domainCode: dF }, 35000);
+    if (rEn && rEn.status === 'ok') {
+      if (rEn.state) VamState.nightState = rEn.state;
+      VamUI.toast('✅ Đã xếp Làn FORUM cào lại 100% ALL Comment! (Với VOZ có Cloudflare, bật kèm PC Edge 1-Click để cào siêu tốc).');
+    } else VamUI.toast((rEn && rEn.message) || 'Lỗi xếp hàng cào lại!', true);
+    return true;
+  }
   if (act === 'frmJumpUpdatePages') { VamState.tab = 'step1'; VamState.b1Sub = 'forum'; VamState.activeRecord = null; renderApp(); VamUI.toast('Dán lại link thớt ở B1 Forum hoặc chạy PC Edge để quét trang mới!'); return true; }
   if (act === 'frmLinkAct') {
     var k = el.getAttribute('data-kind') || '', u = el.getAttribute('data-url') || '', tit = el.getAttribute('data-title') || u;
