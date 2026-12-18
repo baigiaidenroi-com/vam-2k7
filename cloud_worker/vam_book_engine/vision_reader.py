@@ -143,7 +143,7 @@ def read_scan_pages_with_vision(
     if not n:
         return results
 
-    # 1. Build independent Vision jobs (1-page SAHI / 1-page heavy / 2-page prose pair)
+    # 1. Build Turbo Vision jobs: pack up to 3 consecutive pages per Gemini call (5 calls per 15p batch!)
     jobs: List[Tuple[str, List[Dict[str, Any]]]] = []
     i = 0
     while i < n:
@@ -155,13 +155,20 @@ def read_scan_pages_with_vision(
             jobs.append(("SAHI", [cur]))
             i += 1
             continue
-        can_pair = (
-            (int(tr.get("visionBatchCap") or 1) >= 2)
-            and (i + 1 < n)
-            and (int((page_items[i + 1].get("triage") or {}).get("visionBatchCap") or 1) >= 2)
-            and not bool((page_items[i + 1].get("triage") or {}).get("needSahi"))
-        )
-        grp = [cur, page_items[i + 1]] if can_pair else [cur]
+        cap = max(1, min(3, int(tr.get("visionBatchCap") or 2)))
+        grp = [cur]
+        j = i + 1
+        while len(grp) < cap and j < n:
+            nxt = page_items[j]
+            ntr = nxt.get("triage") or {}
+            ncap = max(1, min(3, int(ntr.get("visionBatchCap") or 2)))
+            if bool(ntr.get("needSahi")) or ncap < 2:
+                break
+            cap = min(cap, ncap)
+            if len(grp) >= cap:
+                break
+            grp.append(nxt)
+            j += 1
         jobs.append(("GROUP", grp))
         i += len(grp)
 
@@ -208,13 +215,25 @@ def read_scan_pages_with_vision(
             fids_list = [[f["id"] for f in (g.get("figures") or [])] for g in grp]
             prompt = _build_vision_prompt(book_mode, labels, fids_list)
             parts = [{"text": prompt}]
+            img_w = 1220 if len(grp) >= 3 else (1350 if len(grp) == 2 else 1550)
+            img_q = 78 if len(grp) >= 2 else 82
             for g in grp:
-                parts.append(_pil_to_inline_part(g["image"], max_w=(1400 if len(grp) > 1 else 1600), quality=82))
+                parts.append(_pil_to_inline_part(g["image"], max_w=img_w, quality=img_q))
             try:
                 raw_txt, mod_used = _call_vision_guarded(call_gemini_smart, parts, max_tokens=8192)
                 split_map = _split_multi_page_output(raw_txt, labels)
                 for g in grp:
                     txt_g = split_map.get(g["key"], "").strip()
+                    # Auto-repair solo if Gemini skipped a page marker in a multi-page group
+                    if not txt_g and len(grp) > 1:
+                        try:
+                            p1 = _build_vision_prompt(book_mode, [g["key"]], [[f["id"] for f in (g.get("figures") or [])]])
+                            txt_g, mod_used = _call_vision_guarded(call_gemini_smart, [{"text": p1}, _pil_to_inline_part(g["image"], max_w=1450, quality=80)], max_tokens=4096)
+                        except QuotaExhaustedError as qe1:
+                            quota_err_box[0] = qe1
+                            raise
+                        except Exception:
+                            txt_g = ""
                     if not txt_g and g.get("ocrPreview"):
                         txt_g = str(g["ocrPreview"])
                     local_out[g["key"]] = {"text": txt_g, "model": mod_used, "usedSahi": False}

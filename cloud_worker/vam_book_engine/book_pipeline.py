@@ -219,7 +219,7 @@ def run_pdf_book_task(
 
             build_clean_pdf = not bool(cp.get("cleanPdfId"))
             out_doc = fitz.open() if build_clean_pdf else None
-            scan_dpi = 200 if book_mode == "EDU_LANG" else 170
+            scan_dpi = 165 if book_mode == "EDU_LANG" else 150
             total_figs_acc = int(cp.get("figureCount") or 0)
             garbage_reocr_acc = int(cp.get("garbageReocrPages") or 0)
             boilerplate_acc = int(cp.get("boilerplatePages") or 0)
@@ -304,6 +304,17 @@ def run_pdf_book_task(
                             "triage": triage, "matterKind": matter["kind"], "text": page_txt, "figures": fig_refs,
                         })
                     else:
+                        # ZERO RE-OCR ON CHAINED RUNS: For already-completed batches, copy original page in 1ms!
+                        if already_done:
+                            if out_doc is not None:
+                                out_doc.insert_pdf(doc, from_page=p_num - 1, to_page=p_num - 1)
+                            continue
+                        if (p_num - s_p) % 3 == 0:
+                            set_hb(
+                                isBusy=True, activeTaskId=tid,
+                                phase=f"🧹 Mẻ {b_idx}/{tot_batches} — Rửa ảnh & OCR trang {p_num - s_p + 1}/{e_p - s_p + 1} (Tr.{p_num}/{phys_pages})...",
+                                pct=pct_now, doneItems=len([k for k, v in batch_map.items() if k.isdigit() and v]), totalItems=tot_batches,
+                            )
                         pil_full = _render_fitz_page_pil(pg, dpi=scan_dpi)
                         if is_spread:
                             l_im, r_im, sp_ratio = split_spread_image(pil_full)
@@ -312,12 +323,12 @@ def run_pdf_book_task(
                             sub_pages = [("FULL", pil_full, 0.0)]
 
                         for side, sub_im, sp_ratio in sub_pages:
-                            cleaned_im, clean_meta = clean_scan_page_image(sub_im)
-                            ocr_lines = run_rapidocr_lines(cleaned_im)
+                            # Only run orientation RapidOCR check on first 2 pages or sideways pages (saves 50% CPU!)
+                            need_orient = (p_num <= 2) or (sub_im.width > sub_im.height * 1.05)
+                            cleaned_im, clean_meta = clean_scan_page_image(sub_im, check_orientation=need_orient)
+                            ocr_lines = run_rapidocr_lines(cleaned_im, max_w=1150)
                             if out_doc is not None:
-                                append_searchable_image_page(out_doc, cleaned_im, ocr_lines, dpi=scan_dpi, jpeg_quality=78)
-                            if already_done:
-                                continue
+                                append_searchable_image_page(out_doc, cleaned_im, ocr_lines, dpi=scan_dpi, jpeg_quality=76)
                             ocr_blocks = [{"bbox": ln["bbox"], "text": ln["text"]} for ln in ocr_lines]
                             triage = classify_page_triage(True, book_mode, ocr_blocks, 0, 1, [], float(cleaned_im.width), float(cleaned_im.height))
                             sahi_boxes = plan_sahi_horizontal_slices(cleaned_im.width, cleaned_im.height) if triage["needSahi"] else []

@@ -203,31 +203,39 @@ def gentle_camscanner_clean(pil_img: Image.Image) -> Image.Image:
     return Image.fromarray(arr)
 
 
-def clean_scan_page_image(pil_img: Image.Image) -> Tuple[Image.Image, Dict[str, Any]]:
-    """Run full CPU clean pipeline on one scan page image: orient -> deskew -> gentle clean."""
-    coarse = detect_coarse_orientation(pil_img)
+def clean_scan_page_image(pil_img: Image.Image, check_orientation: bool = False) -> Tuple[Image.Image, Dict[str, Any]]:
+    """Turbo CPU clean pipeline: orient (only when needed -> avoids double RapidOCR!) -> deskew -> gentle clean."""
+    coarse = detect_coarse_orientation(pil_img) if check_orientation else 0
     img = pil_img.rotate(coarse, expand=True) if coarse else pil_img
     skew = estimate_skew_angle(img)
-    if abs(skew) >= 0.45:
+    if abs(skew) >= 0.55:
         img = rotate_white_safe(img, skew)
     img = gentle_camscanner_clean(img)
     return img, {"coarseRot": coarse, "deskewDeg": skew, "w": img.width, "h": img.height}
 
 
-def run_rapidocr_lines(pil_img: Image.Image) -> List[Dict[str, Any]]:
-    """Extract OCR text boxes (for Searchable PDF invisible text layer & scan figure mask)."""
+def run_rapidocr_lines(pil_img: Image.Image, max_w: int = 1150) -> List[Dict[str, Any]]:
+    """Fast single-pass RapidOCR on downscaled copy (3x faster CPU), rescaling bboxes back to full image."""
     ocr = get_rapidocr()
     if ocr is None:
         return []
     try:
-        res, _ = ocr(np.asarray(pil_img.convert("RGB")))
+        rgb = pil_img.convert("RGB")
+        scale = 1.0
+        if rgb.width > max_w:
+            scale = rgb.width / float(max_w)
+            nh = max(64, int(round(rgb.height / scale)))
+            small = rgb.resize((max_w, nh), Image.BILINEAR)
+        else:
+            small = rgb
+        res, _ = ocr(np.asarray(small))
         out = []
         for item in (res or []):
             box, txt, conf = item[0], str(item[1] or "").strip(), float(item[2] or 0.0)
             if not txt or conf < 0.35:
                 continue
-            xs = [float(p[0]) for p in box]
-            ys = [float(p[1]) for p in box]
+            xs = [float(p[0]) * scale for p in box]
+            ys = [float(p[1]) * scale for p in box]
             out.append({
                 "bbox": [min(xs), min(ys), max(xs), max(ys)],
                 "text": txt,

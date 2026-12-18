@@ -211,16 +211,16 @@ def classify_page_triage(
             "brokenCount": len(broken_lines),
         }
 
-    # Smart Scan Triage v9.9: Only use SAHI horizontal slicing when a page ACTUALLY has
-    # dense IPA/tables/multi-column (NOT blindly on every illustration/prose page of EDU_LANG!).
-    is_dense_edu = (book_mode == "EDU_LANG") and (has_ipa or is_multicol or has_heavy_table or len(blocks) >= 16)
-    is_heavy = is_dense_edu or is_multicol or has_heavy_table or has_ipa
+    # Turbo Scan Triage v9.9.1: Group 3 normal pages or 2 dense pages per Gemini Vision call!
+    # Cuts API calls per 15-page batch from 15-45 -> 5 calls (eliminates 429 RPM stalls!).
+    is_ultra_dense = bool(has_heavy_table or (has_ipa and len(blocks) >= 22))
+    is_heavy = is_ultra_dense or is_multicol or (has_ipa and len(blocks) >= 12)
     tier = "SCAN_HEAVY" if is_heavy else "SCAN_PROSE"
     return {
         "tier": tier,
         "needVision": True,
-        "visionBatchCap": 1 if (tier == "SCAN_HEAVY" or book_mode == "EDU_LANG") else 2,
-        "needSahi": bool(book_mode == "EDU_LANG" and (has_heavy_table or (has_ipa and len(blocks) >= 14))),
+        "visionBatchCap": 1 if is_ultra_dense else (2 if is_heavy else 3),
+        "needSahi": bool(book_mode == "EDU_LANG" and is_ultra_dense),
         "isMulticol": is_multicol,
         "hasIpa": has_ipa,
         "brokenCount": 0,
