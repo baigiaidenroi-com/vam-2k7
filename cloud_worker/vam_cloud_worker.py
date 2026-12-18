@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 ===========================================================================
-VAM CLOUD PRO v7.9 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
+VAM CLOUD PRO v8.3 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Block AI)
 - Chay 3 VIDEO SONG SONG (ThreadPoolExecutor max_workers=3), 0 overlap, 0 trung key!
 - Tu dong do Model SONG tu AI Studio (/v1beta/models) + ho tro ca Key AIza & AQ. (Vertex) + Groq!
 - YouTube 6 tang chong chan (Transcript API list -> yt-dlp subs -> 4 client profiles + Deno + PO Token + Cookie)
@@ -1511,14 +1511,27 @@ def is_forum_url(u: str) -> bool:
 
 
 def fetch_forum_page_auto(page_url: str) -> Tuple[str, str]:
-    """Multi-Layer Forum Fetcher: Tang 1 curl_cffi Chrome TLS -> Tang 2 Jina Reader (vuot Cloudflare 0d!)."""
+    """Multi-Layer Forum Fetcher: 1) curl_cffi Chrome -> 2) CF Proxy / ScraperAPI (xuyen dem 0 PC!) -> 3) Jina Reader."""
     try:
         from curl_cffi import requests as cf_req
-        r = cf_req.get(page_url, impersonate="chrome", timeout=22, headers={"Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
+        r = cf_req.get(page_url, impersonate="chrome", timeout=20, headers={"Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
         if r.status_code == 200 and len(r.text) > 1500 and "Just a moment..." not in r.text and "cf-browser-verification" not in r.text:
             return "html", r.text
     except Exception:
         pass
+    if CF_PROXY_URL:
+        try:
+            from urllib.parse import quote as url_quote
+            if "{url}" in CF_PROXY_URL or "url=" in CF_PROXY_URL.lower():
+                target_u = CF_PROXY_URL.replace("{url}", url_quote(page_url, safe="")) if "{url}" in CF_PROXY_URL else (CF_PROXY_URL + url_quote(page_url, safe=""))
+                rp = requests.get(target_u, timeout=45, headers={"Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
+            else:
+                rp = requests.get(page_url, proxies={"http": CF_PROXY_URL, "https": CF_PROXY_URL}, timeout=35, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
+            if rp.status_code == 200 and len(rp.text) > 1500 and "Just a moment..." not in rp.text:
+                log(f"[CF PROXY OK] Vuot Cloudflare thanh cong: {page_url[:65]}")
+                return "html", rp.text
+        except Exception as ex_p:
+            log(f"[CF PROXY WARN] {str(ex_p)[:90]}")
     try:
         r2 = requests.get(page_url, timeout=18, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
         if r2.status_code == 200 and len(r2.text) > 1500 and "Just a moment..." not in r2.text:
@@ -1526,7 +1539,7 @@ def fetch_forum_page_auto(page_url: str) -> Tuple[str, str]:
     except Exception:
         pass
     try:
-        rj = requests.get("https://r.jina.ai/" + page_url, timeout=35, headers={"Accept": "text/plain", "User-Agent": "VAM-Cloud-v7.9"})
+        rj = requests.get("https://r.jina.ai/" + page_url, timeout=35, headers={"Accept": "text/plain", "User-Agent": "VAM-Cloud-v8.3"})
         if rj.status_code == 200 and len(rj.text) > 600 and "Just a moment" not in rj.text[:400]:
             return "md", rj.text
     except Exception:
@@ -1617,6 +1630,13 @@ def run_forum_task(task: Dict[str, Any]) -> bool:
     box_name = str(cp.get("box") or "")
     op_ref = [str(cp.get("opAuthor") or "")]
     gold_posts: List[Dict[str, Any]] = list(cp.get("goldPosts") or [])
+    if not gold_posts and last_done > 0:
+        try:
+            ld_f = call_gas("loadChunk", {"taskId": tid, "vid": "forum_gp"}, timeout=20)
+            if ld_f.get("status") == "ok" and isinstance((ld_f.get("chunks") or {}).get("goldPosts"), list):
+                gold_posts = list(ld_f["chunks"]["goldPosts"])
+        except Exception:
+            pass
     seen_ids = {str(p.get("postId")) for p in gold_posts if isinstance(p, dict)}
     need_chain = False
 
@@ -1652,7 +1672,10 @@ def run_forum_task(task: Dict[str, Any]) -> bool:
                 gold_posts.append(p)
         last_done = pg
         if pg % 8 == 0 or pg == 1:
-            cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldPosts": gold_posts[:450]})
+            cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldCount": len(gold_posts)})
+            cp.pop("goldPosts", None)
+            try: call_gas("saveChunk", {"taskId": tid, "vid": "forum_gp", "chunks": {"goldPosts": gold_posts[:240]}}, timeout=25)
+            except Exception: pass
             call_gas("updateTask", {"taskId": tid, "status": "PROCESSING", "title": title, "stage": f"💬 Đã cào {last_done}/{max_pages} trang ({len(gold_posts)} bài vàng)", "pct": pct_now, "doneItems": last_done, "totalItems": max_pages, "checkpoint": cp})
         if max_pages == 0 or pg >= min(max_pages, cap_pages):
             break
@@ -1660,7 +1683,10 @@ def run_forum_task(task: Dict[str, Any]) -> bool:
         time.sleep(random.uniform(0.9, 1.5))
 
     if need_chain:
-        cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldPosts": gold_posts[:500]})
+        cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldCount": len(gold_posts)})
+        cp.pop("goldPosts", None)
+        try: call_gas("saveChunk", {"taskId": tid, "vid": "forum_gp", "chunks": {"goldPosts": gold_posts[:240]}}, timeout=25)
+        except Exception: pass
         call_gas("updateTask", {"taskId": tid, "status": "PARTIAL", "title": title, "stage": f"⏳ Lưu Checkpoint Forum trang {last_done}/{max_pages} — nối phiên tự động...", "pct": min(70, int((last_done / max(1, max_pages)) * 70)), "doneItems": last_done, "totalItems": max_pages, "checkpoint": cp})
         return True
 
@@ -1705,8 +1731,13 @@ def run_forum_task(task: Dict[str, Any]) -> bool:
             syn_obj = {"consensus": {"verdict": title, "proPct": 50, "conPct": 50, "score": 8, "summary": txt_s[:300]}, "blocks10Md": txt_s}
 
     site_lbl = "VOZ" if "voz.vn" in clean_u.lower() else ("TinhTe" if "tinhte.vn" in clean_u.lower() else urlparse(clean_u).netloc)
-    forum_payload = {"site": site_lbl, "box": box_name, "title": title, "threadUrl": clean_u, "totalPages": max_pages or 1, "lastPageDone": last_done, "totalPosts": total_raw, "opAuthor": op_ref[0], "opPost": op_post, "goldPosts": gold_posts[:450], "chunks": chunks_out, "synthesis": syn_obj or None}
-    sv = call_gas("pushForum", {"forumData": forum_payload, "domainCode": dom}, timeout=75)
+    slim_gp = [dict(p, text=str(p.get("text") or "")[:1050]) for p in gold_posts[:220]]
+    forum_payload = {"site": site_lbl, "box": box_name, "title": title, "threadUrl": clean_u, "totalPages": max_pages or 1, "lastPageDone": last_done, "totalPosts": total_raw, "opAuthor": op_ref[0], "opPost": op_post, "goldPosts": slim_gp, "chunks": chunks_out, "synthesis": syn_obj or None}
+    sv = call_gas("pushForum", {"forumData": forum_payload, "domainCode": dom}, timeout=110)
+    if not sv.get("recordId"):
+        log(f"[PUSH FORUM RETRY] Lan 1 loi ({sv.get('message')}) -> thu lai ban gon 100 bai vang...")
+        forum_payload["goldPosts"] = slim_gp[:100]
+        sv = call_gas("pushForum", {"forumData": forum_payload, "domainCode": dom}, timeout=110)
     rid = str(sv.get("recordId") or "")
     call_gas("updateTask", {"taskId": tid, "status": "DONE" if rid else "ERROR", "title": title, "stage": f"✅ Xong Forum {last_done}/{max_pages} trang ({len(gold_posts)} bài vàng)" if rid else "Lỗi lưu Forum", "pct": 100 if rid else 0, "doneItems": last_done, "totalItems": max_pages or 1, "resultRecId": rid, "errorMsg": "" if rid else str(sv.get("message") or "")})
     return False
@@ -1919,7 +1950,7 @@ def trigger_self_chain() -> None:
 
 
 def main() -> None:
-    global GEMINI_KEYS, GROQ_API_KEY, GROQ_KEYS_RAW, DOMAINS_CFG, COOKIE_PATH, POT_ALIVE, STOP_HB
+    global GEMINI_KEYS, GROQ_API_KEY, GROQ_KEYS_RAW, DOMAINS_CFG, COOKIE_PATH, CF_PROXY_URL, POT_ALIVE, STOP_HB
     if not GAS_URL or not SYNC_SECRET:
         log("[ERROR] Thieu VAM_GAS_EXEC_URL hoac VAM_SYNC_SECRET trong GitHub Secrets!")
         sys.exit(1)
@@ -1939,6 +1970,9 @@ def main() -> None:
     GROQ_KEYS_RAW = [x for x in raw_g if x]
     GROQ_API_KEY = GROQ_KEYS_RAW[0] if GROQ_KEYS_RAW else "" 
     DOMAINS_CFG = pool.get("domains") or {}
+    cf_p = str(pool.get("cfProxyUrl") or "").strip()
+    if cf_p:
+        CF_PROXY_URL = cf_p
     yt_b64 = str(pool.get("ytCookieB64") or "").strip()
     if yt_b64:
         try:
@@ -1948,7 +1982,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v7.9 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v8.3 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
