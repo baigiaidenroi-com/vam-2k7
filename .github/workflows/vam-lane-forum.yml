@@ -1,0 +1,57 @@
+name: "VAM Lane 3: FORUM Worker (ALL Comments + S/A/B/C + Link Radar)"
+
+on:
+  repository_dispatch:
+    types: [vam-wake-forum]
+  workflow_dispatch:
+    inputs:
+      trigger_reason:
+        description: 'Ly do kich hoat Lan FORUM'
+        required: false
+        default: 'manual_forum'
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: vam-lane-forum
+  cancel-in-progress: false
+
+jobs:
+  run-lane-forum:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Cache Forum Ultra-Light venv (~5s Boot)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/vam-venv-forum
+            ~/.cache/pip
+          key: vam-v95-lane-forum-py311-v1
+          restore-keys: |
+            vam-v95-lane-forum-
+      - name: Ensure Forum HTTP deps
+        run: |
+          if [ ! -x "$HOME/.cache/vam-venv-forum/bin/python" ]; then
+            python -m venv "$HOME/.cache/vam-venv-forum"
+            "$HOME/.cache/vam-venv-forum/bin/pip" install --quiet --prefer-binary requests curl_cffi
+          fi
+      - name: Run VAM Cloud Worker [LANE=FORUM]
+        env:
+          VAM_WORKER_LANE: 'FORUM'
+          VAM_GAS_EXEC_URL: ${{ secrets.VAM_GAS_EXEC_URL }}
+          VAM_SYNC_SECRET: ${{ secrets.VAM_SYNC_SECRET }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GH_DISPATCH_TOKEN: ${{ secrets.GH_DISPATCH_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          VAM_MAX_RUNTIME_SEC: '2200'
+          VAM_WARM_STANDBY_SEC: '35'
+        run: |
+          "$HOME/.cache/vam-venv-forum/bin/python" cloud_worker/vam_cloud_worker.py

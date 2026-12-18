@@ -38,6 +38,10 @@ MAX_RUNTIME_SEC = int(os.environ.get("VAM_MAX_RUNTIME_SEC") or "2200")
 WARM_STANDBY_SEC = int(os.environ.get("VAM_WARM_STANDBY_SEC") or "90")
 PARALLEL_WORKERS = max(1, min(3, int(os.environ.get("VAM_PARALLEL_WORKERS") or "3")))
 LOCAL_EDGE_MODE = str(os.environ.get("VAM_LOCAL_EDGE_MODE") or "").strip().lower() in ("1", "true", "yes")
+WORKER_LANE = (os.environ.get("VAM_WORKER_LANE") or "ALL").strip().upper()
+if WORKER_LANE not in ("VIDEO", "BOOK", "FORUM", "ALL"):
+    WORKER_LANE = "ALL"
+LANE_WORKFLOW_MAP = {"VIDEO": "vam-lane-video.yml", "BOOK": "vam-lane-book.yml", "FORUM": "vam-lane-forum.yml", "ALL": "vam-cloud-worker.yml"}
 START_TS = time.time()
 PERM_LOCKED_RX = re.compile(r"available to this chann|members[- ]?only|member-only|join this channel|private video|video unavailable|deleted video|removed by the uploader|copyright claim|this live event will begin|sign in to confirm your age|video hội viên|khóa quyền xem", re.I)
 
@@ -69,7 +73,8 @@ TASK_LOCK = threading.Lock()
 STOP_HB = False
 
 HB_STATE: Dict[str, Any] = {
-    "workerName": ("VAM PC Edge Worker v6.2 (3 Luồng IP Nhà)" if LOCAL_EDGE_MODE else "VAM Cloud Worker v6.2 (3 Luồng Song Song)"),
+    "lane": WORKER_LANE,
+    "workerName": ("VAM PC Edge Worker v9.5 (IP Nhà)" if LOCAL_EDGE_MODE else f"VAM Cloud Lane [{WORKER_LANE}] v9.5"),
     "isBusy": False, "isWarmStandby": False, "activeTaskId": "", "activeTaskTitle": "",
     "phase": "Khởi động...", "pct": 0, "doneItems": 0, "totalItems": 0, "errItems": 0,
     "activeSlots": [], "pendingPreview": [], "recentResults": []
@@ -298,6 +303,43 @@ def gemini_endpoint_for_entry(entry: Dict[str, str], mod: str) -> str:
     return f"https://generativelanguage.googleapis.com/v1beta/models/{mod}:generateContent?key={k}"
 
 
+
+def build_lane_key_order(n: int, lane: str, provider: str, rr_offset: int) -> Tuple[List[int], int]:
+    """Soft Key Partitioning + Spillover for 3 parallel lanes (VIDEO | BOOK | FORUM).
+    Returns (ordered_indices, home_count) so each lane starts on its own non-overlapping home slice
+    and seamlessly spills over to remaining healthy keys only if home slice is on cooldown!
+    """
+    if n <= 1:
+        return ([0] if n == 1 else []), n
+    ln = (lane or "ALL").upper()
+    home: List[int] = []
+    if provider == "GROQ":
+        if ln == "VIDEO":
+            home = [i for i in range(n) if i % 3 == 0] or [0]
+        elif ln == "BOOK":
+            home = [i for i in range(n) if i % 3 == 1] or [n // 2]
+        elif ln == "FORUM":
+            home = [i for i in range(n) if i % 3 == 2] or [n - 1]
+    else:  # GEMINI
+        mid = max(1, n // 2)
+        if ln == "VIDEO":
+            home = list(range(0, mid))
+        elif ln == "BOOK":
+            home = list(range(mid, n))
+        elif ln == "FORUM":
+            home = [i for i in range(n) if i % 2 == 1] or [n - 1]
+    if not home:
+        home = list(range(n))
+    rot_h = rr_offset % len(home)
+    home_rot = home[rot_h:] + home[:rot_h]
+    home_set = set(home_rot)
+    spill = [i for i in range(n) if i not in home_set]
+    if spill:
+        rot_s = rr_offset % len(spill)
+        spill = spill[rot_s:] + spill[:rot_s]
+    return home_rot + spill, len(home_rot)
+
+
 def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> Tuple[bool, str, str]:
     """Xoay vong chuan MedFlow tren TOAN BO 8+ Key Groq song x cac Model Groq song (per key+model cooldown)."""
     global GROQ_RR
@@ -308,12 +350,16 @@ def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> 
     for gmod in LIVE_GROQ_CHAT_MODELS[:5]:
         # Gioi han prompt vua khop TPM free tier Groq (12K TPM -> ~18.000 ky tu an toan!)
         cap_chars = 16000 if "70b" in gmod or "120b" in gmod else 22000
-        for _ in range(gn):
+        with AI_LOCK:
+            g_off = GROQ_RR
+            GROQ_RR = (GROQ_RR + 1) % max(1, gn)
+        g_order, g_home_cnt = build_lane_key_order(gn, WORKER_LANE, "GROQ", g_off)
+        for pos_g, gi in enumerate(g_order):
             with AI_LOCK:
-                gi = GROQ_RR % gn
-                GROQ_RR = (GROQ_RR + 1) % gn
                 g_dead = gi in DEAD_GROQ_IDXS
                 g_cd = GROQ_KEY_CD.get((gi, gmod), 0)
+            if pos_g >= g_home_cnt and not g_dead and g_cd <= time.time():
+                time.sleep(random.uniform(0.6, 1.4))
             if g_dead or g_cd > time.time():
                 continue
             try:
@@ -379,10 +425,12 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
             yt_403_keys = set()
             for mod in models:
                 is_gemma = mod.startswith("gemma-")
-                for _ in range(n):
+                with AI_LOCK:
+                    k_off = RR_IDX
+                    RR_IDX = (RR_IDX + 1) % max(1, n)
+                k_order, k_home_cnt = build_lane_key_order(n, WORKER_LANE, "GEMINI", k_off)
+                for pos_k, ki in enumerate(k_order):
                     with AI_LOCK:
-                        ki = RR_IDX % n
-                        RR_IDX = (RR_IDX + 1) % n
                         is_dead = ki in DEAD_KEY_IDXS
                         cd = KEY_COOLDOWN.get((ki, mod), 0)
                         yt_cd = KEY_COOLDOWN.get((ki, "__YT_DIRECT__"), 0) if kind == "YT_DIRECT" else 0
@@ -1634,129 +1682,28 @@ def parse_forum_page_content(mode: str, raw: str, page_num: int, op_name_ref: Li
 
 
 def run_forum_task(task: Dict[str, Any]) -> bool:
-    """Tu dong cao & mo xe Forum hang tram trang 1-Click xuyen dem (Checkpoint tung 8 trang + Map-Reduce!)."""
-    tid, url, dom = task["id"], task["url"], task.get("domainCode") or "VIBE_AI"
-    clean_u = re.sub(r"/page-\d+/?$", "", re.sub(r"[#?].*$", "", str(url or "").strip())).rstrip("/")
-    cp = task.get("checkpoint") if isinstance(task.get("checkpoint"), dict) else {}
-    last_done = int(cp.get("lastPageDone") or 0)
-    max_pages = int(cp.get("totalPages") or 0)
-    total_raw = int(cp.get("totalPosts") or 0)
-    title = str(cp.get("title") or task.get("title") or clean_u)[:150]
-    box_name = str(cp.get("box") or "")
-    op_ref = [str(cp.get("opAuthor") or "")]
-    gold_posts: List[Dict[str, Any]] = list(cp.get("goldPosts") or [])
-    if not gold_posts and last_done > 0:
-        try:
-            ld_f = call_gas("loadChunk", {"taskId": tid, "vid": "forum_gp"}, timeout=20)
-            if ld_f.get("status") == "ok" and isinstance((ld_f.get("chunks") or {}).get("goldPosts"), list):
-                gold_posts = list(ld_f["chunks"]["goldPosts"])
-        except Exception:
-            pass
-    seen_ids = {str(p.get("postId")) for p in gold_posts if isinstance(p, dict)}
-    need_chain = False
+    """Zero-Loss 100% ALL Comment Forum Harvester + 4-Tier S/A/B/C + Link Radar -> Drive 5TB."""
+    from vam_forum_engine import run_forum_zero_loss_task
 
-    start_pg = last_done + 1
-    cap_pages = 120
-    pg = start_pg
-    while True:
-        if max_pages > 0 and pg > min(max_pages, cap_pages):
-            break
-        if rem_sec() < 420:
-            need_chain = True
-            break
-        p_url = clean_u if pg == 1 else f"{clean_u}/page-{pg}"
-        pct_now = min(70, int(5 + ((pg - 1) / max(1, min(max_pages or 10, cap_pages))) * 65))
-        set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=title[:110], phase=f"💬 Cào Forum trang {pg}/{max_pages or '?'} ({len(gold_posts)} bài vàng)...", pct=pct_now, doneItems=pg - 1, totalItems=max_pages or pg, activeSlots=[{"slot": 1, "idx": pg, "total": max_pages or pg, "title": f"{title[:42]} (Trang {pg})", "stage": "💬 Cào Forum"}])
-        mode, raw = fetch_forum_page_auto(p_url)
-        if not raw:
-            if pg == 1:
-                call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "🔒 Forum bị Cloudflare chặn IP Cloud", "errorMsg": "Cloudflare chặn IP máy ảo — chạy PC Edge 1-Click hoặc Bookmarklet ở B1 → 💬 Forum!", "pct": 0})
-                return False
-            break
-        t_pg, b_pg, mp_pg, ps = parse_forum_page_content(mode, raw, pg, op_ref)
-        if t_pg and (pg == 1 or title.startswith("http")):
-            title = t_pg
-        if b_pg and not box_name:
-            box_name = b_pg
-        if mp_pg > max_pages:
-            max_pages = mp_pg
-        total_raw += len(ps)
-        for p in ps:
-            if p["tier"] != "JUNK" and str(p["postId"]) not in seen_ids:
-                seen_ids.add(str(p["postId"]))
-                gold_posts.append(p)
-        last_done = pg
-        if pg % 8 == 0 or pg == 1:
-            cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldCount": len(gold_posts)})
-            cp.pop("goldPosts", None)
-            try: call_gas("saveChunk", {"taskId": tid, "vid": "forum_gp", "chunks": {"goldPosts": gold_posts[:240]}}, timeout=25)
-            except Exception: pass
-            call_gas("updateTask", {"taskId": tid, "status": "PROCESSING", "title": title, "stage": f"💬 Đã cào {last_done}/{max_pages} trang ({len(gold_posts)} bài vàng)", "pct": pct_now, "doneItems": last_done, "totalItems": max_pages, "checkpoint": cp})
-        if max_pages == 0 or pg >= min(max_pages, cap_pages):
-            break
-        pg += 1
-        time.sleep(random.uniform(0.9, 1.5))
+    def _call_ai_forum(prompt_txt: str, max_tok: int, prefer_groq: bool) -> Tuple[bool, str]:
+        ok, txt, _ = call_gemini_smart(
+            [{"text": prompt_txt}],
+            kind="DEEP",
+            max_tokens=max_tok,
+            prefer_groq=(prefer_groq and bool(LIVE_GROQ_KEYS)) or (len(LIVE_KEYS) == 0),
+        )
+        return ok, txt
 
-    if need_chain:
-        cp.update({"title": title, "box": box_name, "opAuthor": op_ref[0], "totalPages": max_pages, "lastPageDone": last_done, "totalPosts": total_raw, "goldCount": len(gold_posts)})
-        cp.pop("goldPosts", None)
-        try: call_gas("saveChunk", {"taskId": tid, "vid": "forum_gp", "chunks": {"goldPosts": gold_posts[:240]}}, timeout=25)
-        except Exception: pass
-        call_gas("updateTask", {"taskId": tid, "status": "PARTIAL", "title": title, "stage": f"⏳ Lưu Checkpoint Forum trang {last_done}/{max_pages} — nối phiên tự động...", "pct": min(70, int((last_done / max(1, max_pages)) * 70)), "doneItems": last_done, "totalItems": max_pages, "checkpoint": cp})
-        return True
-
-    gold_posts.sort(key=lambda x: (int(x.get("page") or 1), -int(x.get("score") or 0)))
-    buckets, cur_b, ps0, pe0 = [], [], 1, 1
-    for gp in gold_posts[:450]:
-        pno = int(gp.get("page") or 1)
-        if not cur_b:
-            ps0, pe0 = pno, pno
-        if (pno - ps0 >= 15 or len(cur_b) >= 35) and len(cur_b) >= 6:
-            buckets.append((f"Trang {ps0}–{pe0}", cur_b))
-            cur_b, ps0, pe0 = [gp], pno, pno
-        else:
-            cur_b.append(gp)
-            pe0 = max(pe0, pno)
-    if cur_b:
-        buckets.append((f"Trang {ps0}–{pe0}", cur_b))
-
-    chunks_out: List[Dict[str, Any]] = []
-    for bi, (rlbl, bposts) in enumerate(buckets, 1):
-        set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=title[:110], phase=f"🔬 Map Forum ({bi}/{len(buckets)}): {rlbl}...", pct=70 + int((bi / max(1, len(buckets))) * 18))
-        blob = "\n".join(f"[Trang {p.get('page')} · #{p.get('postId')} @{p.get('author')}{' (OP)' if p.get('isOP') else ''}]: {str(p.get('text') or '')[:480]}" for p in bposts)
-        pr_c = f'Phân tích chặng {rlbl} của thớt Forum "{title}". Trả về DUY NHẤT 1 JSON hợp lệ:\n{{"pages":"{rlbl}","summary":"2-3 câu diễn biến chính","keyShift":"Thay đổi quan điểm (nếu có)","pros":[{{"point":"...","cite":"Trang X · #id @Author"}}],"cons":[{{"point":"...","cite":"Trang X · #id @Author"}}],"resources":["..."]}}\n\n{blob[:22000]}'
-        ok_c, txt_c, _ = call_gemini_smart([{"text": pr_c}], kind="DEEP", max_tokens=4096, prefer_groq=bool(LIVE_GROQ_KEYS))
-        if ok_c:
-            m_j = re.search(r"\{[\s\S]*\}", txt_c)
-            try:
-                chunks_out.append(json.loads(m_j.group(0)) if m_j else {"pages": rlbl, "summary": txt_c[:400], "pros": [], "cons": []})
-            except Exception:
-                chunks_out.append({"pages": rlbl, "summary": txt_c[:400], "pros": [], "cons": []})
-
-    set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=title[:110], phase="⚖️ Reduce Phán Quyết, Tranh Luận 2 Chiều & 10 Khối Forum...", pct=92)
-    op_post = next((p for p in gold_posts if p.get("isOP") and int(p.get("page") or 1) == 1), gold_posts[0] if gold_posts else None)
-    pr_syn = f'Tổng hợp toàn bộ thớt Forum "{title}" ({max_pages} trang, {total_raw} bài) thành DUY NHẤT 1 JSON tiếng Việt có dấu (bảng Markdown phải xuống dòng mỗi hàng, CẤM bịa URL placeholder):\n{{"consensus":{{"verdict":"Kết luận 1 câu sắc bén","proPct":65,"conPct":35,"score":8.5,"summary":"3-4 câu tổng cục","actionNow":"Lời khuyên thực dụng ngay"}},"debate":{{"pros":[{{"point":"...","cite":"Trang X · #id"}}],"cons":[{{"point":"...","cite":"Trang X · #id"}}],"hiddenLimits":["Chi phí ẩn / Rủi ro 1","Giới hạn ẩn 2","Khi nào KHÔNG làm theo"]}},"timeline":[{{"pages":"Trang 1–15","summary":"...","keyShift":"..."}}],"tags":["Tag1","Tag2","Tag3","Tag4"],"blocks10Md":"Bài Markdown đủ ## KHỐI 1 đến ## KHỐI 10"}}\n\n=== BÀI OP ===\n{str((op_post or {}).get("text") or "")[:3000]}\n\n=== CÁC CHẶNG ===\n{json.dumps(chunks_out, ensure_ascii=False)[:24000]}'
-    ok_s, txt_s, _ = call_gemini_smart([{"text": pr_syn}], kind="DEEP", max_tokens=8192, prefer_groq=(len(LIVE_KEYS) == 0), prefer_strong=True)
-    syn_obj: Dict[str, Any] = {}
-    if ok_s:
-        m_sj = re.search(r"\{[\s\S]*\}", txt_s)
-        try:
-            syn_obj = json.loads(m_sj.group(0)) if m_sj else {}
-        except Exception:
-            syn_obj = {"consensus": {"verdict": title, "proPct": 50, "conPct": 50, "score": 8, "summary": txt_s[:300]}, "blocks10Md": txt_s}
-
-    site_lbl = "VOZ" if "voz.vn" in clean_u.lower() else ("TinhTe" if "tinhte.vn" in clean_u.lower() else urlparse(clean_u).netloc)
-    slim_gp = [dict(p, text=str(p.get("text") or "")[:1050]) for p in gold_posts[:220]]
-    forum_payload = {"site": site_lbl, "box": box_name, "title": title, "threadUrl": clean_u, "totalPages": max_pages or 1, "lastPageDone": last_done, "totalPosts": total_raw, "opAuthor": op_ref[0], "opPost": op_post, "goldPosts": slim_gp, "chunks": chunks_out, "synthesis": syn_obj or None}
-    sv = call_gas("pushForum", {"forumData": forum_payload, "domainCode": dom}, timeout=110)
-    if not sv.get("recordId"):
-        log(f"[PUSH FORUM RETRY] Lan 1 loi ({sv.get('message')}) -> thu lai ban gon 100 bai vang...")
-        forum_payload["goldPosts"] = slim_gp[:100]
-        sv = call_gas("pushForum", {"forumData": forum_payload, "domainCode": dom}, timeout=110)
-    rid = str(sv.get("recordId") or "")
-    call_gas("updateTask", {"taskId": tid, "status": "DONE" if rid else "ERROR", "title": title, "stage": f"✅ Xong Forum {last_done}/{max_pages} trang ({len(gold_posts)} bài vàng)" if rid else "Lỗi lưu Forum", "pct": 100 if rid else 0, "doneItems": last_done, "totalItems": max_pages or 1, "resultRecId": rid, "errorMsg": "" if rid else str(sv.get("message") or "")})
-    return False
-
+    return run_forum_zero_loss_task(
+        task=task,
+        fetch_page_fn=fetch_forum_page_auto,
+        call_gas=call_gas,
+        call_ai=_call_ai_forum,
+        set_hb=set_hb,
+        log=log,
+        rem_sec=rem_sec,
+        cap_pages=200,
+    )
 
 def run_task(task: Dict[str, Any]) -> bool:
     if str(task.get("platform") or "") == "PDF_BOOK":
@@ -1948,19 +1895,20 @@ def trigger_self_chain() -> None:
     for att in range(3):
         if tok and repo:
             try:
+                wf_name = LANE_WORKFLOW_MAP.get(WORKER_LANE, "vam-cloud-worker.yml")
                 r = requests.post(
-                    f"https://api.github.com/repos/{repo}/actions/workflows/vam-cloud-worker.yml/dispatches",
+                    f"https://api.github.com/repos/{repo}/actions/workflows/{wf_name}/dispatches",
                     headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"},
-                    json={"ref": "main", "inputs": {"trigger_reason": f"self_chain_{att+1}"}},
+                    json={"ref": "main", "inputs": {"trigger_reason": f"self_chain_{WORKER_LANE.lower()}_{att+1}"}},
                     timeout=20,
                 )
                 if r.status_code in (200, 201, 204):
-                    log(f"[CHAIN] Da kich hoat phien Cloud ke tiep (GH_DISPATCH_TOKEN, att={att+1})!")
+                    log(f"[CHAIN] Da kich hoat Lan {WORKER_LANE} ({wf_name}, att={att+1})!")
                     return
             except Exception as e:
                 log(f"[CHAIN GH WARN] {e}")
         try:
-            res = call_gas("selfChain", timeout=25)
+            res = call_gas("selfChain", {"lane": WORKER_LANE}, timeout=25)
             log(f"[CHAIN VIA VAM SERVER att={att+1}] {res.get('status')} - {res.get('message')}")
             if res.get("status") == "ok":
                 return
@@ -2004,12 +1952,12 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v9.0.0 BOOK MASTER STUDIO ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v9.5.0 [LANE={WORKER_LANE}] ({PARALLEL_WORKERS} LUONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
         while rem_sec() > 380:
-            cl = call_gas("claimNext", {"includeError": True} if LOCAL_EDGE_MODE else None)
+            cl = call_gas("claimNext", {"lane": WORKER_LANE, "includeError": True} if LOCAL_EDGE_MODE else {"lane": WORKER_LANE})
             if cl.get("claimed") and cl.get("task"):
                 set_hb(isWarmStandby=False)
                 t_cur = cl["task"]
@@ -2029,7 +1977,7 @@ def main() -> None:
                 got_new = False
                 while time.time() < until and rem_sec() > 360:
                     set_hb(isBusy=False, isWarmStandby=True, activeTaskId="", phase=f"🔥 Trực nóng ({int(until - time.time())}s) — thêm link sẽ chạy ngay!", pct=100, activeSlots=[])
-                    cl2 = call_gas("claimNext")
+                    cl2 = call_gas("claimNext", {"lane": WORKER_LANE})
                     if cl2.get("claimed") and cl2.get("task"):
                         set_hb(isWarmStandby=False)
                         t_cur2 = cl2["task"]
@@ -2053,7 +2001,7 @@ def main() -> None:
         # CHOT AN TOAN XUYEN DEM: Neu thoat vong lap do can gio (<=280s) nhung van con bai PENDING/PARTIAL -> BAT BUOC noi phien!
         if not need_chain and not LOCAL_EDGE_MODE:
             try:
-                chk_p = call_gas("hasPending", timeout=20)
+                chk_p = call_gas("hasPending", {"lane": WORKER_LANE}, timeout=20)
                 if chk_p.get("hasPending"):
                     need_chain = True
                     log(f"[CHAIN SAFETY] Con {chk_p.get('count', 1)} tac vu PENDING/PARTIAL -> kich hoat noi phien tu dong!")

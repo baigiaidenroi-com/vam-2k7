@@ -7,10 +7,15 @@ from __future__ import annotations
 import re
 from typing import Any, Callable, Dict, List, Tuple
 
-_CHAPTER_HEAD_RX = re.compile(
-    r"^(?:#{1,3}\s*)?(?:CHƯƠNG|CHUONG|PHẦN|PHAN|BÀI|BAI|UNIT|LESSON|PART|CHAPTER)\s+(?:\d+|[IVXLCDM]+)\b[^\n]{0,110}$",
+_CHAPTER_NUM_RX = re.compile(
+    r"^(?:#{1,3}\s*)?(?:CHƯƠNG|CHUONG|PHẦN|PHAN|UNIT|LESSON|PART|CHAPTER|BÀI|BAI)\s+(\d{1,3})\b([^\n]{0,95})$",
     re.IGNORECASE | re.MULTILINE,
 )
+_CHAPTER_ROMAN_RX = re.compile(
+    r"^(?:#{1,3}\s*)?(?:CHƯƠNG|CHUONG|PHẦN|PHAN|PART|CHAPTER)\s+(I{1,3}|IV|V|VI{1,3}|IX|X|XI{1,3}|XIV|XV)\b([^\n]{0,95})$",
+    re.MULTILINE,
+)
+_ROMAN_MAP = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10, "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15}
 
 
 def stitch_and_polish_batch_groq(
@@ -110,13 +115,41 @@ def segment_into_chapters(
 
     if len(starts) < 2:
         starts = []
+        last_ch_num = 0
         for idx, p in enumerate(all_pages):
+            if str(p.get("matterKind") or "BODY").upper() != "BODY":
+                continue
             txt = str(p.get("text") or "")
-            m = _CHAPTER_HEAD_RX.search(txt[:500])
+            head_zone = txt[:320]
+            # Check top 5 non-empty lines only (true chapter headers start near top of page)
+            top_lines = "\n".join([ln.strip() for ln in head_zone.splitlines() if ln.strip()][:5])
+            m = _CHAPTER_NUM_RX.search(top_lines)
+            c_num = 0
+            raw_h = ""
             if m:
-                ch_t = re.sub(r"^#+\s*", "", m.group(0)).strip()[:110]
-                if not starts or (idx - starts[-1][0]) >= 2:
-                    starts.append((idx, ch_t))
+                c_num = int(m.group(1))
+                raw_h = m.group(0)
+            else:
+                mr = _CHAPTER_ROMAN_RX.search(top_lines)
+                if mr:
+                    c_num = _ROMAN_MAP.get(mr.group(1), 0)
+                    raw_h = mr.group(0)
+            if not raw_h:
+                continue
+            ch_t = re.sub(r"^#+\s*", "", raw_h).strip()
+            # Reject prose sentences & TOC dot-leaders ("Chương 5 ...... 82")
+            if len(ch_t) > 95 or ch_t.endswith((".", "?", "!", ",")) or re.search(r"\.{3,}\s*\d+$", ch_t):
+                continue
+            # Monotonic sequence guard: never jump Ch.1 -> Ch.5 -> Ch.2 or duplicate Ch.5!
+            if c_num > 0:
+                if c_num <= last_ch_num or (last_ch_num > 0 and c_num > last_ch_num + 2):
+                    continue
+                if last_ch_num == 0 and c_num > 2:
+                    continue
+            if not starts or (idx - starts[-1][0]) >= 2:
+                starts.append((idx, ch_t[:110]))
+                if c_num > 0:
+                    last_ch_num = c_num
 
     if len(starts) < 2:
         step = 25 if len(all_pages) > 40 else max(1, len(all_pages))

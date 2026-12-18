@@ -445,8 +445,9 @@ def score_vietnamese_text_quality(text: str) -> Dict[str, Any]:
     vn_accent_words = sum(1 for w in alpha_words if _VN_DIACRITIC_RX.search(w))
     vn_ratio = vn_accent_words / float(n_words)
 
-    # 5. Tofu / control / standalone pipe noise
-    noise_chars = raw.count("\ufffd") + raw.count("\x00") + len(re.findall(r"(?:^|\s)[|lI]{1,2}(?:\s|$)", raw))
+    # 5. Tofu / control / embedded digit-or-punct inside Vietnamese words (e.g. d6i, c6, vic?c, tw;mg)
+    embedded_corrupt = len(re.findall(r"[A-Za-zÀ-ỹ][0-9?;:~][A-Za-zÀ-ỹ]|\b[a-z]{1,2}[0-9][a-z]?\b", raw))
+    noise_chars = raw.count("\ufffd") + raw.count("\x00") + embedded_corrupt * 2 + len(re.findall(r"(?:^|\s)[|lI]{1,2}(?:\s|$)", raw))
     noise_ratio = noise_chars / float(max(1, n_words))
 
     penalties = 0.0
@@ -461,10 +462,13 @@ def score_vietnamese_text_quality(text: str) -> Dict[str, Any]:
         penalties += 0.35
         reasons.append(f"tiny_lines={tiny_line_ratio:.2f}")
     if noise_ratio >= 0.08:
-        penalties += min(0.35, noise_ratio * 2.5)
+        penalties += min(0.45, noise_ratio * 2.8)
         reasons.append(f"noise={noise_ratio:.2f}")
+    if embedded_corrupt >= 2 and (embedded_corrupt / float(n_words)) >= 0.04:
+        penalties += min(0.45, (embedded_corrupt / float(n_words)) * 4.0)
+        reasons.append(f"embedded_corrupt={embedded_corrupt}")
     # Only penalize missing Vietnamese diacritics if it also shows broken-OCR traits (so pure English exercises aren't falsely flagged!)
-    if n_words >= 18 and vn_ratio < 0.03 and (tiny_line_ratio >= 0.45 or weird_case >= 1 or bad_cluster >= 1):
+    if n_words >= 18 and vn_ratio < 0.03 and (tiny_line_ratio >= 0.45 or weird_case >= 1 or bad_cluster >= 1 or embedded_corrupt >= 2):
         penalties += 0.30
         reasons.append(f"low_vn_diacritic={vn_ratio:.2f}")
 

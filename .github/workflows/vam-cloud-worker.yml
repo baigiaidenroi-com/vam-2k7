@@ -91,6 +91,7 @@ jobs:
 
       - name: Run VAM Cloud Pro v7.6 Immortal Deep-3m Worker
         env:
+          VAM_WORKER_LANE: 'ALL'
           VAM_GAS_EXEC_URL: ${{ secrets.VAM_GAS_EXEC_URL }}
           VAM_SYNC_SECRET: ${{ secrets.VAM_SYNC_SECRET }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
