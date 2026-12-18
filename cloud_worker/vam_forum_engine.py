@@ -24,8 +24,8 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 _FORUM_INTERNAL_RX = re.compile(
-    r"(?:voz\.vn|tinhte\.vn)/(?:t/|members|attachments|goto|styles|data|reactions|account|login|register|misc|help|whats-new|forums/)|"
-    r"\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js)(?:\?|$)",
+    r"^https?://(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn|xamvn\.[a-z]+)(?:/|$|\?|#)|"
+    r"\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff2?)(?:\?|$)",
     re.IGNORECASE,
 )
 _NUM_DATA_RX = re.compile(
@@ -262,19 +262,32 @@ def parse_forum_page_zero_loss(
                 max_pg = n
         chunks = re.split(r"(?m)(?=^#{1,4}\s+\[|^\*{2}[A-Za-z0-9_.\-]{2,30}\*{2}|\n\s*#\d+\s*\n)", raw)
         for idx, ch in enumerate(chunks):
-            txt = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", ch)
-            # Strip empty Jina blockquote lines `>` & collapse vertical bloat
-            cl_lines = [re.sub(r"^\s*(?:>\s*)+", "", ln).strip() for ln in txt.splitlines()]
-            cl_lines = [ln for ln in cl_lines if ln and not re.match(r"^Image\s+\d+:?$", ln, re.I)]
+            m_au_j = re.search(r"\[([A-Za-z0-9_.\-]{2,32})\]\(https?://(?:www\.)?(?:voz\.vn|tinhte\.vn)/(?:u|members)/[^)]+\)", ch, re.I)
+            real_au_j = m_au_j.group(1).strip() if m_au_j else ""
+            txt = re.sub(r"!\[[^\]]*\]\([^)]+\)|\[\s*\]\([^)]*\)|\[[^\]]*\]\(\s*javascript:[^)]*\)", "", ch, flags=re.I)
+            txt = re.sub(r"\[([^\]]{1,140})\]\((https?://(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn)[^)]*)\)", lambda m: "" if (re.search(r"/(?:u|members|p|reactions|feeds|search|forums|whats-new)/", m.group(2), re.I) or re.match(r"^(?:diễn đàn|bảng tin|bài viết mới|tìm kiếm diễn đàn|tìm kiếm|nóng|thịnh hành|mới|dành cho bạn|đăng nhập|đăng ký|#\d+|\d{1,2}/\d{1,2}/\d{2,4})$", m.group(1).strip(), re.I)) else m.group(1).strip(), txt, flags=re.I)
+            txt = re.sub(r"https?://(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn)[^\s<>\]\)]*", "", txt, flags=re.I)
+            cl_lines = []
+            for ln0 in txt.splitlines():
+                ln = re.sub(r"^\s*(?:>\s*)+", "", ln0).strip()
+                ln = re.sub(r"^#{1,6}\s*", "", ln).strip()
+                ln_nb = re.sub(r"^[\-\*•▪►]\s*", "", ln).strip()
+                if not ln_nb or re.match(r"^(?:Title|URL Source|Final URL|Published Time|Markdown Content|Image\s+\d+|\[?Post\s+\d+\]?|Senior Member|Junior Member|New Member|Active Member|Well-Known Member|Member|Moderator|#\d+|\d{1,2}/\d{1,2}/\d{2,4}|Diễn đàn|Bảng tin|Bài viết mới|Tìm kiếm diễn đàn|Nóng|Thịnh hành|Dành cho bạn)", ln_nb, re.I):
+                    continue
+                if re.fullmatch(r"[\-\*•#.,;:!?…()\[\]\s]+", ln_nb):
+                    continue
+                if not cl_lines and real_au_j and ln_nb.lower() == real_au_j.lower():
+                    continue
+                cl_lines.append(ln)
             txt = "\n".join(cl_lines)[:5000]
-            if len(txt) < 3 or re.match(r"^(?:Title|URL Source|Markdown Content):", txt, re.I):
+            if len(txt) < 3:
                 continue
             is_op = (page_num == 1 and idx <= 1)
             links = extract_all_clean_links(txt)
             p_obj = {
                 "postId": f"m{page_num}_{idx}",
                 "page": page_num,
-                "author": "OP" if is_op else f"Member#{idx+1}",
+                "author": real_au_j or ("OP" if is_op else f"Member#{idx+1}"),
                 "isOP": is_op,
                 "time": "",
                 "reacts": 0,

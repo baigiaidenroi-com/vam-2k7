@@ -1916,6 +1916,19 @@ body.dark .frm-lchip { background: #2e1065; color: #ddd6fe; }
 .frm-scan-au { font-size: 12px; flex-shrink: 0; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .frm-scan-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
 
+/* === FORUM v9.6.1: COMMENT TITLE + SPECIAL NEW LINK BADGE === */
+.frm-post-title { font-size: calc(var(--read-fs, 15px) * 1.03); font-weight: 900; color: var(--ink); line-height: 1.35; margin: 2px 0 4px; }
+.frm-card-compact.has-special-link { background: linear-gradient(180deg, rgba(16,185,129,0.045), var(--surface) 45%); }
+.frm-lchip-new {
+  display: inline-flex; align-items: center; font-size: 11.5px; font-weight: 900;
+  padding: 2px 8px; border-radius: 99px; background: #dcfce7; color: #166534;
+  border: 1px solid #86efac; text-decoration: none; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+body.dark .frm-lchip-new { background: #064e3b; color: #a7f3d0; border-color: #10b981; }
+.frm-ilink.is-new { color: #047857; font-weight: 800; background: rgba(16,185,129,0.12); padding: 0 4px; border-radius: 4px; text-decoration: none; }
+body.dark .frm-ilink.is-new { color: #6ee7b7; background: rgba(16,185,129,0.2); }
+.frm-ilink.is-dup { color: var(--muted); font-weight: 600; text-decoration: underline; }
+
 </style>
 </head>
 <body data-step="home">
@@ -1937,8 +1950,8 @@ body.dark .frm-lchip { background: #2e1065; color: #ddd6fe; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261218-VAM-V9.6.0',
-  VERSION: 'v9.6.0',
+  BUILD_ID: 'BLD-20261218-VAM-V9.6.1',
+  VERSION: 'v9.6.1',
   RELEASE_DATE: '18/12/2026',
   PHASE_LABEL: 'v9.6.0 FORUM COMPACT 2-COL & MEGA-PAGE — Gom 1–3 Trang + Chia Đôi 2 Cột PC + Chế Độ Lướt Nhanh + Diệt Dòng Rác >',
   WHATS_NEW: [
@@ -9318,90 +9331,135 @@ function handleForumHarvestChange(target) {
 
 
 // =========================================================================
-// FILE: vam_forum_format.js | VAM CLOUD PRO v9.6.0 (FORUM COMPACT ENGINE)
-// MO TA: Lam sach van ban Forum/Jina (diet dong trong `>`, render link & dam gon),
-//        Gom trang thanh toi da 1-3 Mega-Page (0 bam 19 lan),
-//        Chuan hoa lai Tang S/A/B/C thong minh cho ca thot cu!
+// FILE: vam_forum_format.js | VAM CLOUD PRO v9.6.1 (ULTRA-CLEAN FORUM ENGINE)
+// MO TA: Xoa sach 100% rac Jina/VOZ (Title/URL Source/[](javascript:)/#/[/nav),
+//        Giu DUNG Tieu de + Noi dung tung user, loc Link Dac Biet & KHONG LAP TRUNG,
+//        Gom 1-3 Mega-Page + Tu can bang Tang S/A/B/C chuan!
 // =========================================================================
 
 function isForumExtLink_(url) {
-  var u = String(url || '').trim().toLowerCase();
-  var rxInt = /(?:voz\.vn|tinhte\.vn)\/(?:t\/|members|attachments|goto|styles|data|reactions|account|login|forums\/)/i;
-  var rxImg = /\.(?:png|jpg|jpeg|gif|webp|svg|ico)(?:\?|$)/i;
-  return u.indexOf('http') === 0 && !rxInt.test(u) && !rxImg.test(u);
+  var u = String(url || '').trim();
+  if (!/^https?:\/\//i.test(u)) return false;
+  var rxSelf = /^https?:\/\/(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn|xamvn\.[a-z]+)(?:\/|$|\?|#)/i;
+  var rxJunk = /\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff2?)(?:\?|$)|gravatar\.com|w3\.org|schema\.org/i;
+  return !rxSelf.test(u) && !rxJunk.test(u);
+}
+
+function normExtLinkKey_(url) {
+  return String(url || '').trim().toLowerCase().replace(/^https?:\/\/(?:www\.)?/, '').replace(/[?#].*$/, '').replace(/\/+$/, '');
+}
+
+function extractRealForumAuthor_(rawAuthor, rawText) {
+  var cur = String(rawAuthor || '').trim();
+  if (cur && !/^(?:Member#\d+|Anon)$/i.test(cur)) return cur;
+  var m = String(rawText || '').match(/\[([A-Za-z0-9_.\-\u00C0-\u1EF9 ]{2,32})\]\(https?:\/\/(?:www\.)?(?:voz\.vn|tinhte\.vn)\/(?:u|members)\/[^)]+\)/i);
+  if (m && m[1]) return m[1].trim();
+  return cur || 'Member';
 }
 
 function cleanForumRawText_(rawText) {
   var s = String(rawText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-  // Remove Jina image placeholders & empty markdown quote lines `>` or `>  `
-  var lines = s.split('\n'), out = [], prevBlank = false;
+  // 1. Strip Jina page headers & empty markdown/javascript links globally
+  s = s.replace(/!\[\s*[^\]]*\]\([^)]*\)/g, '');
+  s = s.replace(/\[\s*\]\([^)]*\)/g, '');
+  s = s.replace(/\[([^\]]{0,120})\]\(\s*javascript:[^)]*\)/gi, '');
+  // 2. Strip internal VOZ/TinhTe markdown links: keep meaningful text (if not UI chrome), drop internal URL!
+  var rxNavLbl = /^(?:diễn đàn|bảng tin|bài viết mới|tìm kiếm diễn đàn|nóng|thịnh hành|mới|dành cho bạn|đăng nhập|đăng ký|trang trước|tiếp|sau|trước|thích|trả lời|báo cáo|chia sẻ|reactions?|like|quote|reply|report|share|click to expand.*|#\d+|\d{1,2}\/\d{1,2}\/\d{2,4}|\d+\s*(?:phút|giờ|ngày|tuần|tháng)\s*trước|hôm nay.*|hôm qua.*)$/i;
+  s = s.replace(/\[([^\]]{1,160})\]\((https?:\/\/(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn|xamvn\.[a-z]+)[^)]*)\)/gi, function (_, lbl, u) {
+    var cl = String(lbl || '').replace(/\*\*|`/g, '').trim();
+    if (!cl || rxNavLbl.test(cl) || /\/(?:u|members|p|reactions|feeds|search|forums)\//i.test(u)) return '';
+    return cl;
+  });
+  // 3. Remove bare internal VOZ/TinhTe URLs & javascript: tokens
+  s = s.replace(/https?:\/\/(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn|xamvn\.[a-z]+)[^\s<>\]\)]*/gi, '');
+  s = s.replace(/\bjavascript:[^\s)]*/gi, '');
+
+  // 4. Line-by-line deep chrome & noise scrubber
+  var rxSkipLine = /^(?:[\-\*•▪►]\s*)?(?:(?:Title|URL Source|Final URL|Published Time|Markdown Content|Warning)\s*:|(?:Image\s+\d+|\[?Post\s+\d+\]?|Click to expand|Trang trước|Trang sau|Đăng nhập|Đăng ký|Bạn phải đăng nhập|Thích\s*Trả lời|Like\s*Quote\s*Reply|Reactions?:))/i;
+  var rxRankLine = /^#{0,6}\s*(?:Senior Member|Junior Member|New Member|Active Member|Well-Known Member|Member|Moderator|Super Moderator|Administrator|Staff member|Banned|VOZer|Chủ thớt)\s*$/i;
+  var rxNavLine = /^(?:[\-\*•▪►]\s*)?(?:Diễn đàn|Bảng tin|Bài viết mới|Tìm kiếm diễn đàn|Nóng|Thịnh hành|Mới|Dành cho bạn|Menu|Search|Forums|What's new|Members)(?:\s+(?:Diễn đàn|Bảng tin|Bài viết mới|Tìm kiếm diễn đàn|Nóng|Thịnh hành|Mới|Dành cho bạn)){0,6}\s*$/i;
+  var rxPostNumOrDate = /^(?:[\-\*•▪►]\s*)?(?:#\d+|\d{1,2}\/\d{1,2}\/\d{2,4}|Hôm (?:nay|qua)\s+lúc\s+\d{1,2}:\d{2}|(?:Thứ\s+\w+|Chủ nhật)\s+lúc\s+\d{1,2}:\d{2})\s*$/i;
+  var rxUserOnly = /^[A-Za-z0-9_.\-]{3,28}\s*$/;
+
+  var lines = s.split('\n'), out = [];
   for (var i = 0; i < lines.length; i++) {
     var ln = lines[i].replace(/^\s*(?:>\s*)+/, '').trim();
-    if (/^Image\s+\d+\s*:?\s*$/i.test(ln) || /^[-_=*]{4,}$/.test(ln)) continue;
-    if (!ln) {
-      if (out.length && !prevBlank) { out.push(''); prevBlank = true; }
-      continue;
-    }
-    prevBlank = false;
+    if (!ln) continue;
+    if (rxSkipLine.test(ln) || rxRankLine.test(ln) || rxNavLine.test(ln) || rxPostNumOrDate.test(ln)) continue;
+    // Strip markdown hashes `##### `, stray leading/trailing brackets & lone bullets
+    ln = ln.replace(/^#{1,6}\s*/, '').replace(/\[\s*\]/g, '').replace(/^\s*[\[\]]+\s*/, '').replace(/\s*[\[\]]+\s*$/, '').trim();
+    // Clean orphaned `[` or `]` not belonging to markdown link `[label](http...)`
+    if (ln.indexOf('](') === -1) ln = ln.replace(/[\[\]]/g, '').trim();
+    // Skip empty/punctuation-only lines or bare username echoed at very top of Jina chunk
+    if (!ln || /^[\-\*•▪►#.,;:!?…↗()\[\]\s]+$/.test(ln)) continue;
+    if (out.length === 0 && rxUserOnly.test(ln)) continue;
     out.push(ln);
   }
-  while (out.length && !out[out.length - 1]) out.pop();
   return out.join('\n');
 }
 
-function formatForumInlineCompact_(line) {
-  // 1. Protect markdown links [Label](https://url) with tokens before escaping HTML
+function extractForumTitleAndBody_(cleanText) {
+  var lines = String(cleanText || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+  if (!lines.length) return { title: '', bodyLines: [] };
+  var first = lines[0].replace(/^[\-\*•▪►\d.)\s]+/, '').replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+  if (!first && lines.length > 1) {
+    first = lines[1].replace(/^[\-\*•▪►\d.)\s]+/, '').replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/https?:\/\/\S+/g, '').replace(/\s+/g, ' ').trim();
+  }
+  var title = first.length > 92 ? (first.substring(0, 89).replace(/\s+\S*$/, '') + '…') : first;
+  // If first line is already completely shown in title (<=92 chars and has no URL), skip repeating it in body!
+  var hasUrlInFirst = /https?:\/\//i.test(lines[0]);
+  var bodyLines = (!hasUrlInFirst && lines[0].length <= 92 && lines.length > 1) ? lines.slice(1) : lines;
+  return { title: title, bodyLines: bodyLines };
+}
+
+function formatForumInlineCompact_(line, seenInlineLinks) {
   var toks = [];
+  var mkLink = function (lbl, url) {
+    var cleanU = String(url || '').replace(/[.,;:!?)]+$/, '');
+    if (!isForumExtLink_(cleanU)) return lbl ? escapeHtml(lbl) : '';
+    var k = normExtLinkKey_(cleanU);
+    var isDup = seenInlineLinks && seenInlineLinks[k];
+    if (seenInlineLinks) seenInlineLinks[k] = true;
+    var disp = (lbl && !/^https?:\/\//i.test(lbl)) ? lbl : cleanU.replace(/^https?:\/\/(?:www\.)?/i, '').substring(0, 44);
+    var idx = toks.length;
+    toks.push('<a class="frm-ilink ' + (isDup ? 'is-dup' : 'is-new') + '" href="' + escapeHtml(cleanU) + '" target="_blank" rel="noopener">' + (isDup ? '🔗 ' : '✨ ') + escapeHtml(disp) + ' ↗</a>');
+    return '@@FLK' + idx + '@@';
+  };
   var s = String(line || '').replace(/\[([^\]]{1,120})\]\((https?:\/\/[^\s)]+)\)/g, function (_, lbl, url) {
-    var cleanL = String(lbl || '').replace(/\*\*/g, '').trim();
-    var idx = toks.length;
-    toks.push('<a class="frm-ilink" href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(cleanL || url.replace(/^https?:\/\//i, '').substring(0, 42)) + ' ↗</a>');
-    return '@@FLK' + idx + '@@';
+    return mkLink(String(lbl || '').replace(/\*\*/g, '').trim(), url);
   });
-  // 2. Protect bare URLs
-  s = s.replace(/(https?:\/\/[^\s<>\]\)]+)/g, function (url) {
-    var cleanU = url.replace(/[.,;:!?)]+$/, '');
-    var idx = toks.length;
-    toks.push('<a class="frm-ilink" href="' + escapeHtml(cleanU) + '" target="_blank" rel="noopener">' + escapeHtml(cleanU.replace(/^https?:\/\/(www\.)?/i, '').substring(0, 48)) + ' ↗</a>');
-    return '@@FLK' + idx + '@@';
-  });
-  // 3. Escape HTML safely
+  s = s.replace(/(https?:\/\/[^\s<>\]\)]+)/g, function (url) { return mkLink('', url); });
   s = escapeHtml(s);
-  // 4. Bold **...** & inline code `...`
   s = s.replace(/\*\*([^*\n]{1,180})\*\*/g, '<strong>$1</strong>');
   s = s.replace(/`([^`\n]{1,100})`/g, '<code class="bkp-code">$1</code>');
-  // 5. Restore protected links
   s = s.replace(/@@FLK(\d+)@@/g, function (_, n) { return toks[parseInt(n, 10)] || ''; });
   return s;
 }
 
-function renderCleanForumPostHtml_(rawText, opts) {
-  var o = opts || {}, clean = cleanForumRawText_(rawText);
-  if (!clean) return '<div style="color:var(--muted);font-style:italic;font-size:12.5px;">(Không có nội dung chữ)</div>';
-  var lines = clean.split('\n').filter(function (x) { return x.trim().length > 0; });
-  var maxLn = o.expandAll || o.isExpanded ? 9999 : (o.maxLines || 8);
+function renderCleanForumPostHtml_(bodyLines, opts) {
+  var o = opts || {}, lines = Array.isArray(bodyLines) ? bodyLines : cleanForumRawText_(bodyLines).split('\n').filter(Boolean);
+  if (!lines.length) return '';
+  var maxLn = o.expandAll || o.isExpanded ? 9999 : (o.maxLines || 6);
   var truncated = lines.length > maxLn;
   var showLines = truncated ? lines.slice(0, maxLn) : lines;
-
   var htmlParts = [], inUl = false;
   var closeUl = function () { if (inUl) { htmlParts.push('</ul>'); inUl = false; } };
+
   showLines.forEach(function (ln) {
     var mLi = ln.match(/^[\-\*•▪►]\s+(.+)$/);
     if (mLi) {
       if (!inUl) { htmlParts.push('<ul class="frm-ul">'); inUl = true; }
-      htmlParts.push('<li>' + formatForumInlineCompact_(mLi[1]) + '</li>');
+      htmlParts.push('<li>' + formatForumInlineCompact_(mLi[1], o.seenInlineLinks) + '</li>');
       return;
     }
     closeUl();
-    var mH = ln.match(/^#{1,4}\s+(.+)$/);
-    if (mH) { htmlParts.push('<div class="frm-subhd">' + formatForumInlineCompact_(mH[1]) + '</div>'); return; }
-    htmlParts.push('<div class="frm-ln">' + formatForumInlineCompact_(ln) + '</div>');
+    htmlParts.push('<div class="frm-ln">' + formatForumInlineCompact_(ln, o.seenInlineLinks) + '</div>');
   });
   closeUl();
 
   var moreBtn = truncated
     ? '<button class="frm-more-btn" data-act="frmToggleExpandPost" data-pid="' + escapeHtml(o.postId || '') + '">▾ Xem thêm ' + (lines.length - maxLn) + ' dòng</button>'
-    : (o.isExpanded && lines.length > (o.maxLines || 8)
+    : (o.isExpanded && lines.length > (o.maxLines || 6)
       ? '<button class="frm-more-btn" data-act="frmToggleExpandPost" data-pid="' + escapeHtml(o.postId || '') + '">▲ Thu gọn</button>'
       : '');
   return '<div class="frm-body-clean">' + htmlParts.join('') + '</div>' + moreBtn;
@@ -9409,18 +9467,12 @@ function renderCleanForumPostHtml_(rawText, opts) {
 
 function buildForumMegaPages_(posts, maxGroups) {
   var cap = maxGroups || 3, pgSet = {}, pgCounts = {};
-  (posts || []).forEach(function (p) {
-    var g = parseInt(p.page, 10) || 1;
-    pgSet[g] = true;
-    pgCounts[g] = (pgCounts[g] || 0) + 1;
-  });
+  (posts || []).forEach(function (p) { var g = parseInt(p.page, 10) || 1; pgSet[g] = true; pgCounts[g] = (pgCounts[g] || 0) + 1; });
   var pages = Object.keys(pgSet).map(Number).sort(function (a, b) { return a - b; });
   if (pages.length <= 1) return [];
-  var gCnt = Math.min(cap, pages.length);
-  var perG = Math.ceil(pages.length / gCnt), groups = [];
+  var gCnt = Math.min(cap, pages.length), perG = Math.ceil(pages.length / gCnt), groups = [];
   for (var i = 0; i < gCnt; i++) {
-    var slice = pages.slice(i * perG, (i + 1) * perG);
-    if (!slice.length) continue;
+    var slice = pages.slice(i * perG, (i + 1) * perG); if (!slice.length) continue;
     var pFrom = slice[0], pTo = slice[slice.length - 1], tot = 0;
     slice.forEach(function (g) { tot += (pgCounts[g] || 0); });
     groups.push({ idx: i + 1, from: pFrom, to: pTo, count: tot, label: 'Gói ' + (i + 1) + ' (Tr.' + pFrom + (pTo > pFrom ? ('–' + pTo) : '') + ')' });
@@ -9431,36 +9483,58 @@ function buildForumMegaPages_(posts, maxGroups) {
 function calibrateForumPostsSmart_(rawPosts) {
   var arr = Array.isArray(rawPosts) ? rawPosts : [];
   if (!arr.length) return { posts: [], tierCounts: { S: 0, A: 0, B: 0, C: 0, ALL: 0 } };
-  var sCountRaw = arr.filter(function (p) { return p && p.tier === 'S'; }).length;
-  var needRebalance = (arr.length >= 12 && (sCountRaw / arr.length) > 0.55);
-
   var rxNum = /\b\d+(?:[.,]\d+)?\s*(%|k\b|tr\b|triệu|tỷ|usd|\$|vnd|users?|người dùng|doanh thu|tháng|ngày)/i;
   var rxIdea = /\b(app|tool|extension|github|vercel|supabase|cursor|claude|gemini|groq|workflow|prompt|saas|seo|ngách|miễn phí|kinh nghiệm|cách làm|doanh thu)\b/i;
 
-  var scored = arr.map(function (p) {
-    var extLinks = (p.links || []).filter(isForumExtLink_);
-    if (!needRebalance) return Object.assign({}, p, { extLinks: extLinks });
-    var cl = cleanForumRawText_(p.text || ''), wc = cl ? cl.split(/\s+/).length : 0;
-    var sc = (p.isOP ? 140 : 0) + extLinks.length * 22 + (p.codes && p.codes.length ? 20 : 0) + (parseInt(p.reacts, 10) || 0) * 5 + (rxNum.test(cl) ? 16 : 0) + (rxIdea.test(cl) ? 10 : 0) + Math.min(25, Math.floor(wc / 8));
+  // Global dedupe tracker: each special external link is highlighted ONLY ONCE on its first occurrence!
+  var seenGlobalLinks = {}, cleaned = [];
+  arr.forEach(function (p) {
+    if (!p) return;
+    var realAu = extractRealForumAuthor_(p.author, p.text);
+    var clTxt = cleanForumRawText_(p.text || '');
+    var rawUrls = (p.links || []).slice();
+    var mUrls = String(p.text || '').match(/https?:\/\/[^\s<>\]\)]+/gi) || [];
+    rawUrls = rawUrls.concat(mUrls);
+
+    var postExt = [], postUniqueNew = [], localSeen = {};
+    rawUrls.forEach(function (u) {
+      var cu = String(u || '').replace(/[.,;:!?)]+$/, '');
+      if (!isForumExtLink_(cu)) return;
+      var k = normExtLinkKey_(cu);
+      if (!k || localSeen[k]) return;
+      localSeen[k] = true;
+      postExt.push(cu);
+      if (!seenGlobalLinks[k]) { seenGlobalLinks[k] = true; postUniqueNew.push(cu); }
+    });
+
+    // Skip pure chrome/empty cards left with 0 real content & 0 external links!
+    if (!clTxt && !postUniqueNew.length) return;
+    var tb = extractForumTitleAndBody_(clTxt);
+    var wc = clTxt ? clTxt.split(/\s+/).length : 0;
+    var sc = (p.isOP ? 140 : 0) + postUniqueNew.length * 28 + (p.codes && p.codes.length ? 20 : 0) + (parseInt(p.reacts, 10) || 0) * 5 + (rxNum.test(clTxt) ? 16 : 0) + (rxIdea.test(clTxt) ? 10 : 0) + Math.min(25, Math.floor(wc / 8));
     var t = 'B';
-    if (p.isOP || sc >= 44 || (extLinks.length >= 1 && wc >= 25)) t = 'S';
-    else if (sc >= 24 || extLinks.length >= 1 || wc >= 65) t = 'A';
-    else if (wc < 14 && !extLinks.length) t = 'C';
-    return Object.assign({}, p, { tier: t, score: sc, extLinks: extLinks });
+    if (p.isOP || postUniqueNew.length >= 1 || sc >= 42) t = 'S';
+    else if (sc >= 22 || wc >= 50) t = 'A';
+    else if (wc < 14 && !postExt.length) t = 'C';
+
+    cleaned.push(Object.assign({}, p, {
+      author: realAu, cleanText: clTxt, postTitle: tb.title, bodyLines: tb.bodyLines,
+      extLinks: postExt, uniqueNewLinks: postUniqueNew, tier: t, score: sc
+    }));
   });
 
-  // Cap S-tier visual inflation if still > 45% on large threads: keep top 30% as S, rest as A
-  var sArr = scored.filter(function (x) { return x.tier === 'S' && !x.isOP; });
-  if (needRebalance && scored.length >= 25 && sArr.length > Math.ceil(scored.length * 0.35)) {
-    var cutIdx = Math.max(8, Math.ceil(scored.length * 0.28));
-    var sortedS = sArr.slice().sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
-    var cutScore = (sortedS[cutIdx] && sortedS[cutIdx].score) || 50;
-    scored.forEach(function (x) { if (x.tier === 'S' && !x.isOP && (x.score || 0) < cutScore) x.tier = 'A'; });
+  // Cap S-tier visual inflation so only truly standout posts wear red S badge
+  var nonOpS = cleaned.filter(function (x) { return x.tier === 'S' && !x.isOP && !x.uniqueNewLinks.length; });
+  if (cleaned.length >= 25 && nonOpS.length > Math.ceil(cleaned.length * 0.25)) {
+    nonOpS.sort(function (a, b) { return (b.score || 0) - (a.score || 0); });
+    var cut = Math.max(6, Math.ceil(cleaned.length * 0.2));
+    var cutSc = (nonOpS[cut] && nonOpS[cut].score) || 48;
+    nonOpS.forEach(function (x) { if ((x.score || 0) < cutSc) x.tier = 'A'; });
   }
 
-  var tc = { S: 0, A: 0, B: 0, C: 0, ALL: scored.length };
-  scored.forEach(function (x) { if (tc[x.tier] !== undefined) tc[x.tier]++; });
-  return { posts: scored, tierCounts: tc };
+  var tc = { S: 0, A: 0, B: 0, C: 0, ALL: cleaned.length };
+  cleaned.forEach(function (x) { if (tc[x.tier] !== undefined) tc[x.tier]++; });
+  return { posts: cleaned, tierCounts: tc };
 }
 
 
@@ -9592,7 +9666,7 @@ function renderForumLeftRailHtml_(rec, fd, posts, tc, linksArr, megaPages) {
     ['ALL', '💬 Tất cả 100%', posts.length],
     ['S', '🔴 Siêu Quan Trọng (S)', tc.S || 0],
     ['A', '🟡 Ý Tưởng Hay (A)', tc.A || 0],
-    ['LINK', '🔗 Có Link / Sản Phẩm', posts.filter(function (p) { return (p.extLinks && p.extLinks.length) || (p.codes && p.codes.length); }).length],
+    ['LINK', '✨ Có Link Mới / Đặc Biệt', posts.filter(function (p) { return (p.uniqueNewLinks && p.uniqueNewLinks.length) || (p.codes && p.codes.length); }).length],
     ['OP', '👑 Chỉ Chủ Thớt (OP)', posts.filter(function (p) { return p.isOP; }).length]
   ];
   var megaHtml = megaPages.length ? ('<div class="bkp-toc-hd" style="margin-top:8px;"><span>📚 GOM GỌN ' + megaPages.length + ' TRANG (0 BẤM NHIỀU)</span></div>' +
@@ -9674,7 +9748,7 @@ function renderForumAllPostsBodyHtml_(rec, fd, posts, megaPages, allVaultReady, 
     if (_frmRdr.tier === 'S' && p.tier !== 'S') return false;
     if (_frmRdr.tier === 'A' && p.tier !== 'A') return false;
     if (_frmRdr.tier === 'OP' && !p.isOP) return false;
-    if (_frmRdr.tier === 'LINK' && !((p.extLinks && p.extLinks.length) || (p.codes && p.codes.length))) return false;
+    if (_frmRdr.tier === 'LINK' && !((p.uniqueNewLinks && p.uniqueNewLinks.length) || (p.codes && p.codes.length))) return false;
     if (q && stripVN((p.author || '') + ' ' + (p.text || '') + ' ' + ((p.links || []).join(' '))).indexOf(q) === -1) return false;
     if (!_frmRdr.showC && _frmRdr.tier === 'ALL' && !q && p.tier === 'C') { cHiddenCount++; return false; }
     return true;
@@ -9721,44 +9795,48 @@ function renderForumAllPostsBodyHtml_(rec, fd, posts, megaPages, allVaultReady, 
   var tierMeta = { S: ['#dc2626', 'b-err', '🔴 S'], A: ['#d97706', 'b-warn', '🟡 A'], B: ['#2563eb', 'b-info', '💬 B'], C: ['#94a3b8', '', '🗑️ C'] };
   var slicePosts = filtered.slice(0, _frmRdr.limit);
 
+  var seenInlineLinks = {};
   var cards = slicePosts.map(function (p, idx) {
     var pid = String(p.postId || ('p' + idx)), tm = tierMeta[p.tier || 'B'] || tierMeta.B, pUrl = forumPostUrl_(tUrl, p.postId, p.page);
     var isExp = !!_frmRdr.expMap[pid];
-    var extLinks = (p.extLinks || (p.links || []).filter(function (u) { return typeof isForumExtLink_ !== 'function' || isForumExtLink_(u); }));
+    var uniqLinks = Array.isArray(p.uniqueNewLinks) ? p.uniqueNewLinks : [];
+    var postTitle = String(p.postTitle || '').trim();
 
     // ULTRA-DENSE SCAN MODE (15-20 items per screen!)
     if (lay === 'scan' && !isExp) {
-      var preview1 = (typeof cleanForumRawText_ === 'function' ? cleanForumRawText_(p.text || '') : String(p.text || '')).replace(/\n+/g, ' · ').substring(0, 175);
+      var preview1 = postTitle || String(p.cleanText || p.text || '').replace(/\n+/g, ' · ').substring(0, 160);
       return '<div class="frm-scan-row" style="border-left-color:' + tm[0] + ';" data-act="frmToggleExpandPost" data-pid="' + escapeHtml(pid) + '">' +
         '<span class="badge ' + tm[1] + '" style="flex-shrink:0;">' + (p.isOP ? '👑 OP' : tm[2]) + '</span>' +
         '<span class="frm-scan-pg">Tr.' + (p.page || 1) + '</span>' +
-        '<b class="frm-scan-au">@' + escapeHtml(String(p.author || 'Anon').substring(0, 18)) + '</b>' +
+        '<b class="frm-scan-au">@' + escapeHtml(String(p.author || 'Member').substring(0, 18)) + '</b>' +
         '<span class="frm-scan-txt">' + escapeHtml(preview1) + '</span>' +
-        (extLinks.length ? '<span class="badge b-purp" style="flex-shrink:0;">🔗 ' + extLinks.length + '</span>' : '') +
+        (uniqLinks.length ? '<span class="frm-lchip-new" style="flex-shrink:0;">✨ ' + uniqLinks.length + ' Link</span>' : '') +
       '</div>';
     }
 
     var repHtml = (p.replyTo && (p.replyTo.author || p.replyTo.snippet))
       ? '<div class="frm-reply-box">↩️ <b>@' + escapeHtml(p.replyTo.author || 'Mem') + ':</b> ' + escapeHtml(String(p.replyTo.snippet || '').substring(0, 110)) + '</div>' : '';
+    var titleHtml = postTitle ? ('<div class="frm-post-title">' + escapeHtml(postTitle) + '</div>') : '';
     var bodyHtml = (typeof renderCleanForumPostHtml_ === 'function')
-      ? renderCleanForumPostHtml_(p.text || '', { maxLines: lay === '2col' ? 7 : 12, isExpanded: isExp, expandAll: _frmRdr.expandAll, postId: pid })
-      : ('<div style="white-space:pre-wrap;">' + escapeHtml(p.text || '') + '</div>');
+      ? renderCleanForumPostHtml_(p.bodyLines || p.cleanText || p.text || '', { maxLines: lay === '2col' ? 6 : 11, isExpanded: isExp, expandAll: _frmRdr.expandAll, postId: pid, seenInlineLinks: seenInlineLinks })
+      : ('<div style="white-space:pre-wrap;">' + escapeHtml(p.cleanText || p.text || '') + '</div>');
 
-    return '<article class="frm-card-compact" style="border-left-color:' + tm[0] + ';--read-fs:' + fsPx + 'px;">' +
+    return '<article class="frm-card-compact ' + (uniqLinks.length ? 'has-special-link' : '') + '" style="border-left-color:' + tm[0] + ';--read-fs:' + fsPx + 'px;">' +
       '<div class="frm-card-hd">' +
         '<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;min-width:0;">' +
           '<span class="badge ' + tm[1] + '">' + (p.isOP ? '👑 OP' : tm[2]) + '</span>' +
-          '<b style="font-size:12.5px;">@' + escapeHtml(p.author || 'Anon') + '</b>' +
+          '<b style="font-size:12.5px;">@' + escapeHtml(p.author || 'Member') + '</b>' +
           '<span class="frm-pg-tag">Tr.' + (p.page || 1) + '</span>' +
           (p.reacts ? '<span class="badge b-ok">👍' + p.reacts + '</span>' : '') +
         '</div>' +
         '<div style="display:flex;gap:3px;flex-shrink:0;">' +
-          (pUrl ? '<a href="' + escapeHtml(pUrl) + '" target="_blank" rel="noopener" class="frm-mini-btn">#' + escapeHtml(String(p.postId || '').slice(-6)) + '↗</a>' : '') +
-          '<button class="frm-mini-btn is-b4" data-act="openSaveIdea" data-rec="' + escapeHtml(rec.id) + '" data-name="' + escapeHtml(String(p.text || '').substring(0, 65)) + '" data-url="' + escapeHtml(pUrl || tUrl) + '">🧱B4</button>' +
+          (pUrl ? '<a href="' + escapeHtml(pUrl) + '" target="_blank" rel="noopener" class="frm-mini-btn">Gốc ↗</a>' : '') +
+          '<button class="frm-mini-btn is-b4" data-act="openSaveIdea" data-rec="' + escapeHtml(rec.id) + '" data-name="' + escapeHtml((postTitle || String(p.cleanText || '')).substring(0, 65)) + '" data-url="' + escapeHtml(uniqLinks[0] || pUrl || tUrl) + '">🧱B4</button>' +
         '</div></div>' +
-      repHtml + bodyHtml +
-      (extLinks.length ? ('<div class="frm-lchips">' + extLinks.slice(0, 5).map(function (u) {
-        return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener" class="frm-lchip">🔗 ' + escapeHtml(u.replace(/^https?:\/\/(www\.)?/i, '').substring(0, 42)) + ' ↗</a>';
+      repHtml + titleHtml + bodyHtml +
+      (uniqLinks.length ? ('<div class="frm-lchips">' + uniqLinks.slice(0, 4).map(function (u) {
+        var domL = u.replace(/^https?:\/\/(?:www\.)?/i, '').substring(0, 46);
+        return '<a href="' + escapeHtml(u) + '" target="_blank" rel="noopener" class="frm-lchip-new">✨ ' + escapeHtml(domL) + ' ↗</a>';
       }).join('') + '</div>') : '') +
     '</article>';
   }).join('') || (stateBanner ? '' : '<div class="card" style="text-align:center;padding:18px;color:var(--muted);">Không có bình luận nào khớp bộ lọc.</div>');
