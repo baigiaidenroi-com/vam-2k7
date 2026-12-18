@@ -55,6 +55,10 @@ LIVE_GROQ_CHAT_MODELS: List[str] = []
 LIVE_GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
 DOMAINS_CFG: Dict[str, Dict[str, str]] = {}
 COOKIE_PATH: Optional[str] = None
+CF_PROXY_URL: str = (os.environ.get("VAM_CF_PROXY_URL") or "").strip()
+CF_PROXY_POOL: List[str] = [x.strip() for x in re.split(r"[\r\n]+", CF_PROXY_URL) if len(x.strip()) > 8]
+CF_PROXY_RR = 0
+CF_PROXY_DEAD: set = set()
 GROQ_COOLDOWN_UNTIL = 0.0
 KEY_COOLDOWN: Dict[Tuple[int, str], float] = {}
 RR_IDX = 0
@@ -1519,19 +1523,30 @@ def fetch_forum_page_auto(page_url: str) -> Tuple[str, str]:
             return "html", r.text
     except Exception:
         pass
-    if CF_PROXY_URL:
-        try:
-            from urllib.parse import quote as url_quote
-            if "{url}" in CF_PROXY_URL or "url=" in CF_PROXY_URL.lower():
-                target_u = CF_PROXY_URL.replace("{url}", url_quote(page_url, safe="")) if "{url}" in CF_PROXY_URL else (CF_PROXY_URL + url_quote(page_url, safe=""))
-                rp = requests.get(target_u, timeout=45, headers={"Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
-            else:
-                rp = requests.get(page_url, proxies={"http": CF_PROXY_URL, "https": CF_PROXY_URL}, timeout=35, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
-            if rp.status_code == 200 and len(rp.text) > 1500 and "Just a moment..." not in rp.text:
-                log(f"[CF PROXY OK] Vuot Cloudflare thanh cong: {page_url[:65]}")
-                return "html", rp.text
-        except Exception as ex_p:
-            log(f"[CF PROXY WARN] {str(ex_p)[:90]}")
+    global CF_PROXY_RR
+    if CF_PROXY_POOL:
+        from urllib.parse import quote as url_quote
+        n_p = len(CF_PROXY_POOL)
+        for _ in range(n_p):
+            pi = CF_PROXY_RR % n_p
+            CF_PROXY_RR = (CF_PROXY_RR + 1) % n_p
+            if pi in CF_PROXY_DEAD:
+                continue
+            p_raw = CF_PROXY_POOL[pi]
+            try:
+                if "{url}" in p_raw or "url=" in p_raw.lower():
+                    target_u = p_raw.replace("{url}", url_quote(page_url, safe="")) if "{url}" in p_raw else (p_raw + url_quote(page_url, safe=""))
+                    rp = requests.get(target_u, timeout=50, headers={"Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
+                else:
+                    rp = requests.get(page_url, proxies={"http": p_raw, "https": p_raw}, timeout=35, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
+                if rp.status_code == 200 and len(rp.text) > 1500 and "Just a moment..." not in rp.text:
+                    log(f"[CF PROXY #{pi+1}/{n_p} OK] Vuot Cloudflare thanh cong: {page_url[:60]}")
+                    return "html", rp.text
+                if rp.status_code in (401, 402, 403, 429):
+                    CF_PROXY_DEAD.add(pi)
+                    log(f"[CF PROXY #{pi+1} HET QUOTA] HTTP {rp.status_code} -> tu dong xoay sang Key ke tiep!")
+            except Exception as ex_p:
+                log(f"[CF PROXY #{pi+1} WARN] {str(ex_p)[:85]}")
     try:
         r2 = requests.get(page_url, timeout=18, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36", "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8"})
         if r2.status_code == 200 and len(r2.text) > 1500 and "Just a moment..." not in r2.text:
@@ -1950,7 +1965,7 @@ def trigger_self_chain() -> None:
 
 
 def main() -> None:
-    global GEMINI_KEYS, GROQ_API_KEY, GROQ_KEYS_RAW, DOMAINS_CFG, COOKIE_PATH, CF_PROXY_URL, POT_ALIVE, STOP_HB
+    global GEMINI_KEYS, GROQ_API_KEY, GROQ_KEYS_RAW, DOMAINS_CFG, COOKIE_PATH, CF_PROXY_URL, CF_PROXY_POOL, POT_ALIVE, STOP_HB
     if not GAS_URL or not SYNC_SECRET:
         log("[ERROR] Thieu VAM_GAS_EXEC_URL hoac VAM_SYNC_SECRET trong GitHub Secrets!")
         sys.exit(1)
@@ -1973,6 +1988,7 @@ def main() -> None:
     cf_p = str(pool.get("cfProxyUrl") or "").strip()
     if cf_p:
         CF_PROXY_URL = cf_p
+        CF_PROXY_POOL = [x.strip() for x in re.split(r"[\r\n]+", cf_p) if len(x.strip()) > 8]
     yt_b64 = str(pool.get("ytCookieB64") or "").strip()
     if yt_b64:
         try:
@@ -1982,7 +1998,7 @@ def main() -> None:
         except Exception:
             pass
     probe_live_keys_and_models()
-    log(f"=== VAM CLOUD WORKER v8.3 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
+    log(f"=== VAM CLOUD WORKER v8.3.1 ({PARALLEL_WORKERS} LUONG SONG SONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
     try:
