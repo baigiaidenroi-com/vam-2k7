@@ -1549,6 +1549,7 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 .b3c-qbtn.active, .b3c-sbtn.active { background: #2563eb; color: #fff; border-color: #1d4ed8; }
 .b3c-qbtn.has-new:not(.active) { border-color: #fb923c; background: #fff7ed; color: #9a3412; }
 .b3c-sbtn.is-vid { border-left: 3.5px solid #dc2626; }
+.b3c-sbtn.is-bk  { border-left: 3.5px solid #d97706; }
 .b3c-sbtn.is-fb  { border-left: 3.5px solid #2563eb; }
 .b3c-sbtn.is-frm { border-left: 3.5px solid #ea580c; }
 .b3c-sbtn.is-app { border-left: 3.5px solid #7c3aed; }
@@ -1601,10 +1602,10 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261218-VAM-V8.5.0',
-  VERSION: 'v8.5.0',
+  BUILD_ID: 'BLD-20261218-VAM-V8.5.1',
+  VERSION: 'v8.5.1',
   RELEASE_DATE: '18/12/2026',
-  PHASE_LABEL: 'v8.5.0 BOOK ENGINE FULL (GD1-GD4) — Tự Động Số Hóa Sách PDF Tiếng Việt Xuyên Đêm (KHÔNG DỊCH) + CP 5TB Theo Mẻ + B3 Reader',
+  PHASE_LABEL: 'v8.5.1 BOOK B3 SOURCE — Thêm Nguồn 📚 Sách PDF Vào Cột Trái B3 (PC & Mobile) + Atlas + Lọc 1 Chạm',
   WHATS_NEW: [
     '📚 BOOK ENGINE FULL GD1–GD4 (v8.5.0) — Nạp 1-Click Link Drive 300MB+ / Folder PDF hoặc Up trực tiếp <100MB -> Xẻ trang 2 mặt, xoay/deskew CamScanner, nén Searchable PDF 5TB, Gemini Vision 4-Key đọc IPA/Bảng (SAHI), Groq 8-Key soát dấu & rút 10 Khối, CP Drive 5TB từng Mẻ 15 trang + Progress Bar Live, Trình Đọc Sách B3 nhớ trang + Copy Bản Word Sạch + Gói NotebookLM + Ô chờ Module DỊCH riêng!',
     '💻 GD3 (v8.2) — PC Edge Browser Worker 1-Click (pc_bridge/CHAY_FB_CMT_VA_VOZ_EDGE_1_CLICK.bat): Dùng BẤT KỲ trình duyệt nào (Brave / Chrome / Edge / Cốc Cốc) + IP nhà vượt Cloudflare 100% cho Forum VOZ/TinhTe (Checkpoint 8 trang + Map-Reduce 15 trang) & bung Full Comment Facebook chống khóa nick (nhịp 5–9s, nghỉ 8p/30 bài, dừng khẩn cấp khi gặp Checkpoint FB)!',
@@ -4511,6 +4512,7 @@ document.addEventListener('keydown', function (ev) {
 
 var V56_ATLAS_SOURCES = [
   { key: 'VIDEO',    lbl: 'YouTube & Video',     icon: '🎬', color: '#dc2626', bg: '#fef2f2', bd: '#fca5a5' },
+  { key: 'BOOK',     lbl: 'Sách PDF Tiếng Việt', icon: '📚', color: '#d97706', bg: '#fffbeb', bd: '#fcd34d' },
   { key: 'FACEBOOK', lbl: 'Facebook & FB Saved', icon: '📘', color: '#2563eb', bg: '#eff6ff', bd: '#93c5fd' },
   { key: 'GITHUB',   lbl: 'GitHub Mã Nguồn Mở',  icon: '🐙', color: '#0f172a', bg: '#f1f5f9', bd: '#94a3b8' },
   { key: 'AI_APP',   lbl: 'AI App & Công Cụ',    icon: '📱', color: '#7c3aed', bg: '#faf5ff', bd: '#c4b5fd' },
@@ -4520,6 +4522,7 @@ var V56_ATLAS_SOURCES = [
 function classifyAtlasSource_(r) {
   var st = String((r && r.srcType) || 'NOTE').toUpperCase();
   if (st === 'VIDEO') return 'VIDEO';
+  if (st === 'BOOK' || (r && r.meta && r.meta.isBook)) return 'BOOK';
   if (st === 'FACEBOOK') return 'FACEBOOK';
   if (st === 'GITHUB') return 'GITHUB';
   if (st === 'AI_APP') return 'AI_APP';
@@ -4858,7 +4861,8 @@ function getVaultNavList_() {
     if (VamState.recFilter === 'TRASHED') return r.status === 'TRASHED';
     if (r.status === 'TRASHED') return false;
     if (VamState.recFilter === 'PINNED' && !r.pinned) return false;
-    if (['AI_APP', 'GITHUB', 'FACEBOOK', 'VIDEO'].indexOf(VamState.recFilter) > -1 && r.srcType !== VamState.recFilter) return false;
+    if (VamState.recFilter === 'BOOK' && !(r.srcType === 'BOOK' || (r.meta && r.meta.isBook))) return false;
+    if (['AI_APP', 'GITHUB', 'FACEBOOK', 'VIDEO', 'FORUM'].indexOf(VamState.recFilter) > -1 && r.srcType !== VamState.recFilter) return false;
     if (sf !== 'ALL') {
       if (sf === 'DISSECTED' && effSt !== 'DISSECTED' && effSt !== 'REWRITTEN') return false;
       else if (sf !== 'DISSECTED' && effSt !== sf) return false;
@@ -5826,7 +5830,7 @@ function renderVault4AxisFilterBar_(baseRecs, plLookup, advExtraHtml) {
   '</div>';
 
   // HANG 3 (PC): 1 dai loc nhanh duy nhat (Nguon + 6 Tag sach noi bat nhat)!
-  var quickSrcs = [['ALL', 'Tất cả'], ['VIDEO', '🎬 Video'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GitHub'], ['AI_APP', '📱 AI App'], ['PINNED', '📌 Ghim']];
+  var quickSrcs = [['ALL', 'Tất cả'], ['VIDEO', '🎬 Video'], ['BOOK', '📚 Sách PDF'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GitHub'], ['AI_APP', '📱 AI App'], ['PINNED', '📌 Ghim']];
   var row3 = '<div class="v60-row3">' +
     quickSrcs.map(function (f) {
       return '<button class="pill ' + (VamState.recFilter === f[0] ? 'active' : '') + '" style="font-size:11.5px;padding:3px 9px;" data-act="recFilt" data-val="' + f[0] + '">' + f[1] + '</button>';
@@ -6077,7 +6081,7 @@ function getB3CabinetStats_(allActive, plLookup) {
   if (_b3Cab.cacheStamp === stamp && _b3Cab.cacheData) return _b3Cab.cacheData;
 
   var domMap = {}, chMap = {}, plMap = {}, drwStats = {};
-  var srcStats = { VIDEO: { t: 0, n: 0 }, FACEBOOK: { t: 0, n: 0 }, FORUM: { t: 0, n: 0 }, AI_APP: { t: 0, n: 0 }, GITHUB: { t: 0, n: 0 } };
+  var srcStats = { VIDEO: { t: 0, n: 0 }, BOOK: { t: 0, n: 0 }, FACEBOOK: { t: 0, n: 0 }, FORUM: { t: 0, n: 0 }, AI_APP: { t: 0, n: 0 }, GITHUB: { t: 0, n: 0 } };
   var totals = { total: allActive.length, mastered: 0, studying: 0, unstudied: 0, pinned: 0, deep3m: 0, newCnt: 0 };
   var domMeta = (typeof V5_DOMAIN_META !== 'undefined') ? V5_DOMAIN_META : {};
   Object.keys(domMeta).forEach(function (k) { domMap[k] = { code: k, lbl: domMeta[k].lbl, total: 0, mastered: 0, newCnt: 0 }; });
@@ -6091,7 +6095,8 @@ function getB3CabinetStats_(allActive, plLookup) {
     if (m5.isDeep3m) totals.deep3m++;
     if (isN) totals.newCnt++;
 
-    if (srcStats[r.srcType]) { srcStats[r.srcType].t++; if (isN) srcStats[r.srcType].n++; }
+    var stKey = (r.srcType === 'BOOK' || (r.meta && r.meta.isBook)) ? 'BOOK' : r.srcType;
+    if (srcStats[stKey]) { srcStats[stKey].t++; if (isN) srcStats[stKey].n++; }
 
     var dk = domMap[m5.domain] ? m5.domain : 'GENERAL';
     if (domMap[dk]) { domMap[dk].total++; if (isM) domMap[dk].mastered++; if (isN) domMap[dk].newCnt++; }
@@ -6254,12 +6259,13 @@ function renderB3LeftAsideHtml_(stats, cabs, readerRec) {
     // ZONE 1: 4 Full-Width Color-Coded Source Rows (100% readable, ZERO text cut-off!)
     var sCfg = [
       ['VIDEO', '🎬 Video & Khóa Học', 'is-vid', stats.srcStats.VIDEO],
+      ['BOOK', '📚 Sách PDF', 'is-bk', stats.srcStats.BOOK],
       ['FACEBOOK', '📘 Bài Viết Facebook', 'is-fb', stats.srcStats.FACEBOOK],
       ['FORUM', '💬 Forum / Cộng Đồng', 'is-frm', stats.srcStats.FORUM],
       ['AI_APP', '📱 AI App & Web Tool', 'is-app', stats.srcStats.AI_APP],
       ['GITHUB', '🐙 GitHub Mã Nguồn', 'is-gh', stats.srcStats.GITHUB]
     ];
-    var z2 = '<div class="b3c-zone"><div class="b3c-zone-hd">📂 5 LOẠI NGUỒN (DUY NHẤT)</div><div class="b3c-src-list">' +
+    var z2 = '<div class="b3c-zone"><div class="b3c-zone-hd">📂 6 LOẠI NGUỒN (DUY NHẤT)</div><div class="b3c-src-list">' +
       sCfg.map(function (s) {
         var actS = VamState.recFilter === s[0];
         return '<button class="b3c-sbtn ' + s[2] + (actS ? ' active' : '') + '" data-act="recFilt" data-val="' + (actS ? 'ALL' : s[0]) + '">' +
@@ -6292,6 +6298,7 @@ function getB3ScopeChipLabel_(cabs) {
   if (VamState.recFilter === 'NEW_ONLY') parts.push('🆕 Mới về (48h)');
   else if (VamState.recFilter === 'PINNED') parts.push('📌 Đã Ghim');
   else if (VamState.recFilter === 'DEEP3M') parts.push('🔬 Bóc 3p');
+  else if (VamState.recFilter === 'BOOK') parts.push('📚 Sách PDF');
   else if (VamState.recFilter && VamState.recFilter !== 'ALL') parts.push(VamState.recFilter);
   if (VamState.v5Domain && VamState.v5Domain !== 'ALL' && typeof V5_DOMAIN_META !== 'undefined' && V5_DOMAIN_META[VamState.v5Domain]) parts.push(V5_DOMAIN_META[VamState.v5Domain].lbl);
   if (VamState.selDrawer !== 'ALL') {
@@ -6942,6 +6949,7 @@ function srcBadgeHtml_(srcType) {
     AI_APP: ['background:#f3e8ff;color:#6b21a8;', '📱 AI APP'],
     FACEBOOK: ['background:#dbeafe;color:#1e40af;', '📘 FB'],
     VIDEO: ['background:#fee2e2;color:#b91c1c;', '🎬 VIDEO'],
+    BOOK: ['background:#ffedd5;color:#c2410c;', '📚 SÁCH PDF'],
     FORUM: ['background:#ffedd5;color:#c2410c;', '💬 FORUM'],
     BLUEPRINT: ['background:#ffedd5;color:#9a3412;', '📐 BLUEPRINT'],
     COMPARE: ['background:#fef3c7;color:#92400e;', '⚖️ SO SÁNH']
@@ -6988,7 +6996,7 @@ function renderVaultView_() {
       '</div>' + drwHtml + '</div>';
   }).join('') + '</div>';
 
-  var filters = [['ALL', 'Tất cả'], ['PINNED', '📌 Đã Ghim'], ['AI_APP', '📱 AI App'], ['GITHUB', '🐙 GitHub'], ['FACEBOOK', '📘 FB'], ['VIDEO', '🎬 Video']];
+  var filters = [['ALL', 'Tất cả'], ['PINNED', '📌 Đã Ghim'], ['BOOK', '📚 Sách PDF'], ['AI_APP', '📱 AI App'], ['GITHUB', '🐙 GitHub'], ['FACEBOOK', '📘 FB'], ['VIDEO', '🎬 Video']];
   var sv = VamState.smartView || 'NONE', sf = VamState.statusFilter || 'ALL';
   var filtered = VamState.records.filter(function (r) {
     var effSt = typeof getEffectiveRecStatus === 'function' ? getEffectiveRecStatus(r) : r.status;
@@ -6998,6 +7006,7 @@ function renderVaultView_() {
       if (VamState.recFilter === 'PINNED' && !r.pinned) return false;
       if (VamState.recFilter === 'NEW_ONLY' && !(typeof VamSeen !== 'undefined' && VamSeen.isNew(r))) return false;
       if (VamState.recFilter === 'DEEP3M' && !(r.meta && r.meta.deep3m)) return false;
+      if (VamState.recFilter === 'BOOK' && !(r.srcType === 'BOOK' || (r.meta && r.meta.isBook))) return false;
       if (['AI_APP', 'GITHUB', 'FACEBOOK', 'VIDEO', 'FORUM'].indexOf(VamState.recFilter) > -1 && r.srcType !== VamState.recFilter) return false;
       if (sf !== 'ALL') {
         if (sf === 'DISSECTED' && effSt !== 'DISSECTED' && effSt !== 'REWRITTEN') return false;
