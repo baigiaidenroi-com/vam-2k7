@@ -24,7 +24,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 from urllib.parse import urlparse
 
 _FORUM_INTERNAL_RX = re.compile(
-    r"(?:voz\.vn|tinhte\.vn)/(?:members|attachments|goto|styles|data|reactions|account|login|register|misc|help|whats-new|forums/)|"
+    r"(?:voz\.vn|tinhte\.vn)/(?:t/|members|attachments|goto|styles|data|reactions|account|login|register|misc|help|whats-new|forums/)|"
     r"\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js)(?:\?|$)",
     re.IGNORECASE,
 )
@@ -262,9 +262,12 @@ def parse_forum_page_zero_loss(
                 max_pg = n
         chunks = re.split(r"(?m)(?=^#{1,4}\s+\[|^\*{2}[A-Za-z0-9_.\-]{2,30}\*{2}|\n\s*#\d+\s*\n)", raw)
         for idx, ch in enumerate(chunks):
-            txt = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", ch).strip()
-            txt = re.sub(r"\n{3,}", "\n\n", txt)[:5000]
-            if len(txt) < 3:
+            txt = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", ch)
+            # Strip empty Jina blockquote lines `>` & collapse vertical bloat
+            cl_lines = [re.sub(r"^\s*(?:>\s*)+", "", ln).strip() for ln in txt.splitlines()]
+            cl_lines = [ln for ln in cl_lines if ln and not re.match(r"^Image\s+\d+:?$", ln, re.I)]
+            txt = "\n".join(cl_lines)[:5000]
+            if len(txt) < 3 or re.match(r"^(?:Title|URL Source|Markdown Content):", txt, re.I):
                 continue
             is_op = (page_num == 1 and idx <= 1)
             links = extract_all_clean_links(txt)
