@@ -25,6 +25,7 @@ from urllib.parse import urlparse
 
 _FORUM_INTERNAL_RX = re.compile(
     r"^https?://(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn|xamvn\.[a-z]+)(?:/|$|\?|#)|"
+    r"^https?://(?:[\w-]+\.)?(?:pik\.vn|imgur\.com|ibb\.co|postimg\.cc|prnt\.sc|upanh\.tv)(?:/|$|\?|#)|"
     r"\.(?:png|jpg|jpeg|gif|webp|svg|ico|css|js|woff2?)(?:\?|$)",
     re.IGNORECASE,
 )
@@ -266,13 +267,13 @@ def parse_forum_page_zero_loss(
             real_au_j = m_au_j.group(1).strip() if m_au_j else ""
             txt = re.sub(r"!\[[^\]]*\]\([^)]+\)|\[\s*\]\([^)]*\)|\[[^\]]*\]\(\s*javascript:[^)]*\)", "", ch, flags=re.I)
             txt = re.sub(r"\[([^\]]{1,140})\]\((https?://(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn)[^)]*)\)", lambda m: "" if (re.search(r"/(?:u|members|p|reactions|feeds|search|forums|whats-new)/", m.group(2), re.I) or re.match(r"^(?:diễn đàn|bảng tin|bài viết mới|tìm kiếm diễn đàn|tìm kiếm|nóng|thịnh hành|mới|dành cho bạn|đăng nhập|đăng ký|#\d+|\d{1,2}/\d{1,2}/\d{2,4})$", m.group(1).strip(), re.I)) else m.group(1).strip(), txt, flags=re.I)
-            txt = re.sub(r"https?://(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn)[^\s<>\]\)]*", "", txt, flags=re.I)
+            txt = re.sub(r"https?://(?:www\.|m\.)?(?:voz\.vn|tinhte\.vn)[^\s<>\]\)]*|https?://(?:[\w-]+\.)?pik\.vn[^\s<>\]\)]*", "", txt, flags=re.I)
             cl_lines = []
             for ln0 in txt.splitlines():
                 ln = re.sub(r"^\s*(?:>\s*)+", "", ln0).strip()
                 ln = re.sub(r"^#{1,6}\s*", "", ln).strip()
                 ln_nb = re.sub(r"^[\-\*•▪►]\s*", "", ln).strip()
-                if not ln_nb or re.match(r"^(?:Title|URL Source|Final URL|Published Time|Markdown Content|Image\s+\d+|\[?Post\s+\d+\]?|Senior Member|Junior Member|New Member|Active Member|Well-Known Member|Member|Moderator|#\d+|\d{1,2}/\d{1,2}/\d{2,4}|Diễn đàn|Bảng tin|Bài viết mới|Tìm kiếm diễn đàn|Nóng|Thịnh hành|Dành cho bạn)", ln_nb, re.I):
+                if not ln_nb or re.match(r"^(?:Title|URL Source|Final URL|Published Time|Markdown Content|Image\s+\d+|Video\s+\d+|\[?Post\s+\d+\]?|Senior Member|Junior Member|New Member|Active Member|Well-Known Member|Member|Moderator|#\d+|\d{1,2}/\d{1,2}/\d{2,4}|Diễn đàn|Bảng tin|Bài viết mới|Tìm kiếm|x\s*Chỉ tìm kiếm|Bởi\s*:|Nóng|Thịnh hành|Dành cho bạn|Có gì mới|Nội dung nổi bật|Trình đơn|Cài đặt|Cách cài đặt ứng dụng|Xem video dưới đây|Ghi chú\s*:\s*Tính năng này|App chính chủ của VOZ|Cảm xúc\s*:?|AD\s*[·•:\-]\s*\d+|pik\.vn$)", ln_nb, re.I):
                     continue
                 if re.fullmatch(r"[\-\*•#.,;:!?…()\[\]\s]+", ln_nb):
                     continue
