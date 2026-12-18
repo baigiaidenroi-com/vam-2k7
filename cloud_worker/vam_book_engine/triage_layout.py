@@ -394,3 +394,176 @@ def extract_scan_figures(
             "base64": _pil_to_b64_jpeg(crop),
         })
     return figs
+
+
+_VN_DIACRITIC_RX = re.compile(r"[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]", re.IGNORECASE)
+_WEIRD_MIXCASE_RX = re.compile(r"\b[A-Za-z]*[a-z][A-Z][A-Za-z]*\b")
+_BAD_CONSONANT_CLUSTER_RX = re.compile(r"[bcdfghjklmnpqrstvwxz]{4,}", re.IGNORECASE)
+_COPYRIGHT_KW_RX = re.compile(
+    r"(nhà\s+xuất\s+bản|chịu\s+trách\s+nhiệm\s+xuất\s+bản|giấy\s+phép\s+xuất\s+bản|"
+    r"số\s+xác\s+nhận\s+đăng\s+ký\s+xuất\s+bản|isbn[\s:\-]*978|in\s+[\d.,]+\s+cuốn|"
+    r"khổ\s+\d+\s*[x×]\s*\d+|vpgd\s*:|công\s+ty\s+tnhh\s+mtv\s+in|bản\s+quyền\s+tiếng\s+việt|"
+    r"in\s+xong\s+và\s+nộp\s+lưu\s+chiểu)",
+    re.IGNORECASE,
+)
+_TOC_HEAD_RX = re.compile(r"^\s*(?:#+\s*)?(?:MỤC\s+LỤC|TABLE\s+OF\s+CONTENTS|NỘI\s+DUNG\s+CHÍNH)\s*$", re.IGNORECASE | re.MULTILINE)
+_TOC_LINE_RX = re.compile(r"(?:\.{3,}|…{2,}|\s{2,})\s*\d{1,4}\s*$")
+_LIST_OR_HEAD_RX = re.compile(
+    r"^(?:#{1,6}\s|[\-\*•▪►]\s|\d{1,3}[\.\)]\s|[A-Za-z][\.\)]\s|\||\[\[FIG:|<!--|"
+    r"(?:CHƯƠNG|PHẦN|BÀI|UNIT|LESSON|PART|CHAPTER|MỤC\s+LỤC|LƯU\s+Ý|VÍ\s+DỤ|BÀI\s+TẬP)\b)",
+    re.IGNORECASE,
+)
+
+
+def score_vietnamese_text_quality(text: str) -> Dict[str, Any]:
+    """Detect broken hidden OCR layers inside scanned PDFs (e.g. 'Me Tvfcng', 'ClJhlG', 'CON / TAM / I I / ANhl').
+    Returns {isGarbageOcr: bool, score: float 0..1, reason: str, metrics: dict}.
+    """
+    raw = str(text or "").strip()
+    if len(raw) < 25:
+        return {"isGarbageOcr": True, "score": 0.0, "reason": "too_short", "metrics": {}}
+
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    words = re.findall(r"[A-Za-zÀ-ỹ0-9]+", raw)
+    alpha_words = [w for w in words if any(ch.isalpha() for ch in w)]
+    n_words = max(1, len(alpha_words))
+    n_lines = max(1, len(lines))
+
+    # 1. Ratio of broken tiny lines (<= 2 words per line, e.g. 'CON', 'TAM', 'I I', 'TIENG', 'ANhl')
+    tiny_lines = sum(1 for ln in lines if len(ln.split()) <= 2 and len(ln) <= 18)
+    tiny_line_ratio = tiny_lines / float(n_lines)
+
+    # 2. Weird mid-word case transitions (e.g. ClJhlG, ANhl, Tvfcng) excluding standard camelCase brand words
+    weird_case = sum(1 for w in alpha_words if len(w) >= 3 and _WEIRD_MIXCASE_RX.fullmatch(w) and w not in ("YouTube", "iPhone", "iPad", "TikTok", "PowerPoint", "JavaScript", "ChatGPT", "NotebookLM", "CamScanner"))
+    weird_case_ratio = weird_case / float(n_words)
+
+    # 3. Impossible 4+ consonant clusters (Tvfcng, ClJhlG, etc.)
+    bad_cluster = sum(1 for w in alpha_words if len(w) >= 4 and _BAD_CONSONANT_CLUSTER_RX.search(w))
+    bad_cluster_ratio = bad_cluster / float(n_words)
+
+    # 4. Vietnamese diacritic density (normal Vietnamese prose has >= 18% words with diacritics; unaccented broken OCR has ~0-3%)
+    vn_accent_words = sum(1 for w in alpha_words if _VN_DIACRITIC_RX.search(w))
+    vn_ratio = vn_accent_words / float(n_words)
+
+    # 5. Tofu / control / standalone pipe noise
+    noise_chars = raw.count("\ufffd") + raw.count("\x00") + len(re.findall(r"(?:^|\s)[|lI]{1,2}(?:\s|$)", raw))
+    noise_ratio = noise_chars / float(max(1, n_words))
+
+    penalties = 0.0
+    reasons: List[str] = []
+    if weird_case_ratio >= 0.06:
+        penalties += min(0.45, weird_case_ratio * 3.2)
+        reasons.append(f"weird_case={weird_case_ratio:.2f}")
+    if bad_cluster_ratio >= 0.05:
+        penalties += min(0.45, bad_cluster_ratio * 3.5)
+        reasons.append(f"bad_cluster={bad_cluster_ratio:.2f}")
+    if n_lines >= 6 and tiny_line_ratio >= 0.58:
+        penalties += 0.35
+        reasons.append(f"tiny_lines={tiny_line_ratio:.2f}")
+    if noise_ratio >= 0.08:
+        penalties += min(0.35, noise_ratio * 2.5)
+        reasons.append(f"noise={noise_ratio:.2f}")
+    # Only penalize missing Vietnamese diacritics if it also shows broken-OCR traits (so pure English exercises aren't falsely flagged!)
+    if n_words >= 18 and vn_ratio < 0.03 and (tiny_line_ratio >= 0.45 or weird_case >= 1 or bad_cluster >= 1):
+        penalties += 0.30
+        reasons.append(f"low_vn_diacritic={vn_ratio:.2f}")
+
+    score = max(0.0, round(1.0 - penalties, 3))
+    is_garbage = score < 0.65
+    return {
+        "isGarbageOcr": is_garbage,
+        "score": score,
+        "reason": ", ".join(reasons) if reasons else "clean",
+        "metrics": {
+            "words": n_words, "lines": n_lines,
+            "tinyLineRatio": round(tiny_line_ratio, 3),
+            "weirdCaseRatio": round(weird_case_ratio, 3),
+            "badClusterRatio": round(bad_cluster_ratio, 3),
+            "vnRatio": round(vn_ratio, 3),
+        },
+    }
+
+
+def classify_front_back_matter(text: str, page_num: int, total_pages: int) -> Dict[str, Any]:
+    """Classify book boilerplate pages (COVER / COPYRIGHT / TOC / BLANK) vs real BODY content.
+    Prevents ISBN/publisher/TOC pages from polluting Deep Digest & Quote Vault!
+    """
+    raw = str(text or "").strip()
+    words = raw.split()
+    n_words = len(words)
+    if n_words < 20:
+        return {"isBoilerplate": True, "kind": "BLANK" if n_words < 5 else "COVER"}
+
+    is_front = page_num <= max(14, int(total_pages * 0.09))
+    is_back = page_num >= max(total_pages - 5, int(total_pages * 0.96))
+
+    # 1. Copyright / Publisher / ISBN / Print-run page (usually front or very last page)
+    cp_hits = len(_COPYRIGHT_KW_RX.findall(raw))
+    if (is_front or is_back) and (cp_hits >= 2 or (cp_hits >= 1 and n_words < 220)):
+        return {"isBoilerplate": True, "kind": "COPYRIGHT"}
+
+    # 2. Table of Contents page
+    lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
+    toc_num_lines = sum(1 for ln in lines if _TOC_LINE_RX.search(ln))
+    if is_front and (_TOC_HEAD_RX.search(raw) or (len(lines) >= 6 and (toc_num_lines / float(len(lines))) >= 0.42)):
+        return {"isBoilerplate": True, "kind": "TOC"}
+
+    # 3. Title / Half-title cover page (very sparse first 3 pages)
+    if page_num <= 3 and n_words < 55:
+        return {"isBoilerplate": True, "kind": "COVER"}
+
+    return {"isBoilerplate": False, "kind": "BODY"}
+
+
+def reflow_vietnamese_paragraphs(text: str) -> str:
+    """Stitch broken mid-sentence PDF line wraps into clean readable paragraphs while preserving
+    headings, lists, Markdown tables, IPA lines, dialogues and [[FIG:...]] tags."""
+    raw = str(text or "").replace("\r\n", "\n").replace("\r", "\n")
+    if not raw.strip():
+        return ""
+    lines = raw.split("\n")
+    out: List[str] = []
+    buf = ""
+
+    def _flush() -> None:
+        nonlocal buf
+        if buf.strip():
+            out.append(buf.strip())
+        buf = ""
+
+    for ln in lines:
+        s = ln.strip()
+        if not s:
+            _flush()
+            continue
+        # Keep structural lines intact on their own line
+        if _LIST_OR_HEAD_RX.match(s) or (s.startswith("|") and s.endswith("|")) or s.startswith(">"):
+            _flush()
+            out.append(s)
+            continue
+        # Keep short ALL-CAPS section titles intact
+        if len(s) <= 75 and s.isupper() and sum(ch.isalpha() for ch in s) >= 4:
+            _flush()
+            out.append(s)
+            continue
+
+        if not buf:
+            buf = s
+            continue
+
+        # Decide whether `s` continues `buf` (mid-sentence wrap) or starts a new paragraph
+        ends_sent = bool(re.search(r'[.!?…:"”»\)]$', buf))
+        starts_lower = bool(s and s[0].islower())
+        starts_punct_cont = bool(s and s[0] in ",;:)]")
+        ends_hyphen = buf.endswith("-") and not buf.endswith(" -") and len(buf) >= 3 and buf[-2].isalpha()
+
+        if ends_hyphen:
+            buf = buf[:-1] + s
+        elif starts_lower or starts_punct_cont or (not ends_sent and len(buf) < 92):
+            buf = buf + " " + s
+        else:
+            _flush()
+            buf = s
+
+    _flush()
+    return "\n\n".join(out)

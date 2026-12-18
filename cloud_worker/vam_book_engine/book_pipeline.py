@@ -35,6 +35,7 @@ from .preprocess import (
     upload_resumable_to_drive,
 )
 from .triage_layout import (
+    classify_front_back_matter,
     classify_page_triage,
     detect_broken_unicode_lines,
     detect_running_headers_footers,
@@ -42,6 +43,8 @@ from .triage_layout import (
     extract_scan_figures,
     is_running_hf_block,
     plan_sahi_horizontal_slices,
+    reflow_vietnamese_paragraphs,
+    score_vietnamese_text_quality,
     xy_cut_sort,
 )
 from .vision_reader import (
@@ -209,6 +212,8 @@ def run_pdf_book_task(
             out_doc = fitz.open() if build_clean_pdf else None
             scan_dpi = 200 if book_mode == "EDU_LANG" else 170
             total_figs_acc = int(cp.get("figureCount") or 0)
+            garbage_reocr_acc = int(cp.get("garbageReocrPages") or 0)
+            boilerplate_acc = int(cp.get("boilerplatePages") or 0)
 
             for b_idx in range(1, tot_batches + 1):
                 s_p = (b_idx - 1) * batch_size + 1
@@ -238,9 +243,26 @@ def run_pdf_book_task(
                     w, h = float(pg.rect.width), float(pg.rect.height)
                     is_spread = (h > 10.0) and ((w / h) > 1.25)
                     blks_raw = _extract_fitz_text_blocks(pg)
-                    chars = sum(len(b["text"]) for b in blks_raw)
+                    raw_joined_p = "\n".join(b["text"] for b in blks_raw)
+                    chars = len(raw_joined_p.strip())
                     imgs = pg.get_images(full=False)
-                    is_scan = (chars < 45 and len(imgs) >= 1) or (chars < 20 and is_spread)
+                    # Check if page has a large background scan image with a hidden GARBAGE OCR layer!
+                    has_large_img = False
+                    if imgs:
+                        pg_area = max(1.0, w * h)
+                        try:
+                            for iinfo in (pg.get_image_info(xrefs=False) or []):
+                                bb = iinfo.get("bbox")
+                                if bb and len(bb) == 4 and (((bb[2] - bb[0]) * (bb[3] - bb[1])) / pg_area) >= 0.45:
+                                    has_large_img = True
+                                    break
+                        except Exception:
+                            has_large_img = len(imgs) >= 1
+                    txt_q = score_vietnamese_text_quality(raw_joined_p) if (chars >= 25 and has_large_img) else {"isGarbageOcr": False, "score": 1.0, "reason": "clean"}
+                    is_garbage_reocr = bool(has_large_img and txt_q.get("isGarbageOcr"))
+                    if is_garbage_reocr:
+                        garbage_reocr_acc += 1
+                    is_scan = (chars < 45 and len(imgs) >= 1) or (chars < 20 and is_spread) or is_garbage_reocr
 
                     if not is_scan:
                         if out_doc is not None:
@@ -252,11 +274,14 @@ def run_pdf_book_task(
                         broken = detect_broken_unicode_lines(ordered)
                         draw_cnt = len(pg.get_drawings() or [])
                         triage = classify_page_triage(False, book_mode, ordered, draw_cnt, len(imgs), broken, w, h)
-                        page_txt = "\n\n".join(b["text"] for b in ordered)
+                        page_txt = reflow_vietnamese_paragraphs("\n\n".join(b["text"] for b in ordered))
                         if broken:
                             pil_rep = _render_fitz_page_pil(pg, dpi=200)
                             page_txt = repair_digital_broken_lines(pil_rep, w, h, page_txt, broken, call_gemini_smart, log)
                             del pil_rep
+                        matter = classify_front_back_matter(page_txt, p_num, phys_pages)
+                        if matter["isBoilerplate"]:
+                            boilerplate_acc += 1
                         figs = extract_digital_figures(pg, p_num)
                         fig_refs = []
                         for fg in figs:
@@ -267,7 +292,7 @@ def run_pdf_book_task(
                             fig_refs.append({k: v for k, v in fg.items() if k != "base64"})
                         batch_pages_data.append({
                             "key": f"p{p_num:04d}_FULL", "physPage": p_num, "side": "FULL",
-                            "triage": triage, "text": page_txt, "figures": fig_refs,
+                            "triage": triage, "matterKind": matter["kind"], "text": page_txt, "figures": fig_refs,
                         })
                     else:
                         pil_full = _render_fitz_page_pil(pg, dpi=scan_dpi)
@@ -319,8 +344,13 @@ def run_pdf_book_task(
                     for pg_d in batch_pages_data:
                         vr = v_map.get(pg_d["key"])
                         if vr and vr.get("text"):
-                            pg_d["text"] = vr["text"]
+                            pg_d["text"] = reflow_vietnamese_paragraphs(vr["text"])
                             pg_d["visionModel"] = vr.get("model", "")
+                        if not pg_d.get("matterKind"):
+                            mt_sc = classify_front_back_matter(pg_d.get("text", ""), int(pg_d.get("physPage") or 1), phys_pages)
+                            pg_d["matterKind"] = mt_sc["kind"]
+                            if mt_sc["isBoilerplate"]:
+                                boilerplate_acc += 1
                     vision_queue.clear()
                     gc.collect()
 
@@ -353,7 +383,8 @@ def run_pdf_book_task(
                 pct_after = min(86, int(done_b * 82 / max(1, tot_batches)) + 4)
                 cp.update({
                     "doneBatches": done_b, "donePages": done_p, "currentBatch": b_idx,
-                    "figureCount": total_figs_acc, "currentPhase": "GD3_DIGITIZING", "batchMap": batch_map,
+                    "figureCount": total_figs_acc, "garbageReocrPages": garbage_reocr_acc,
+                    "boilerplatePages": boilerplate_acc, "currentPhase": "GD3_DIGITIZING", "batchMap": batch_map,
                 })
                 stage_msg = f"📦 Xong Mẻ {done_b}/{tot_batches} (Tr.{done_p}/{phys_pages} · 🖼️ {total_figs_acc} hình) — Đã lưu CP Drive 5TB!"
                 sv = call_gas("bookSaveCheckpoint", {
@@ -495,9 +526,11 @@ def run_pdf_book_task(
             "masterFileId": master_fid, "masterUrl": master_url,
             "digestFileId": str(r_dg.get("fileId") or ""), "digestUrl": str(r_dg.get("fileUrl") or ""),
             "digestWordFileId": str(r_dw.get("fileId") or ""), "digestWordUrl": str(r_dw.get("fileUrl") or ""),
+            "digestVer": 2,
             "digestWindowCount": int(dg_stats.get("totalWindows") or 0),
             "digestQuoteCount": int(dg_stats.get("totalQuotes") or 0),
             "digestWords": int(dg_stats.get("digestWords") or 0),
+            "digestRetentionPct": float(dg_stats.get("retentionPct") or 0.0),
             "wordFileId": str(r_w.get("fileId") or ""), "wordUrl": str(r_w.get("fileUrl") or ""),
             "nlmFileId": str(r_n.get("fileId") or ""), "nlmUrl": str(r_n.get("fileUrl") or ""),
             "htmlFileId": html_index_id, "htmlUrl": html_index_url,
@@ -609,9 +642,11 @@ def run_pdf_book_digest_only_task(
         dg_patch = {
             "digestFileId": str(r_dg.get("fileId") or ""), "digestUrl": str(r_dg.get("fileUrl") or ""),
             "digestWordFileId": str(r_dw.get("fileId") or ""), "digestWordUrl": str(r_dw.get("fileUrl") or ""),
+            "digestVer": 2,
             "digestWindowCount": int(dg_stats.get("totalWindows") or 0),
             "digestQuoteCount": int(dg_stats.get("totalQuotes") or 0),
             "digestWords": int(dg_stats.get("digestWords") or 0),
+            "digestRetentionPct": float(dg_stats.get("retentionPct") or 0.0),
         }
         set_hb(isBusy=True, activeTaskId=tid, phase="🗄️ Đang gắn Tab Bóc Sâu 3–5 Tr vào hồ sơ B3...", pct=99)
         ps = call_gas("bookPushDigest", {"recordId": rec_id, "digestPatch": dg_patch}, timeout=45)

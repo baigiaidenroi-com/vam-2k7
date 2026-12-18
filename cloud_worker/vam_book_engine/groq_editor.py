@@ -139,6 +139,9 @@ def segment_into_chapters(
         for p in sub_pages:
             t_p = str(p.get("text") or "").strip()
             p_lbl = f"Trang {p['physPage']}" + (f" ({p['side']})" if p.get("side") not in ("FULL", "", None) else "")
+            mk = str(p.get("matterKind") or "BODY").upper()
+            if mk != "BODY":
+                p_lbl = f"{p_lbl} [MATTER:{mk}]"
             fig_lines = []
             for fg in (p.get("figures") or []):
                 tag = f"[[FIG:{fg['id']}]]"
