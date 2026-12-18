@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v8.3.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v9.8.0 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -1959,14 +1959,154 @@ body.dark mark.frm-hi-idea { background: #064e3b; color: #a7f3d0; }
 }
 body.dark .frm-kw-chip { background: #1e293b; color: #cbd5e1; border-color: #334155; }
 .frm-quote-who { font-size: 11.5px; font-weight: 800; color: var(--muted); font-style: italic; margin: 2px 0 1px; }
+.mf-tab.t-frm.active { background: #ea580c; color: #fff; border-color: #c2410c; }
+
+/* === NON-BLOCKING PDF UPLOAD QUEUE + DRAG-DROP (v9.8.0 GD2) === */
+.bk-dropzone.is-dragover { border-color: #2563eb !important; background: #eff6ff !important; transform: scale(1.005); }
+.bk-up-qlist { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto; }
+.bk-up-qrow { display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 7px; font-size: 11.5px; background: var(--surface); border: 1px solid var(--border); }
+.bk-up-qrow.is-up { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; font-weight: 800; }
+.bk-up-qrow.is-done { border-color: #86efac; background: #f0fdf4; color: #166534; }
+.bk-up-qrow.is-err { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+.bk-pc-hint { margin-top: 7px; padding: 6px 9px; border-radius: 8px; background: #fffbeb; border: 1px dashed #f59e0b; font-size: 11px; color: #92400e; line-height: 1.45; }
+body.dark .bk-pc-hint { background: rgba(180,83,9,0.16); color: #fde68a; border-color: #d97706; }
+
+/* =========================================================================
+ * FILE: vam_mobile_thin.css | VAM CLOUD PRO v9.8.0 (FIXED TOPBAR & THIN MOBILE)
+ * MO TA: 1. Khoa CO DINH TUYET DOI Topbar 1 hang duy nhat (PC 50px / Mobile 44px)
+ *           du cuon xuong sau den dau cung luon ghim chat o top: 0!
+ *        2. Dong bo --vam-top-h cho moi khung sticky / 2 ngan cuon doc lap.
+ *        3. Giao dien Mobile sieu mong gon (thin, crisp 1px), tab cuon ngang
+ *           1 hang muot, 0 trung lap, 0 de chong nut!
+ * ========================================================================= */
+:root { --vam-top-h: 50px; }
+@media (max-width: 919px) { :root { --vam-top-h: 44px; --nav-h: 52px; } }
+
+body { padding-top: var(--vam-top-h) !important; }
+
+/* 100% FIXED SINGLE-ROW TOPBAR (NEVER SCROLLS AWAY!) */
+.topbar {
+  position: fixed !important; top: 0 !important; left: 0 !important; right: 0 !important;
+  z-index: 960 !important; height: var(--vam-top-h) !important; min-height: var(--vam-top-h) !important;
+  box-sizing: border-box !important; padding: 0 12px !important;
+  display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 8px !important;
+  background: var(--surface) !important; border-bottom: 2px solid var(--step-c) !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+.brand-wrap { flex-shrink: 0; }
+.top-actions { flex-shrink: 0; gap: 5px; }
+
+/* Sync all popovers, mini bars, sticky rails & fixed dual-scroll viewports to --vam-top-h */
+.hdr-pop { top: calc(var(--vam-top-h) + 4px) !important; }
+.cln-mini { top: var(--vam-top-h) !important; }
+.sticky-pills { top: var(--vam-top-h) !important; }
+.toast.show { top: calc(var(--vam-top-h) + 8px) !important; }
+
+/* PC SINGLE-ROW TOPBAR WITH INTEGRATED 5-STEP NAV (>= 920px) */
+@media (min-width: 920px) {
+  .pc-stepbar {
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    gap: 5px !important; padding: 0 !important; margin: 0 auto !important;
+    border: 0 !important; background: transparent !important;
+    flex: 1 1 auto; min-width: 0; flex-wrap: nowrap !important;
+  }
+  .pc-step-btn {
+    padding: 5px 11px !important; border-radius: 8px !important; border: 1.5px solid var(--border) !important;
+    font-size: 12px !important; font-weight: 800 !important; white-space: nowrap !important;
+    flex-shrink: 0 !important; line-height: 1.25 !important; gap: 4px !important;
+  }
+  .top-actions .icon-btn, .top-actions .act-btn, .top-actions .log-btn {
+    min-width: 32px !important; min-height: 32px !important; height: 32px !important;
+    padding: 0 8px !important; font-size: 12px !important; border-width: 1.5px !important; border-radius: 8px !important;
+  }
+  .cap-hd-btn { height: 32px !important; padding: 0 11px !important; font-size: 12px !important; border-radius: 8px !important; display: inline-flex; align-items: center; }
+  .b3c-aside { top: calc(var(--vam-top-h) + 8px) !important; max-height: calc(100vh - var(--vam-top-h) - 18px) !important; }
+  .md-left { top: calc(var(--vam-top-h) + 8px) !important; max-height: calc(100vh - var(--vam-top-h) - 18px) !important; }
+  .bkp-topbar { top: calc(var(--vam-top-h) + 4px) !important; }
+  .bkp-toc-rail { top: calc(var(--vam-top-h) + 56px) !important; }
+  .bkp-layout.is-fixed-shell { height: calc(100vh - var(--vam-top-h) - 110px) !important; }
+  .shell { padding-top: 10px !important; }
+}
+@media (min-width: 920px) and (max-width: 1239px) {
+  .pc-step-btn { padding: 5px 8px !important; font-size: 11.5px !important; }
+  .pc-step-btn .step-long { display: none !important; }
+  .brand-logo .hide-mob { display: none !important; }
+}
+
+/* MOBILE ULTRA-THIN, CRISP & ZERO-OVERLAP (<= 919px) */
+@media (max-width: 919px) {
+  .pc-stepbar { display: none !important; }
+  .topbar { padding: 0 7px !important; gap: 4px !important; border-bottom-width: 1.5px !important; overflow: hidden !important; }
+  .brand-logo { font-size: 13.5px !important; }
+  .ver-pill { font-size: 9.5px !important; padding: 1px 5px !important; border-width: 1px !important; box-shadow: none !important; border-radius: 6px !important; }
+  .cloud-hd-pill { display: inline-flex !important; align-items: center; font-size: 9.5px !important; padding: 1px 6px !important; border-width: 1px !important; max-width: 96px; overflow: hidden; text-overflow: ellipsis; }
+  #vamSyncPill { display: none !important; }
+  .top-actions { gap: 3px !important; flex-wrap: nowrap !important; }
+  .top-actions .icon-btn, .top-actions .act-btn, .top-actions .log-btn {
+    min-width: 29px !important; height: 29px !important; min-height: 29px !important;
+    padding: 0 6px !important; font-size: 11px !important; border-width: 1px !important; border-radius: 7px !important;
+  }
+  .cap-hd-btn { height: 29px !important; padding: 0 8px !important; font-size: 11.5px !important; border-width: 1px !important; border-radius: 7px !important; display: inline-flex !important; align-items: center !important; }
+  #vamLogBtn:not(.has-err) { display: none !important; }
+
+  /* Slim Crisp Mobile Bottom Nav (52px) */
+  .bottom-nav {
+    height: calc(52px + env(safe-area-inset-bottom, 0px)) !important;
+    border-top: 1px solid var(--border) !important;
+    box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.06);
+  }
+  .bnav-item { border-top-width: 2px !important; font-size: 10px !important; gap: 1px !important; }
+  .bnav-item span:first-child { font-size: 16px !important; line-height: 1.1; }
+  body:not(.vam-mob-reading) .shell { padding: 8px 8px calc(52px + env(safe-area-inset-bottom, 0px) + 18px) 8px !important; }
+  body.vam-mob-reading .shell { padding: 6px 6px 68px 6px !important; }
+
+  /* Thin Modern Cards, Inputs & Buttons */
+  .card { border-width: 1px !important; border-radius: 10px !important; padding: 9px 10px !important; margin-bottom: 8px !important; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05) !important; }
+  .card-title { font-size: 13.5px !important; margin-bottom: 6px !important; }
+  .btn { border-width: 1px !important; border-radius: 8px !important; min-height: 33px; padding: 5px 10px; font-size: 12px; }
+  .btn-sm { min-height: 27px !important; padding: 2px 7px !important; font-size: 11.5px !important; }
+  .inp, .ta, .sel { border-width: 1px !important; border-radius: 8px !important; padding: 7px 9px; font-size: 13px !important; }
+  .step-hero { padding: 9px 11px !important; margin-bottom: 8px !important; border-radius: 10px !important; box-shadow: none !important; }
+  .step-hero-title { font-size: 13.5px !important; }
+  .step-hero-sub { font-size: 11px !important; line-height: 1.35; }
+  .b2-ctrl-bar { padding: 6px 8px !important; border-width: 1px !important; border-left-width: 3px !important; margin-bottom: 7px !important; }
+  .eta-strip { padding: 5px 8px !important; border-width: 1px !important; font-size: 11px !important; }
+  .bk-lane-box { border-width: 1px !important; padding: 8px 9px !important; }
+  .bk-dropzone { border-width: 1.5px !important; padding: 10px 8px !important; font-size: 12px !important; }
+
+  /* Smooth Single-Row Horizontal Scroll for All Tab Bars (NO 3-row pileup!) */
+  .mf-top-tabs, .pill-bar, .mf-q-tabs, .src-tabs-wrap, .bkp-slim-modes {
+    display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important;
+    gap: 5px !important; padding-bottom: 3px; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .mf-top-tabs::-webkit-scrollbar, .pill-bar::-webkit-scrollbar, .mf-q-tabs::-webkit-scrollbar, .src-tabs-wrap::-webkit-scrollbar, .bkp-slim-modes::-webkit-scrollbar { display: none; }
+  .mf-top-tabs > *, .pill-bar > *, .mf-q-tabs > *, .src-tabs-wrap > *, .bkp-slim-modes > * { flex: 0 0 auto !important; white-space: nowrap !important; }
+  .mf-tab, .mf-qtab, .pill { border-width: 1px !important; padding: 5px 10px !important; font-size: 12px !important; border-radius: 8px !important; }
+  .bkp-slim-hd { padding: 6px 8px !important; gap: 5px !important; border-width: 1px !important; margin-bottom: 6px !important; }
+  .bkp-slim-title { font-size: 13.5px !important; }
+  .bkp-topbar { top: calc(var(--vam-top-h) + 2px) !important; padding: 5px 7px !important; border-width: 1px !important; border-radius: 8px !important; }
+
+  /* Zero-Overlap Floating Back-to-Top & Bottom Bars */
+  .btt-btn {
+    width: 36px !important; height: 36px !important; right: 10px !important;
+    bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 12px) !important;
+    font-size: 15px !important; border-width: 1.5px !important;
+  }
+  body.vam-mob-reading .btt-btn { bottom: 64px !important; }
+  .reader-foot-bar { bottom: calc(52px + env(safe-area-inset-bottom, 0px) + 5px) !important; border-width: 1.5px !important; padding: 5px 7px !important; }
+  .hdr-pop { top: calc(var(--vam-top-h) + 4px) !important; right: 6px !important; left: 6px !important; width: auto !important; border-width: 1.5px !important; }
+}
+@media (max-width: 400px) {
+  .cloud-hd-pill { display: none !important; }
+  .step-hero-sub { display: none !important; }
+}
 
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v8.3.1</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="openNightChannels" title="Xem Cloud Worker LIVE tại B2"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
-<nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 TRANG CHỦ</button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1: THU HOẠCH</button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2: MỔ XẺ &amp; AI</button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3: KHO HỒ SƠ</button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4: KHO Ý TƯỞNG</button></nav>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v9.8.0</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="open3LanePopup" title="Xem & điều khiển Đa Nhiệm 3 Làn LIVE (Video · Sách PDF · Forum)"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 <span class="step-long">TRANG CHỦ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1<span class="step-long">: THU HOẠCH</span></button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2<span class="step-long">: MỔ XẺ &amp; AI</span></button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3<span class="step-long">: KHO HỒ SƠ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4<span class="step-long">: Ý TƯỞNG</span></button></nav><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
 <nav class="bottom-nav"><button class="bnav-item act-home" data-act="goTab" data-val="home"><span style="font-size:18px;">🏠</span><span>Trang Chủ</span></button><button class="bnav-item" data-act="goTab" data-val="step1"><span style="font-size:18px;">📥</span><span>B1 Thu</span></button><button class="bnav-item" data-act="goTab" data-val="step2"><span style="font-size:18px;">🔬</span><span>B2 Mổ AI</span></button><button class="bnav-item" data-act="goTab" data-val="step3"><span style="font-size:18px;">🗄️</span><span>B3 Kho</span></button><button class="bnav-item" data-act="goTab" data-val="step4"><span style="font-size:18px;">🧱</span><span>B4 Ý Tưởng</span></button></nav>
@@ -1981,12 +2121,12 @@ body.dark .frm-kw-chip { background: #1e293b; color: #cbd5e1; border-color: #334
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261218-VAM-V9.7.0',
-  VERSION: 'v9.7.0',
+  BUILD_ID: 'BLD-20261218-VAM-V9.8.0',
+  VERSION: 'v9.8.0',
   RELEASE_DATE: '18/12/2026',
-  PHASE_LABEL: 'v9.7.0 FORUM KEYWORD BOLD + AUTO-QUEUE SPECIAL LINKS + XÓA ALL ĐÃ XONG + PDF SHORTCUT GUARD',
+  PHASE_LABEL: 'v9.8.0 CLEAN STUDIO FINAL — Topbar 1 Hàng Cố Định + Mobile Thin + Forum B2 Riêng + Up PDF Không Khóa + Cầu Nối Shortcut .lnk',
   WHATS_NEW: [
-    '🚀 v9.7.0 (4 Nâng Cấp Thực Chiến): (1) Tự động đẩy & nút 1-Click Đẩy ALL Link Đặc Biệt từ Forum vào Kho Chờ Mổ Xẻ (GitHub / AI App / Drive 5TB / Video, khử trùng 100%); (2) In đậm từ khóa nội dung + Chip Từ Khóa cho từng post để lướt nhanh 2 giây hiểu ý + dọn sạch ]( và Xem tệp đính kèm; (3) Nút 🗑️ Xóa ALL Đã Xong ngay trong tab Đã xong của cả B2 Video & B2 Sách PDF; (4) Tự phát hiện & cảnh báo khi chọn nhầm file Windows Shortcut (.lnk 2KB) thay vì file PDF thật!',
+    '✨ v9.8.0 CLEAN STUDIO (GD1–GD3 FULL · 0 giây GAS!): (1) Tách Forum thành tab độc lập tại B2, sửa dứt điểm lỗi "57 video", đổi tên rõ Video Tách Từ FB (B1) & Ghi Chú/Bài Web (B2), cô lập thanh tiến độ Live riêng từng tab + Popup 3 Làn trên Header; (2) Upload Sách PDF không khóa nút (đang bơm vẫn chọn/kéo-thả thêm hàng loạt file liên tục) + Cầu nối PC 1-Click KEO_THA_SHORTCUT_PDF_VAO_DAY.bat giải mã 10–200 file Shortcut .lnk thẳng lên Kho 5 TB; (3) Topbar 1 hàng cố định 50px ghim chặt đỉnh PC mọi lúc + Giao diện Mobile Thin & Crisp (44px, tab cuộn ngang 1 hàng, 0 trùng lặp, 0 đè nhau)!',
     '✨ BOOK STUDIO PRO (v8.7.0 — Trọn Bộ GD1-GD3): (1) Khóa ghi withLock + quét thư mục Drive sâu 3 cấp + Hộp Xác Nhận cố định + auto-poll không phá form; (2) Tự phát hiện lớp OCR rác ẩn đẩy sang Gemini Vision + lọc bỏ trang NXB/ISBN/Mục lục + nối đoạn mượt; (3) Bóc Sâu v2 mật độ 900–1350 từ/mẻ (giữ 45–55% nội dung + lồng trích dẫn "" đúng ngữ cảnh + Thẻ Tổng Quan Chương); (4) Bộ render sách riêng renderCleanBookHtml_ (0% rò CSS, 100% ảnh minh họa gốc + Lightbox phóng to, bố cục 2 cột PC chuẩn sách xuất bản)!',
     '🔬 BOOK DEEP DIGEST (v8.6.0) — Tự động bóc sâu xuyên sách theo từng mẻ 3–5 trang (Zero-Omission 6 lớp) + Khóa trích dẫn nguyên văn "" 2 lớp (tự đối chiếu & vá chuẩn câu gốc + gỡ ngoặc nếu AI chế), Tab B3 có 3 chế độ lọc 0ms (Đủ Mẻ / Kho Trích Dẫn "" / Ý Tưởng & Ví Dụ) + Copy Word sạch + nút chạy bù 1-Click 0 OCR lại cho sách cũ + vá triệt để lỗi mất nút HTML/PDF/5TB trên chi tiết sách B3!',
     '📚 BOOK ENGINE FULL GD1–GD4 (v8.5.0) — Nạp 1-Click Link Drive 300MB+ / Folder PDF hoặc Up trực tiếp <100MB -> Xẻ trang 2 mặt, xoay/deskew CamScanner, nén Searchable PDF 5TB, Gemini Vision 4-Key đọc IPA/Bảng (SAHI), Groq 8-Key soát dấu & rút 10 Khối, CP Drive 5TB từng Mẻ 15 trang + Progress Bar Live, Trình Đọc Sách B3 nhớ trang + Copy Bản Word Sạch + Gói NotebookLM + Ô chờ Module DỊCH riêng!',
@@ -3525,6 +3665,7 @@ function renderStep1HarvestView_() {
 
   var expBulk = !!VamState.expOpen.b1Bulk;
 
+  if (VamState.b1Sub === 'forum') { VamState.tab = 'step2'; VamState.b2Sub = 'forum'; VamState.b1Sub = 'fb'; return (typeof renderStep2StudioView_ === 'function') ? renderStep2StudioView_() : ''; }
   var sub1 = (VamState.b1Sub && VamState.b1Sub !== 'channels') ? VamState.b1Sub : 'fb';
   var fbCnt1 = typeof getAllFbRecords_ === 'function' ? getAllFbRecords_().length : 0;
   var allVids1 = typeof getAllVideoRecords_ === 'function' ? getAllVideoRecords_() : [];
@@ -3533,19 +3674,17 @@ function renderStep1HarvestView_() {
   var ngPend1 = ngQ1.filter(function (x) { return x.status !== 'DONE'; }).length;
   var subBar1 = '<div class="card card-b1" style="padding:9px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;"><div class="pill-bar" style="margin:0;">' +
     '<button class="pill ' + (sub1 === 'fb' ? 'active' : '') + '" data-act="b1Sub" data-val="fb">📘 Social Radar FB (' + fbCnt1 + ')</button>' +
-    '<button class="pill ' + (sub1 === 'video' ? 'active' : '') + '" data-act="b1Sub" data-val="video">🎬 Hộp Chờ Video (' + rawVidCnt1 + ' chờ / ' + allVids1.length + ')</button>' +
-    '<button class="pill ' + (sub1 === 'forum' ? 'active' : '') + '" data-act="b1Sub" data-val="forum">💬 Forum (VOZ)</button>' +
-    '<button class="pill ' + (sub1 === 'quick' ? 'active' : '') + '" data-act="b1Sub" data-val="quick">⚡ Nạp Link / Lô .TXT</button>' +
-  '</div><button class="btn btn-sm btn-purple" data-act="openNightChannels">🌙 Xưởng Xuyên Đêm ở B2' + (ngPend1 ? (' (' + ngPend1 + ')') : '') + ' →</button></div>';
+    '<button class="pill ' + (sub1 === 'video' ? 'active' : '') + '" data-act="b1Sub" data-val="video">📥 Video Tách Từ FB (' + rawVidCnt1 + ' chờ / ' + allVids1.length + ')</button>' +
+    '<button class="pill ' + (sub1 === 'quick' ? 'active' : '') + '" data-act="b1Sub" data-val="quick">⚡ Nạp Link / Tệp .TXT</button>' +
+  '</div><button class="btn btn-sm btn-purple" data-act="openNightChannels">🌙 Xưởng Mổ Xẻ B2' + (ngPend1 ? (' (' + ngPend1 + ')') : '') + ' →</button></div>';
 
   var hero1 = '<div class="step-hero">' +
-      '<div><div class="step-hero-title">🟩 BƯỚC 1: PHỄU THU HOẠCH — NGUYÊN LIỆU ĐẦU VÀO</div><div class="step-hero-sub">3 ngăn rạch ròi: Bài FB · Hộp Chờ Video chưa mổ · Nạp Link/Lô .TXT (mọi tác vụ AI &amp; Kênh Xuyên Đêm xử lý gọn tại B2)</div></div>' +
+      '<div><div class="step-hero-title">🟩 BƯỚC 1: PHỄU THU HOẠCH — GOM &amp; LỌC THÔ ĐẦU VÀO</div><div class="step-hero-sub">3 ngăn gọn gàng: Bài FB · Video Tách Từ FB · Nạp Link / Tệp .TXT (Video, Sách PDF &amp; Forum chạy xuyên đêm tại B2)</div></div>' +
       '<button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border-color:#fff;" data-act="goTab" data-val="step2">Sang B2: Xưởng AI →</button>' +
     '</div>' + subBar1;
 
   if (sub1 === 'fb' && typeof renderSocialRadarView_ === 'function') return hero1 + renderSocialRadarView_();
   if (sub1 === 'video' && typeof renderVideoRadarView_ === 'function') return hero1 + renderVideoRadarView_();
-  if (sub1 === 'forum' && typeof renderForumHarvestView_ === 'function') return hero1 + renderForumHarvestView_();
 
   return hero1 + nextBar +
     '<div class="card card-b1">' +
@@ -9154,13 +9293,14 @@ function renderForumHarvestView_() {
     '<div class="ng-prog-track"><div class="ng-prog-fill" style="width:' + Math.max(4, _frmH.pct) + '%;background:' + (_frmH.errMsg ? '#dc2626' : '#ea580c') + ';"></div></div>' +
     (_frmH.errMsg ? '<div style="font-size:11.5px;color:#b91c1c;margin-top:4px;font-weight:800;">❌ ' + escapeHtml(_frmH.errMsg) + '</div>' : '') + '</div>') : '';
 
-  var allQ = (VamState.nightState && VamState.nightState.queue) || [], hbF = (VamState.nightState && VamState.nightState.heartbeat) || {};
-  var pendIds = allQ.slice().reverse().filter(function (x) { return x && (x.status === 'PENDING' || x.status === 'PARTIAL'); }).map(function (x) { return x.id; });
+  var nsF = VamState.nightState || {}, allQ = nsF.queue || [];
+  var hbF = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(nsF, 'FORUM') : {};
+  var pendIds = allQ.slice().reverse().filter(function (x) { return x && x.platform === 'FORUM_THREAD' && (x.status === 'PENDING' || x.status === 'PARTIAL'); }).map(function (x) { return x.id; });
   var fTasks = allQ.filter(function (t) { return t && (t.platform === 'FORUM_THREAD' || /voz\.vn\/t\/|tinhte\.vn\/thread\//i.test(t.url || '')); });
-  var liveWorkerLine = (hbF.online && hbF.isBusy)
-    ? ('<div style="font-size:11.5px;font-weight:800;color:#166534;background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:6px 9px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;"><span>⚡ Cloud đang xử lý: <b>' + escapeHtml((hbF.activeTaskTitle || hbF.phase || '').substring(0, 68)) + '</b> (' + (hbF.pct || 0) + '%)</span><div style="display:flex;gap:4px;"><button class="btn btn-sm" data-act="ngReload">🔄</button><button class="btn btn-sm btn-purple" data-act="openNightChannels">Xem B2 →</button></div></div>')
-    : '';
-  var fTaskHtml = liveWorkerLine + (fTasks.length ? ('<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' + fTasks.slice(0, 8).map(function (t) {
+  var liveWorkerLine = '<div class="card" style="padding:8px 11px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:' + (hbF.online ? '#f0fdf4' : 'var(--surface-alt)') + ';border:2px solid ' + (hbF.online ? '#22c55e' : 'var(--border)') + ';">' +
+    '<div style="font-size:12px;font-weight:800;">' + (hbF.online && hbF.isBusy ? ('🟢 Làn Forum ĐANG CHẠY (' + (hbF.pct || 0) + '%) · ' + escapeHtml((hbF.phase || hbF.activeTaskTitle || '').substring(0, 75))) : (hbF.online && hbF.isBooting ? '🚀 Đang khởi động Làn Forum (~10s)...' : '⚪ Làn Forum đang nghỉ (chạy độc lập song song với Video &amp; Sách PDF)')) + '</div>' +
+    '<div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="btn btn-sm btn-purple" data-act="open3LanePopup">🚀 3 Làn</button><button class="btn btn-sm" data-act="ngReload">🔄</button><button class="btn btn-sm btn-green" data-act="ngWakeLane" data-lane="FORUM">⚡ Đánh Thức Forum</button></div></div>';
+  var fTaskHtml = (fTasks.length ? ('<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">' + fTasks.slice(0, 20).map(function (t) {
     var isRunF = t.status === 'PROCESSING' || (hbF.online && hbF.isBusy && hbF.activeTaskId === t.id);
     var qPos = pendIds.indexOf(t.id);
     var posBadge = isRunF ? '<span class="badge b-ok">⚡ ĐANG CÀO LIVE</span>'
@@ -9173,10 +9313,10 @@ function renderForumHarvestView_() {
       '<div class="ng-prog-track" style="margin:5px 0 3px 0;"><div class="ng-prog-fill" style="width:' + Math.max(4, isRunF && hbF.pct ? hbF.pct : (t.pct || 0)) + '%;background:' + (t.status === 'ERROR' ? '#dc2626' : (isRunF || t.status === 'DONE' ? '#16a34a' : '#ea580c')) + ';"></div></div>' +
       '<div style="font-size:11px;color:var(--muted);">' + escapeHtml(isRunF && hbF.phase ? hbF.phase : (t.stage || '')) + (t.errorMsg ? (' · <span style="color:#b91c1c;font-weight:700;">' + escapeHtml(t.errorMsg) + '</span>') : '') + '</div>' +
       '<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;">' +
-        (t.resultRecId ? '<button class="btn btn-sm btn-green" data-act="openRecord" data-id="' + escapeHtml(t.resultRecId) + '">📖 Mở 4 Tab Forum</button>' : '') +
+        (t.resultRecId ? '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="openRecord" data-id="' + escapeHtml(t.resultRecId) + '">📖 Mở Forum B3 (' + Math.max(t.totalItems || 1, t.doneItems || 1) + ' Tr)</button>' : '') +
         (t.status !== 'DONE' ? '<button class="btn btn-sm btn-primary" data-act="ngRetryTask" data-id="' + escapeHtml(t.id) + '">▶ Chạy Lại</button>' : '') +
-        (isCf ? '<button class="btn btn-sm btn-amber" data-act="frmToggleManual">💻 Dùng PC Multi-Browser / Bookmarklet</button>' : '') +
-        '<button class="btn btn-sm" data-act="ngReload" title="Cập nhật trạng thái LIVE">🔄</button>' +
+        (isCf ? '<button class="btn btn-sm btn-amber" data-act="frmToggleManual">💻 Dùng PC Edge / Bookmarklet</button>' : '') +
+        '<button class="btn btn-sm btn-red" data-act="ngDelTask" data-id="' + escapeHtml(t.id) + '">🗑️ Xóa</button>' +
       '</div></div>';
   }).join('') + '</div>') : '');
 
@@ -9197,7 +9337,7 @@ function renderForumHarvestView_() {
       '<textarea class="ta" data-in="frmPasteRaw" style="min-height:60px;font-family:monospace;font-size:11.5px;" placeholder="Hoặc dán chuỗi JSON từ Bookmarklet vào đây...">' + escapeHtml(_frmH.pasteRaw) + '</textarea>' +
       previewHtml + '</div>') : '') + '</div>';
 
-  return '<div class="card card-b1" style="border-left:4px solid #ea580c;">' +
+  return liveWorkerLine + '<div class="card card-b2" style="border-left:4px solid #ea580c;">' +
       '<div class="card-title"><span>💬 Cào &amp; Mổ Xẻ Forum Tự Động 1-Click (VOZ · TinhTe · Reddit)</span><span class="badge b-ok">⚡ 1-Click Xuyên Đêm</span></div>' +
       '<div style="font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:8px;">Chỉ cần dán 1 hoặc nhiều link thớt <code>voz.vn/t/...</code>, <code>tinhte.vn/thread/...</code> bên dưới → bấm <b>1 nút duy nhất</b>. Cloud Worker tự cào từ Trang 1 → Trang cuối (Checkpoint mỗi 8 trang, diệt Quote lồng, lọc rác 80%, Map-Reduce theo chặng 15 trang) &amp; lưu thẳng vào Kho 5 TB thành hồ sơ 4 Tab!</div>' +
       '<textarea class="ta" data-in="frmAutoUrls" style="min-height:72px;font-size:12.5px;margin-bottom:7px;" placeholder="Dán 1 hoặc nhiều link chủ đề Forum (mỗi dòng 1 link)...&#10;VD: https://voz.vn/t/khoe-san-pham-vibe-code-cua-cac-bac-la-gi-co-users-dung-that-khong.1254202/">' + escapeHtml(_frmH.autoUrls) + '</textarea>' +
@@ -10059,7 +10199,7 @@ async function handleForumReaderClick_(act, el) {
     else VamUI.toast((rEn && rEn.message) || 'Lỗi xếp hàng!', true);
     return true;
   }
-  if (act === 'frmJumpUpdatePages') { VamState.tab = 'step1'; VamState.b1Sub = 'forum'; VamState.activeRecord = null; renderApp(); VamUI.toast('Dùng Bookmarklet hoặc PC Edge ở B1 Forum để quét đủ 100%!'); return true; }
+  if (act === 'frmJumpUpdatePages') { VamState.tab = 'step2'; VamState.b2Sub = 'forum'; VamState.activeRecord = null; renderApp(); VamUI.toast('Đã mở B2 → 💬 Forum! Dán link hoặc dùng Bookmarklet / PC Edge để quét đủ 100%.'); return true; }
   if (act === 'frmLinkAct') {
     var k = el.getAttribute('data-kind') || '', u = el.getAttribute('data-url') || '', tit = el.getAttribute('data-title') || u; if (!u) return true;
     if (k === 'DRIVE') { var rD = await VamApi.post({ mode: 'driveClone', cmd: 'bulkEnqueueText', rawText: u, srcName: 'Forum Radar' }, 35000); VamUI.toast((rD && rD.message) || '✅ Đã đẩy sang Clone 5TB!'); }
@@ -11325,6 +11465,44 @@ function renderTaskErrorSummaryHtml_(t) {
     (s.key ? '<button class="btn btn-sm" style="min-height:22px;padding:1px 7px;font-size:10.5px;" data-act="openTechSub" data-sub="keyhub">⚙️ Mở KeyHub</button>' : '') + '</div>';
 }
 
+function getLaneHeartbeat_(ns, laneKey) {
+  var ln = String(laneKey || 'VIDEO').toUpperCase();
+  var lanes = (ns && ns.lanes && typeof ns.lanes === 'object') ? ns.lanes : null;
+  if (lanes && lanes[ln]) return lanes[ln];
+  var leg = (ns && ns.heartbeat) || {};
+  var legLane = String(leg.lane || '').toUpperCase();
+  if (legLane === ln || (!legLane && ln === 'VIDEO')) return leg;
+  return { lane: ln, online: false, isBusy: false, isWarmStandby: false, isBooting: false, phase: 'Đang nghỉ chờ việc', pct: 0, doneItems: 0, totalItems: 0, ageSec: 9999 };
+}
+
+function open3LanePopupModal_() {
+  var ns = VamState.nightState || { queue: [], lanes: {}, cfg: {} };
+  var list = getMultiLaneSummary_(ns), maxL = (ns.cfg && ns.cfg.maxLanes === 2) ? 2 : 3;
+  var tabMap = { VIDEO: 'video', BOOK: 'book', FORUM: 'forum' };
+  var rows = list.map(function (it) {
+    var live = it.hb.online && it.hb.isBusy, boot = it.hb.online && it.hb.isBooting, warm = it.hb.online && it.hb.isWarmStandby;
+    var bd = live ? '#16a34a' : (boot ? '#7c3aed' : (it.pending ? '#d97706' : 'var(--border)'));
+    var st = live ? ('🟢 Đang chạy ' + (it.hb.pct || 0) + '%') : (boot ? '🚀 Đang khởi động' : (warm ? '🔥 Trực nóng' : (it.pending ? ('⏳ ' + it.pending + ' chờ') : '⚪ Đang nghỉ')));
+    return '<div style="padding:10px 12px;border-radius:10px;border:1.5px solid var(--border);border-left:5px solid ' + bd + ';background:var(--surface-alt);margin-bottom:8px;">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">' +
+        '<b style="font-size:13.5px;">' + it.ic + ' Làn ' + it.lbl + '</b>' +
+        '<div style="display:flex;gap:5px;align-items:center;">' +
+          '<span class="badge ' + (live ? 'b-ok' : (it.pending ? 'b-warn' : '')) + '">' + st + '</span>' +
+          '<button class="btn btn-sm btn-primary" data-act="b2JumpLaneTab" data-val="' + tabMap[it.key] + '">Mở Tab →</button>' +
+          (!live ? '<button class="btn btn-sm btn-green" data-act="ngWakeLane" data-lane="' + it.key + '">▶ Chạy</button>' : '') +
+        '</div></div>' +
+      (live ? '<div class="ng-prog-track" style="margin:6px 0 4px;"><div class="ng-prog-fill" style="width:' + Math.max(4, it.hb.pct || 0) + '%;background:#16a34a;"></div></div>' : '') +
+      '<div style="font-size:12px;color:var(--muted);margin-top:3px;">' + escapeHtml(live ? (it.hb.phase || it.hb.activeTaskTitle || 'Đang xử lý...') : (it.pending ? (it.pending + ' tác vụ đang chờ xử lý') : 'Rảnh — 0 đốt phút GitHub Actions')) + '</div>' +
+    '</div>';
+  }).join('');
+  var body = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">' +
+    '<span style="font-size:12px;color:var(--muted);font-weight:800;">3 Làn tách riêng hoàn toàn · 0 Lock · Tự chia lát 8 Key Groq + 4 Key Gemini</span>' +
+    '<button class="btn btn-sm ' + (maxL === 3 ? 'btn-purple' : 'btn-amber') + '" style="font-weight:900;" data-act="ngToggleMaxLanes" data-val="' + (maxL === 3 ? '2' : '3') + '">' + (maxL === 3 ? '⚡ Chế độ: 3 Làn Song Song' : '🛡️ Chế độ: Tiết Kiệm 2 Làn') + '</button>' +
+  '</div>' + rows;
+  var foot = '<button class="btn btn-sm" data-act="ngReload">🔄 Đồng Bộ</button><button class="btn btn-sm btn-primary" data-act="closeModal">Đóng</button>';
+  VamUI.openModal('🚀 BẢNG ĐIỀU KHIỂN ĐA NHIỆM 3 LÀN LIVE', body, foot);
+}
+
 function getMultiLaneSummary_(ns) {
   var lanes = (ns && ns.lanes && typeof ns.lanes === 'object') ? ns.lanes : {};
   var q = (ns && Array.isArray(ns.queue)) ? ns.queue : [];
@@ -11392,26 +11570,26 @@ function render3LaneStatusStrip_(ns) {
     '<div class="vam-lanes-grid">' + cards + '</div></div>';
 }
 
-function renderB2CloudControlBar_(ns) {
-  var hb = (ns && ns.heartbeat) || {}, cfg = (ns && ns.cfg) || {};
+function renderB2CloudControlBar_(ns, laneKey) {
+  var ln = String(laneKey || 'VIDEO').toUpperCase(), cfg = (ns && ns.cfg) || {};
+  var hb = getLaneHeartbeat_(ns, ln);
   var stPill = hb.online
     ? (hb.isBusy
-        ? (((hb.doneItems || 0) === 0 && (hb.errItems || 0) > 0) ? '<span class="badge b-warn">🟠 ĐANG DUYỆT (' + (hb.pct || 0) + '% · 0 xong)</span>' : '<span class="badge b-ok">🟢 CLOUD ĐANG CHẠY (' + (hb.pct || 0) + '%)</span>')
-        : (hb.isWarmStandby ? '<span class="badge b-info">🔥 CLOUD TRỰC NÓNG</span>' : '<span class="badge b-purp">🚀 ĐANG KHỞI ĐỘNG (~20s)</span>'))
-    : '<span class="badge">💤 CLOUD ĐANG NGHỈ</span>';
-  return render3LaneStatusStrip_(ns) + '<div class="b2-ctrl-bar">' +
+        ? (((hb.doneItems || 0) === 0 && (hb.errItems || 0) > 0) ? '<span class="badge b-warn">🟠 LÀN ' + ln + ' ĐANG DUYỆT (' + (hb.pct || 0) + '%)</span>' : '<span class="badge b-ok">🟢 LÀN ' + ln + ' ĐANG CHẠY (' + (hb.pct || 0) + '%)</span>')
+        : (hb.isWarmStandby ? '<span class="badge b-info">🔥 LÀN ' + ln + ' TRỰC NÓNG</span>' : '<span class="badge b-purp">🚀 ĐANG KHỞI ĐỘNG LÀN ' + ln + '</span>'))
+    : '<span class="badge">💤 LÀN ' + ln + ' ĐANG NGHỈ</span>';
+  return '<div class="b2-ctrl-bar">' +
     '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;flex:1;">' +
       stPill +
-      '<span style="font-size:12px;font-weight:800;color:var(--ink);">' + escapeHtml(hb.phase || 'Sẵn sàng tự bật khi có link') + '</span>' +
-      (hb.at ? '<small style="color:var(--muted);">(' + escapeHtml(hb.at) + ')</small>' : '') +
+      '<span style="font-size:12px;font-weight:800;color:var(--ink);">' + escapeHtml(hb.online && hb.isBusy ? (hb.phase || hb.activeTaskTitle || 'Đang xử lý...') : 'Sẵn sàng chạy độc lập khi có tác vụ mới') + '</span>' +
+      (hb.online && hb.at ? '<small style="color:var(--muted);">(' + escapeHtml(hb.at) + ')</small>' : '') +
     '</div>' +
     '<div style="display:flex;gap:4px;flex-wrap:wrap;">' +
-      '<button class="btn btn-sm ' + (cfg.watchdogOn !== false ? 'btn-green' : '') + '" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngToggleWatchdog" data-on="' + (cfg.watchdogOn !== false ? '0' : '1') + '" title="' + escapeHtml(cfg.watchdogLast ? ('Auto 24/7 mặc định BẬT · Lần quét gần nhất: ' + cfg.watchdogLast) : 'Auto Xuyên Đêm 24/7 tự động BẬT — tự canh mỗi 10p, 0 đốt phút khi rảnh') + '">' + (cfg.watchdogOn !== false ? '🤖 Auto 24/7: ON' : '⏸ Auto 24/7: TẮT') + '</button>' +
-      '<button class="btn btn-sm btn-green" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngWakeWorker">⚡ Đánh Thức</button>' +
-      '<button class="btn btn-sm btn-primary" data-act="ngCheckGhRuns">🔍 GitHub LIVE</button>' +
-      '<a href="https://github.com/' + escapeHtml(cfg.ghRepo || 'baigiaidenroi-com/vam-2k7') + '/actions" target="_blank" rel="noopener" class="btn btn-sm">🔗 Actions ↗</a>' +
-      '<button class="btn btn-sm" data-act="ngClearDone">🧹 Dọn Xong</button>' +
-      '<button class="btn btn-sm ' + (cfg.hasGhToken ? '' : 'btn-amber') + '" data-act="openTechSub" data-sub="cloud">' + (cfg.hasGhToken ? '⚙️ Cloud' : '⚠️ Gắn GH Token') + '</button>' +
+      '<button class="btn btn-sm btn-purple" data-act="open3LanePopup" title="Xem trạng thái cả 3 Làn Song Song (Video · Sách PDF · Forum)">🚀 3 Làn</button>' +
+      '<button class="btn btn-sm ' + (cfg.watchdogOn !== false ? 'btn-green' : '') + '" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngToggleWatchdog" data-on="' + (cfg.watchdogOn !== false ? '0' : '1') + '">' + (cfg.watchdogOn !== false ? '🤖 Auto 24/7' : '⏸ Auto Tắt') + '</button>' +
+      '<button class="btn btn-sm btn-green" ' + (VamState.nightBusy ? 'disabled' : '') + ' data-act="ngWakeLane" data-lane="' + ln + '">⚡ Đánh Thức</button>' +
+      '<button class="btn btn-sm btn-primary" data-act="ngCheckGhRuns">🔍 Live</button>' +
+      '<button class="btn btn-sm ' + (cfg.hasGhToken ? '' : 'btn-amber') + '" data-act="openTechSub" data-sub="cloud">' + (cfg.hasGhToken ? '⚙️' : '⚠️ Token') + '</button>' +
     '</div></div>';
 }
 
@@ -11779,7 +11957,7 @@ function extractLegacyRightPanelHtml_(w, recId, hasCritiqueCmd, chIdx, busyWinKe
 //        - Duong 2: Chon file PDF truc tiep <100MB -> Tu bom ngam 4MiB len 5TB
 //        - Tien do truc quan theo ME (Progress Bar + Luoi O Me + Nhip Tim Live)
 // =========================================================================
-var _vamBookUI = { linksRaw: '', mode: 'EDU_LANG', batchSize: 15, busy: false, upActive: false, upPct: 0, upLabel: '', upDetail: '', filterSub: 'active', dockTab: 'links', lastReceipt: null };
+var _vamBookUI = { linksRaw: '', mode: 'EDU_LANG', batchSize: 15, busy: false, upActive: false, upPct: 0, upLabel: '', upDetail: '', upQueue: [], upSeq: 0, filterSub: 'active', dockTab: 'links', lastReceipt: null };
 var VAM_BOOK_MODES = [
   ['EDU_LANG', '🎓 Sách Dạy / Học Tiếng Anh (Giữ IPA + Bảng + Bản Word)'],
   ['PARENTING', '👶 Sách Nuôi Dạy Con & Giáo Dục Gia Đình'],
@@ -11808,10 +11986,46 @@ function renderBookReceiptHtml_() {
     det + '</div>';
 }
 function renderBookUploadProgressHtml_() {
-  if (!_vamBookUI.upActive) return '';
-  return '<div class="bk-up-box"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:900;color:#1d4ed8;"><span>⬆️ ' + escapeHtml(_vamBookUI.upLabel || 'Đang tải PDF lên Kho 5 TB...') + '</span><span>' + _vamBookUI.upPct + '%</span></div>' +
-    '<div class="bk-prog-track" style="margin:6px 0;"><div class="bk-prog-fill is-anim" style="width:' + Math.max(3, _vamBookUI.upPct) + '%;background:#2563eb;"></div></div>' +
-    '<div style="font-size:11px;color:var(--muted);font-weight:700;">' + escapeHtml(_vamBookUI.upDetail || 'Đang tự bơm ngầm từng khúc 4 MB thẳng Kho 5 TB — không cần tự cắt file...') + '</div></div>';
+  var q = _vamBookUI.upQueue || [];
+  if (!_vamBookUI.upActive && !q.length) return '';
+  var waitCnt = q.filter(function (x) { return x.status === 'wait'; }).length;
+  var doneCnt = q.filter(function (x) { return x.status === 'done'; }).length;
+  var errCnt = q.filter(function (x) { return x.status === 'err'; }).length;
+  var activeBar = _vamBookUI.upActive
+    ? ('<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#1d4ed8;">' +
+        '<span>⬆️ ' + escapeHtml(_vamBookUI.upLabel || 'Đang bơm PDF lên Kho 5 TB...') + (waitCnt ? (' (+' + waitCnt + ' file chờ nối tiếp)') : '') + '</span>' +
+        '<span>' + _vamBookUI.upPct + '%</span></div>' +
+      '<div class="bk-prog-track" style="margin:5px 0;"><div class="bk-prog-fill is-anim" style="width:' + Math.max(3, _vamBookUI.upPct) + '%;background:#2563eb;"></div></div>' +
+      '<div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:6px;">' + escapeHtml(_vamBookUI.upDetail || 'Bơm ngầm 4 MB/khúc — bạn vẫn chọn/kéo-thả thêm file mới liên tục được!') + '</div>')
+    : '';
+  var rows = q.slice(-12).map(function (it) {
+    var st = it.status === 'up' ? ('⬆️ ' + it.pct + '%') : (it.status === 'done' ? '✅ Đã xếp' : (it.status === 'err' ? '❌ Lỗi' : '⏳ Chờ'));
+    var cls = it.status === 'up' ? 'is-up' : (it.status === 'done' ? 'is-done' : (it.status === 'err' ? 'is-err' : ''));
+    return '<div class="bk-up-qrow ' + cls + '">' +
+      '<span style="min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 ' + escapeHtml(it.name) + ' <small style="opacity:.75;">(' + it.mb + ' MB)</small>' + (it.err ? (' · <span style="color:#b91c1c;">' + escapeHtml(it.err) + '</span>') : '') + '</span>' +
+      '<span style="font-weight:900;flex-shrink:0;">' + st + '</span>' +
+      (it.status === 'wait' ? '<button class="btn btn-sm" style="min-height:20px;padding:0 5px;font-size:10px;" data-act="bkUpRm" data-qid="' + it.id + '">✕</button>' : '') +
+    '</div>';
+  }).join('');
+  var clrBtn = (!(_vamBookUI.upActive) && (doneCnt || errCnt))
+    ? '<div style="text-align:right;margin-top:5px;"><button class="btn btn-sm" style="min-height:22px;padding:1px 8px;font-size:11px;" data-act="bkUpClear">🧹 Dọn danh sách vừa up</button></div>' : '';
+  return '<div class="bk-up-box">' + activeBar + (rows ? ('<div class="bk-up-qlist">' + rows + '</div>') : '') + clrBtn + '</div>';
+}
+function refreshBookUploadUiInPlace_(fromModal) {
+  var z = document.getElementById('vamBookUpLiveZone'), d = document.getElementById('vamBookDropText');
+  if (z) {
+    z.innerHTML = renderBookUploadProgressHtml_();
+    if (d) {
+      var wN = (_vamBookUI.upQueue || []).filter(function (x) { return x.status === 'wait'; }).length;
+      d.textContent = _vamBookUI.upActive
+        ? ('➕ Đang bơm ngầm (' + _vamBookUI.upPct + '%' + (wN ? (' · ' + wN + ' chờ') : '') + ') — Bấm Chọn / Kéo-Thả THÊM Nhiều File PDF Ngay Lúc Này!')
+        : '📂 Bấm Chọn Hoặc Kéo-Thả Nhiều File PDF (< 100 MB) Vào Đây';
+    }
+    return true;
+  }
+  if (fromModal && typeof openCaptureDockModal_ === 'function') openCaptureDockModal_();
+  else renderApp();
+  return false;
 }
 
 function renderBookIngestFormHtml_(compact) {
@@ -11825,14 +12039,17 @@ function renderBookIngestFormHtml_(compact) {
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;"><b style="font-size:12px;">🔗 ĐƯỜNG 1 — Dán Link Google Drive (File 100–500MB+ hoặc Thư Mục PDF · 0s upload)</b>' +
         '<div style="display:flex;gap:4px;"><button class="btn btn-sm" data-act="bkClipPaste">📋 Dán</button>' + (_vamBookUI.linksRaw ? '<button class="btn btn-sm btn-red" data-act="bkClearLinks">✕</button>' : '') + '</div></div>' +
       '<textarea id="bkDriveLinksTa" class="ta" data-in="bkDriveLinks" style="min-height:' + (compact ? '74px' : '84px') + ';font-size:12.5px;" placeholder="Dán 1 hoặc nhiều Link File PDF Google Drive (kể cả 300MB–1GB) hoặc Link Thư Mục Google Drive chứa nhiều sách...">' + escapeHtml(_vamBookUI.linksRaw) + '</textarea>' +
-      '<button class="btn btn-green" style="width:100%;margin-top:6px;font-weight:900;padding:10px;" ' + (_vamBookUI.busy || _vamBookUI.upActive ? 'disabled' : '') + ' data-act="bkEnqueueDrive">' +
+      '<button class="btn btn-green" style="width:100%;margin-top:6px;font-weight:900;padding:10px;" ' + (_vamBookUI.busy ? 'disabled' : '') + ' data-act="bkEnqueueDrive">' +
         (_vamBookUI.busy ? '⏳ Đang soi Link Drive & xếp hàng...' : '🚀 Nạp Link Drive & Chạy Xuyên Đêm (1-Click)') + '</button>' +
     '</div>' +
     '<div class="bk-lane-box is-up">' +
-      '<div style="font-size:12px;font-weight:900;margin-bottom:5px;">📱 ĐƯỜNG 2 — Up Trực Tiếp File PDF Nhỏ Từ Máy (&lt; 100 MB)</div>' +
-      '<div style="font-size:11px;color:var(--muted);margin-bottom:7px;">Chọn file <b>.PDF thật</b> (dung lượng KB/MB — <b>KHÔNG chọn file Shortcut .lnk 2KB</b> vì Windows chặn chọn nhiều Shortcut!). Hoặc up cả thư mục lên Google Drive rồi dán Link Thư Mục vào Đường 1 (0s upload).</div>' +
-      '<label class="bk-dropzone"><input type="file" accept="application/pdf,.pdf" multiple data-chg="bkPickFiles" ' + (_vamBookUI.upActive || _vamBookUI.busy ? 'disabled' : '') + ' style="display:none;"><span>📂 Bấm Chọn File PDF (&lt; 100 MB) Để Up Thẳng Kho 5 TB &amp; Chạy Ngay</span></label>' +
-      renderBookUploadProgressHtml_() +
+      '<div style="font-size:12px;font-weight:900;margin-bottom:5px;">📱 ĐƯỜNG 2 — Up Trực Tiếp Nhiều File PDF Liên Tục (Không Khóa Nút · Hỗ Trợ Kéo-Thả)</div>' +
+      '<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Chọn hoặc kéo-thả nhiều file <b>.PDF thật</b> (&le; 100 MB) — <b>đang bơm vẫn bấm chọn thêm file mới liên tục</b> để nối đuôi hàng đợi!</div>' +
+      '<label class="bk-dropzone" data-bk-drop="1"><input type="file" accept="application/pdf,.pdf" multiple data-chg="bkPickFiles" style="display:none;"><span id="vamBookDropText">' +
+        (_vamBookUI.upActive ? '➕ Đang bơm ngầm — Bấm Chọn / Kéo-Thả THÊM Nhiều File PDF Ngay Lúc Này!' : '📂 Bấm Chọn Hoặc Kéo-Thả Nhiều File PDF (&lt; 100 MB) Vào Đây') +
+      '</span></label>' +
+      '<div id="vamBookUpLiveZone">' + renderBookUploadProgressHtml_() + '</div>' +
+      '<div class="bk-pc-hint">💡 <b>Tủ sách PC xếp bằng File Shortcut (.lnk 2KB)?</b> Trình duyệt bị Windows chặn chọn nhiều Shortcut — dùng công cụ 1-Click <code>pc_bridge\KEO_THA_SHORTCUT_PDF_VAO_DAY.bat</code>: kéo thả <b>10–200 Shortcut hoặc cả thư mục</b> là tự giải mã file gốc &amp; đẩy thẳng 5 TB (kể cả file &gt; 100 MB)!</div>' +
     '</div>' + renderBookReceiptHtml_() + '</div>';
 }
 
@@ -11901,11 +12118,11 @@ function renderOneBookCardHtml_(t, hb) {
 }
 
 function buildBookLiveStripInner_(hb) {
-  var hbBadge = hb.online ? (hb.isBusy ? ('🟢 Worker ĐANG CHẠY · nhịp ' + (hb.ageSec || 0) + 's trước · ' + escapeHtml(hb.phase || '')) : ('🔥 Worker Trực Nóng · ' + (hb.ageSec || 0) + 's trước')) : '⚪ Cloud Worker đang nghỉ (tự thức sau ~20s khi có sách mới hoặc bấm Đánh Thức)';
-  return '<div style="font-size:12px;font-weight:800;">' + hbBadge + '</div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="btn btn-sm" data-act="bkRefresh">🔄 Đồng Bộ Ngay</button><button class="btn btn-sm btn-green" data-act="bkWakeWorker">🚀 Đánh Thức Cloud</button></div>';
+  var hbBadge = hb.online ? (hb.isBusy ? ('🟢 Làn Sách PDF ĐANG CHẠY · nhịp ' + (hb.ageSec || 0) + 's trước · ' + escapeHtml(hb.phase || '')) : (hb.isBooting ? '🚀 Đang khởi động Làn Sách PDF (~15s)...' : ('🔥 Làn Sách PDF Trực Nóng · ' + (hb.ageSec || 0) + 's trước'))) : '⚪ Làn Sách PDF đang nghỉ (0 đốt phút Cloud — tự thức khi nạp sách mới)';
+  return '<div style="font-size:12px;font-weight:800;">' + hbBadge + '</div><div style="display:flex;gap:5px;flex-wrap:wrap;"><button class="btn btn-sm btn-purple" data-act="open3LanePopup">🚀 3 Làn</button><button class="btn btn-sm" data-act="bkRefresh">🔄 Đồng Bộ</button><button class="btn btn-sm btn-green" data-act="bkWakeWorker">⚡ Đánh Thức Sách</button></div>';
 }
 function buildBookQueueZoneInner_(ns) {
-  var hb = (ns && ns.heartbeat) || {}, allBooks = getBookQueueList_();
+  var hb = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(ns, 'BOOK') : ((ns && ns.heartbeat) || {}), allBooks = getBookQueueList_();
   var activeBooks = allBooks.filter(function (x) { return x.status !== 'DONE'; }), doneBooks = allBooks.filter(function (x) { return x.status === 'DONE'; });
   var showList = _vamBookUI.filterSub === 'done' ? doneBooks : (_vamBookUI.filterSub === 'all' ? allBooks : activeBooks);
   var subBar = '<div class="mf-step-hd" style="margin-top:4px;"><span class="mf-step-pill t-book">BƯỚC 3</span><b>TIẾN ĐỘ THEO MẺ &amp; CHECKPOINT DRIVE 5TB (ĐỒNG BỘ MOBILE / PC)</b></div>' +
@@ -11922,121 +12139,123 @@ function buildBookQueueZoneInner_(ns) {
 function updateBookQueueDomInPlace_(ns) {
   var qEl = document.getElementById('vamBookQueueLiveZone'), sEl = document.getElementById('vamBookLiveStrip');
   if (!qEl) return false;
-  var hb = (ns && ns.heartbeat) || {};
+  var hb = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(ns, 'BOOK') : {};
   if (sEl) { sEl.innerHTML = buildBookLiveStripInner_(hb); sEl.style.borderColor = hb.online ? '#22c55e' : 'var(--border)'; sEl.style.background = hb.online ? '#f0fdf4' : 'var(--surface2,#f8fafc)'; }
   qEl.innerHTML = buildBookQueueZoneInner_(ns);
   return true;
 }
 function renderB2BookStudioHtml_(ns) {
-  var hb = (ns && ns.heartbeat) || {};
+  var hb = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(ns, 'BOOK') : {};
   var liveStrip = '<div id="vamBookLiveStrip" class="card" style="padding:9px 11px;margin-bottom:9px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:' + (hb.online ? '#f0fdf4' : 'var(--surface2,#f8fafc)') + ';border:2px solid ' + (hb.online ? '#22c55e' : 'var(--border)') + ';">' + buildBookLiveStripInner_(hb) + '</div>';
   var boxIn = '<div class="card card-b2" style="margin-bottom:10px;border-color:#ea580c;"><div class="mf-step-hd"><span class="mf-step-pill t-book">BƯỚC 1 &amp; 2</span><b>NẠP SÁCH PDF TIẾNG VIỆT XUYÊN ĐÊM (1-CLICK)</b></div>' + renderBookIngestFormHtml_(false) + '</div>';
-  var lanesHtml = (typeof render3LaneStatusStrip_ === 'function') ? render3LaneStatusStrip_(ns) : '';
-  return lanesHtml + liveStrip + boxIn + '<div id="vamBookQueueLiveZone">' + buildBookQueueZoneInner_(ns) + '</div>';
+  return liveStrip + boxIn + '<div id="vamBookQueueLiveZone">' + buildBookQueueZoneInner_(ns) + '</div>';
 }
 
 function sendXhrChunk_(url, blob, start, end, total) {
   return new Promise(function (resolve, reject) {
-    var xhr = new XMLHttpRequest();
-    xhr.open('PUT', url, true); xhr.setRequestHeader('Content-Type', 'application/pdf');
-    xhr.setRequestHeader('Content-Range', 'bytes ' + start + '-' + (end - 1) + '/' + total);
-    xhr.onload = function () {
-      if (xhr.status === 200 || xhr.status === 201) { var j = null; try { j = JSON.parse(xhr.responseText || '{}'); } catch (e) {} resolve({ done: true, fileId: (j && j.id) || '' }); }
-      else if (xhr.status === 308) resolve({ done: false });
-      else reject(new Error('HTTP ' + xhr.status));
-    };
-    xhr.onerror = function () { reject(new Error('CORS_OR_NET')); };
-    xhr.ontimeout = function () { reject(new Error('TIMEOUT')); };
-    xhr.timeout = 90000; xhr.send(blob);
+    var xhr = new XMLHttpRequest(); xhr.open('PUT', url, true); xhr.timeout = 90000;
+    xhr.setRequestHeader('Content-Type', 'application/pdf'); xhr.setRequestHeader('Content-Range', 'bytes ' + start + '-' + (end - 1) + '/' + total);
+    xhr.onload = function () { if (xhr.status === 200 || xhr.status === 201) { var j = null; try { j = JSON.parse(xhr.responseText || '{}'); } catch (e) {} resolve({ done: true, fileId: (j && j.id) || '' }); } else if (xhr.status === 308) resolve({ done: false }); else reject(new Error('HTTP ' + xhr.status)); };
+    xhr.onerror = function () { reject(new Error('CORS_OR_NET')); }; xhr.ontimeout = function () { reject(new Error('TIMEOUT')); }; xhr.send(blob);
   });
 }
-
 function readFileAsBase64_(file) {
-  return new Promise(function (resolve, reject) {
-    var fr = new FileReader();
-    fr.onload = function () { var s = String(fr.result || ''), idx = s.indexOf(','); resolve(idx > -1 ? s.slice(idx + 1) : s); };
-    fr.onerror = function () { reject(new Error('Không đọc được file PDF!')); };
-    fr.readAsDataURL(file);
-  });
+  return new Promise(function (res, rej) { var fr = new FileReader(); fr.onload = function () { var s = String(fr.result || ''), i = s.indexOf(','); res(i > -1 ? s.slice(i + 1) : s); }; fr.onerror = function () { rej(new Error('Không đọc được file PDF!')); }; fr.readAsDataURL(file); });
 }
-
 async function isValidPdfBlob_(file) {
-  try {
-    if (!file || file.size < 64 || /\.lnk$/i.test(file.name || '')) return false;
-    var buf = await file.slice(0, 8).arrayBuffer();
-    var arr = new Uint8Array(buf), sig = '';
-    for (var i = 0; i < Math.min(5, arr.length); i++) sig += String.fromCharCode(arr[i]);
-    return sig === '%PDF-';
-  } catch (e) { return /\.pdf$/i.test(file.name || '') && file.size > 4096; }
+  try { if (!file || file.size < 64 || /\.lnk$/i.test(file.name || '')) return false; var arr = new Uint8Array(await file.slice(0, 8).arrayBuffer()), sig = ''; for (var i = 0; i < Math.min(5, arr.length); i++) sig += String.fromCharCode(arr[i]); return sig === '%PDF-'; }
+  catch (e) { return /\.pdf$/i.test(file.name || '') && file.size > 4096; }
 }
 
 async function uploadDirectPdfFiles_(fileList, fromModal) {
-  var files = Array.prototype.slice.call(fileList || []), valid = [], tooBig = [], badShortcut = [];
+  var files = Array.prototype.slice.call(fileList || []), added = [], tooBig = [], badShortcut = [];
   for (var ci = 0; ci < files.length; ci++) {
     var cf = files[ci];
     if (cf.size > 100 * 1048576) { tooBig.push(cf.name + ' (' + (cf.size / 1048576).toFixed(1) + ' MB)'); continue; }
     if (!(await isValidPdfBlob_(cf))) { badShortcut.push(cf.name + ' (' + Math.max(1, Math.round(cf.size / 1024)) + ' KB)'); continue; }
-    valid.push(cf);
+    var dup = (_vamBookUI.upQueue || []).some(function (x) { return (x.status === 'wait' || x.status === 'up') && x.name === cf.name && x.size === cf.size; });
+    if (dup) continue;
+    _vamBookUI.upSeq++;
+    var entry = { id: 'uq_' + _vamBookUI.upSeq, file: cf, name: cf.name, size: cf.size, mb: (cf.size / 1048576).toFixed(1), status: 'wait', pct: 0, detail: '', err: '', bookMode: _vamBookUI.mode, batchSize: _vamBookUI.batchSize };
+    _vamBookUI.upQueue.push(entry); added.push(entry);
   }
   if (badShortcut.length) {
-    var sMsg = '⚠️ Bỏ qua ' + badShortcut.length + ' tệp KHÔNG phải PDF thật (File Shortcut .lnk 2KB hoặc tệp rỗng)! Hãy mở đúng thư mục chứa file PDF gốc (dung lượng MB) hoặc dán Link Thư mục Google Drive vào Đường 1!';
+    var sMsg = '⚠️ Bỏ qua ' + badShortcut.length + ' file Shortcut (.lnk 2KB) — hãy kéo thả chúng vào pc_bridge\\KEO_THA_SHORTCUT_PDF_VAO_DAY.bat trên PC để tự giải mã & bơm thẳng 5 TB!';
     _vamBookUI.lastReceipt = { ok: false, title: sMsg, details: badShortcut.slice(0, 6) };
     VamUI.toast(sMsg, true);
   }
-  if (tooBig.length) VamUI.toast('⚠️ Bỏ qua ' + tooBig.length + ' file > 100 MB (hãy để trên Drive rồi dán Link vào Đường 1): ' + tooBig[0], true);
-  if (!valid.length) { if (fromModal) openCaptureDockModal_(); else renderApp(); return; }
-  VamUI.toast('📂 Đã nhận ' + valid.length + ' file PDF thật — đang bơm thẳng lên Kho 5 TB...');
-  _vamBookUI.upActive = true; _vamBookUI.upPct = 0;
-  var okCnt = 0, CHUNK = 4 * 1024 * 1024;
-  try {
-    for (var fi = 0; fi < valid.length; fi++) {
-      var file = valid[fi], mbTot = (file.size / 1048576).toFixed(1);
-      _vamBookUI.upLabel = 'File ' + (fi + 1) + '/' + valid.length + ': ' + file.name;
-      _vamBookUI.upDetail = 'Đang mở phiên bơm thẳng lên Kho Drive 5 TB...'; _vamBookUI.upPct = 2;
-      if (fromModal) openCaptureDockModal_(); else renderApp();
-      var initRes = await VamApi.post({ mode: 'book', cmd: 'initDirectUpload', fileName: file.name, fileSize: file.size, origin: window.location.origin || '' }, 35000);
-      if (!initRes || initRes.status !== 'ok' || !initRes.uploadUrl) throw new Error((initRes && initRes.message) || 'Không mở được phiên upload 5TB!');
-      var uploadedId = '';
-      try {
-        var offset = 0;
-        while (offset < file.size) {
-          var end = Math.min(file.size, offset + CHUNK), slice = file.slice(offset, end), chunkDone = null, lastErr = null;
-          for (var att = 0; att < 3; att++) {
-            try { chunkDone = await sendXhrChunk_(initRes.uploadUrl, slice, offset, end, file.size); lastErr = null; break; }
-            catch (eC) { lastErr = eC; if (eC.message === 'CORS_OR_NET' && offset === 0 && file.size <= 15 * 1048576) break; await new Promise(function (r) { setTimeout(r, 1500 * (att + 1)); }); }
-          }
-          if (lastErr) throw lastErr;
-          offset = end; _vamBookUI.upPct = Math.min(96, Math.round(offset * 100 / file.size));
-          _vamBookUI.upDetail = 'Đã bơm ' + (offset / 1048576).toFixed(1) + ' / ' + mbTot + ' MB thẳng lên ' + (initRes.target === 'VAULT5TB' ? 'Kho 5 TB' : 'Drive') + '...';
-          if (fromModal) openCaptureDockModal_(); else renderApp();
-          if (chunkDone && chunkDone.done && chunkDone.fileId) uploadedId = chunkDone.fileId;
-        }
-      } catch (upErr) {
-        if (file.size <= 15 * 1048576) {
-          _vamBookUI.upDetail = 'Chuyển đường dự phòng an toàn (' + mbTot + ' MB)...'; if (fromModal) openCaptureDockModal_(); else renderApp();
-          var b64 = await readFileAsBase64_(file);
-          var fbRes = await VamApi.post({ mode: 'book', cmd: 'uploadSmallFallback', fileName: file.name, relPath: initRes.relPath, base64: b64 }, 90000);
-          if (!fbRes || fbRes.status !== 'ok' || !fbRes.fileId) throw new Error((fbRes && fbRes.message) || 'Upload dự phòng thất bại!');
-          uploadedId = fbRes.fileId;
-        } else throw new Error('Trình duyệt chặn bơm trực tiếp (' + upErr.message + '). Với file ' + mbTot + ' MB hãy up lên Google Drive rồi dán Link vào Đường 1!');
-      }
-      if (!uploadedId) throw new Error('Không nhận được mã File ID từ Google Drive!');
-      _vamBookUI.upPct = 99; _vamBookUI.upDetail = 'Đang ghi Hàng Đợi Xuyên Đêm & đánh thức Worker...';
-      if (fromModal) openCaptureDockModal_(); else renderApp();
-      var fin = await VamApi.post({ mode: 'book', cmd: 'finalizeDirectUpload', fileId: uploadedId, fileName: file.name, fileSize: file.size, target: initRes.target || 'VAULT5TB', relPath: initRes.relPath || '', folderUrl: initRes.folderUrl || '', bookMode: _vamBookUI.mode, batchSize: _vamBookUI.batchSize, autoWake: (fi === valid.length - 1) }, 35000);
-      if (fin && fin.status === 'ok') { if (fin.state) VamState.nightState = fin.state; okCnt++; }
-      else throw new Error((fin && fin.message) || 'Lỗi lưu hàng đợi sách!');
-    }
-    _vamBookUI.filterSub = 'active';
-    _vamBookUI.lastReceipt = { ok: true, title: '✅ Đã upload & xếp hàng thành công ' + okCnt + ' cuốn PDF lên Kho 5 TB!', details: valid.map(function (f) { return '📄 ' + f.name + ' (' + (f.size / 1048576).toFixed(1) + ' MB)'; }) };
-    VamUI.toast('✅ Đã đẩy ' + okCnt + ' cuốn PDF lên Kho 5 TB & đánh thức chạy xuyên đêm!');
-    if (fromModal) { VamUI.closeModal(); VamState.tab = 'step2'; VamState.b2Sub = 'book'; }
-    if (typeof loadNightState === 'function') loadNightState(true);
-  } catch (err) {
-    _vamBookUI.lastReceipt = { ok: false, title: '❌ Upload PDF thất bại', details: [err.message || String(err)] };
-    VamUI.toast('❌ Lỗi upload PDF: ' + err.message, true);
+  if (tooBig.length) VamUI.toast('⚠️ Bỏ qua ' + tooBig.length + ' file > 100 MB (dùng Đường 1 hoặc pc_bridge\\KEO_THA_SHORTCUT_PDF_VAO_DAY.bat): ' + tooBig[0], true);
+  if (!added.length) { refreshBookUploadUiInPlace_(fromModal); return; }
+  if (_vamBookUI.upActive) {
+    VamUI.toast('➕ Đã nối thêm ' + added.length + ' file PDF vào hàng đợi bơm ngầm (không gián đoạn file đang chạy)!');
+    refreshBookUploadUiInPlace_(fromModal); return;
   }
-  finally { _vamBookUI.upActive = false; _vamBookUI.upPct = 0; _vamBookUI.upLabel = ''; _vamBookUI.upDetail = ''; renderApp(); }
+  VamUI.toast('📂 Đã nhận ' + added.length + ' file PDF — đang bơm thẳng Kho 5 TB (bạn vẫn chọn thêm file khác được ngay)...');
+  pumpBookUploadQueue_(fromModal);
+}
+
+async function pumpBookUploadQueue_(fromModal) {
+  if (_vamBookUI.upActive) return;
+  _vamBookUI.upActive = true;
+  var CHUNK = 4 * 1024 * 1024, okNames = [], errNames = [];
+  try {
+    while (true) {
+      var item = (_vamBookUI.upQueue || []).find(function (x) { return x.status === 'wait'; });
+      if (!item) break;
+      var file = item.file; item.status = 'up'; item.pct = 2;
+      _vamBookUI.upLabel = item.name + ' (' + item.mb + ' MB)'; _vamBookUI.upPct = 2;
+      _vamBookUI.upDetail = 'Đang mở phiên bơm thẳng Kho Drive 5 TB...';
+      refreshBookUploadUiInPlace_(fromModal);
+      try {
+        var initRes = await VamApi.post({ mode: 'book', cmd: 'initDirectUpload', fileName: file.name, fileSize: file.size, origin: window.location.origin || '' }, 35000);
+        if (!initRes || initRes.status !== 'ok' || !initRes.uploadUrl) throw new Error((initRes && initRes.message) || 'Không mở được phiên 5TB!');
+        var uploadedId = '';
+        try {
+          var offset = 0;
+          while (offset < file.size) {
+            var end = Math.min(file.size, offset + CHUNK), slice = file.slice(offset, end), chunkDone = null, lastErr = null;
+            for (var att = 0; att < 3; att++) {
+              try { chunkDone = await sendXhrChunk_(initRes.uploadUrl, slice, offset, end, file.size); lastErr = null; break; }
+              catch (eC) { lastErr = eC; if (eC.message === 'CORS_OR_NET' && offset === 0 && file.size <= 15 * 1048576) break; await new Promise(function (r) { setTimeout(r, 1400 * (att + 1)); }); }
+            }
+            if (lastErr) throw lastErr;
+            offset = end; item.pct = Math.min(96, Math.round(offset * 100 / file.size));
+            _vamBookUI.upPct = item.pct; _vamBookUI.upDetail = 'Đã bơm ' + (offset / 1048576).toFixed(1) + ' / ' + item.mb + ' MB lên ' + (initRes.target === 'VAULT5TB' ? 'Kho 5 TB' : 'Drive') + '...';
+            refreshBookUploadUiInPlace_(fromModal);
+            if (chunkDone && chunkDone.done && chunkDone.fileId) uploadedId = chunkDone.fileId;
+          }
+        } catch (upErr) {
+          if (file.size <= 15 * 1048576) {
+            _vamBookUI.upDetail = 'Chuyển đường dự phòng (' + item.mb + ' MB)...'; refreshBookUploadUiInPlace_(fromModal);
+            var fbRes = await VamApi.post({ mode: 'book', cmd: 'uploadSmallFallback', fileName: file.name, relPath: initRes.relPath, base64: await readFileAsBase64_(file) }, 90000);
+            if (!fbRes || fbRes.status !== 'ok' || !fbRes.fileId) throw new Error((fbRes && fbRes.message) || 'Upload dự phòng thất bại!');
+            uploadedId = fbRes.fileId;
+          } else throw new Error('Lỗi bơm trực tiếp (' + upErr.message + ')');
+        }
+        if (!uploadedId) throw new Error('Thiếu File ID từ Drive!');
+        item.pct = 99; _vamBookUI.upPct = 99; _vamBookUI.upDetail = 'Đang ghi Hàng Đợi & đánh thức Làn Sách PDF...'; refreshBookUploadUiInPlace_(fromModal);
+        var moreWait = (_vamBookUI.upQueue || []).some(function (x) { return x.status === 'wait'; });
+        var fin = await VamApi.post({ mode: 'book', cmd: 'finalizeDirectUpload', fileId: uploadedId, fileName: file.name, fileSize: file.size, target: initRes.target || 'VAULT5TB', relPath: initRes.relPath || '', folderUrl: initRes.folderUrl || '', bookMode: item.bookMode || _vamBookUI.mode, batchSize: item.batchSize || _vamBookUI.batchSize, autoWake: (okNames.length === 0 || !moreWait) }, 35000);
+        if (!fin || fin.status !== 'ok') throw new Error((fin && fin.message) || 'Lỗi xếp hàng sách!');
+        item.status = 'done'; item.pct = 100; item.file = null; okNames.push('📄 ' + item.name + ' (' + item.mb + ' MB)');
+        if (fin.state) { VamState.nightState = fin.state; _vamBookUI.filterSub = 'active'; updateBookQueueDomInPlace_(fin.state); if (typeof renderCloudHeaderPill_ === 'function') renderCloudHeaderPill_(); }
+      } catch (eItem) {
+        item.status = 'err'; item.err = eItem.message || String(eItem); item.file = null; errNames.push('❌ ' + item.name + ': ' + item.err);
+      }
+      refreshBookUploadUiInPlace_(fromModal);
+    }
+    if (okNames.length) {
+      _vamBookUI.lastReceipt = { ok: true, title: '✅ Đã bơm & xếp hàng ' + okNames.length + ' cuốn PDF lên Kho 5 TB!' + (errNames.length ? (' (' + errNames.length + ' lỗi)') : ''), details: okNames.concat(errNames).slice(0, 6) };
+      VamUI.toast('✅ Đã đẩy xong ' + okNames.length + ' cuốn PDF lên Kho 5 TB & kích hoạt Làn Sách!');
+    } else if (errNames.length) {
+      _vamBookUI.lastReceipt = { ok: false, title: '❌ Upload PDF thất bại', details: errNames.slice(0, 5) };
+      VamUI.toast('❌ Upload PDF lỗi: ' + errNames[0], true);
+    }
+  } finally {
+    _vamBookUI.upActive = false; _vamBookUI.upPct = 0; _vamBookUI.upLabel = ''; _vamBookUI.upDetail = '';
+    refreshBookUploadUiInPlace_(fromModal);
+    if (typeof loadNightState === 'function') loadNightState(true);
+  }
 }
 
 async function enqueueBookDriveLinks_(rawOverride, fromModal) {
@@ -12078,6 +12297,8 @@ async function handleBookClick(act, el) {
     _capDock.raw = ''; await enqueueBookDriveLinks_(rawDrv, true); return true;
   }
   if (act === 'bkDismissReceipt') { _vamBookUI.lastReceipt = null; renderApp(); return true; }
+  if (act === 'bkUpRm') { var qid = el.getAttribute('data-qid') || ''; _vamBookUI.upQueue = (_vamBookUI.upQueue || []).filter(function (x) { return x.id !== qid; }); refreshBookUploadUiInPlace_(false); return true; }
+  if (act === 'bkUpClear') { _vamBookUI.upQueue = (_vamBookUI.upQueue || []).filter(function (x) { return x.status === 'wait' || x.status === 'up'; }); refreshBookUploadUiInPlace_(false); return true; }
   if (act === 'bkSub') { _vamBookUI.filterSub = el.getAttribute('data-val') || 'active'; renderApp(); return true; }
   if (act === 'bkClearLinks') { _vamBookUI.linksRaw = ''; if (document.getElementById('bkModeDock')) openCaptureDockModal_(); else renderApp(); return true; }
   if (act === 'bkClipPaste') {
@@ -12120,6 +12341,14 @@ async function handleBookChange(target) {
     target.value = ''; return true;
   }
   return false;
+}
+
+if (typeof document !== 'undefined' && !window._vamBkDropHooked) {
+  window._vamBkDropHooked = true;
+  var _getDz = function (e) { return e.target && e.target.closest ? e.target.closest('[data-bk-drop="1"]') : null; };
+  document.addEventListener('dragover', function (e) { var dz = _getDz(e); if (dz) { e.preventDefault(); dz.classList.add('is-dragover'); } });
+  document.addEventListener('dragleave', function (e) { var dz = _getDz(e); if (dz) dz.classList.remove('is-dragover'); });
+  document.addEventListener('drop', function (e) { var dz = _getDz(e); if (!dz) return; e.preventDefault(); dz.classList.remove('is-dragover'); if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) uploadDirectPdfFiles_(e.dataTransfer.files, !!document.getElementById('bkModeDock')); });
 }
 
 
@@ -13946,7 +14175,7 @@ async function loadNightState(silent) {
       if (silent && VamState.tab === 'step2' && VamState.b2Sub === 'book' && typeof updateBookQueueDomInPlace_ === 'function' && updateBookQueueDomInPlace_(r)) {
         // Updated only queue DOM in-place so Step 1-2 form & direct file upload are never interrupted!
       } else {
-        var onLiveVideoScreen = (VamState.tab === 'step2' && (VamState.b2Sub === 'video' || !VamState.b2Sub)) || (VamState.tab === 'step1' && VamState.b1Sub === 'forum');
+        var onLiveVideoScreen = (VamState.tab === 'step2' && (VamState.b2Sub === 'video' || VamState.b2Sub === 'forum' || !VamState.b2Sub));
         var activeId = (document.activeElement && document.activeElement.id) || '';
         var isTypingBox = activeId === 'b2SmartTa' || activeId === 'ngRawUrl' || activeId === 'ngName' || activeId === 'cwYtCk' || activeId === 'bkDriveLinksTa';
         if (!silent || (onLiveVideoScreen && !isTypingBox)) renderApp();
@@ -14074,7 +14303,7 @@ function resolvePlaylistItems_(t) {
 }
 
 function renderPlaylistFullListHtml_(t) {
-  if (!t || !VamState.nightExpIds || !VamState.nightExpIds[t.id]) return '';
+  if (!t || t.platform === 'FORUM_THREAD' || !VamState.nightExpIds || !VamState.nightExpIds[t.id]) return '';
   var all = resolvePlaylistItems_(t), q = stripVN(VamState.ngPlSearch || '').trim();
   var shown = q ? all.filter(function (x) { return stripVN(x.title + ' ' + x.info).indexOf(q) > -1; }) : all;
   var withRec = all.filter(function (x) { return !!x.recId; }).length;
@@ -14103,6 +14332,11 @@ function renderPlaylistFullListHtml_(t) {
 }
 
 function renderTaskActionBtnHtml_(t) {
+  if (t && t.platform === 'FORUM_THREAD') {
+    var pgCnt = Math.max(t.totalItems || 0, t.doneItems || 0, 1);
+    return (t.resultRecId ? ('<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="openRecord" data-id="' + escapeHtml(t.resultRecId) + '">📖 Mở Forum B3 (' + pgCnt + ' Tr)</button>') : '') +
+      (t.url ? '<a href="' + escapeHtml(t.url) + '" target="_blank" rel="noopener" class="btn btn-sm">🔗 Thớt Gốc ↗</a>' : '');
+  }
   var cnt = Math.max(t.doneItems || 0, (t.checkpoint && Array.isArray(t.checkpoint.doneIds)) ? t.checkpoint.doneIds.length : 0);
   var isPl = (t.totalItems || 0) > 1 || cnt > 1 || /PLAYLIST|CHANNEL/i.test(String(t.platform || ''));
   if (isPl && cnt > 0) {
@@ -14192,6 +14426,8 @@ async function handleNightClick(act, el) {
     renderApp(); return true;
   }
   if (act === 'ngUpgrade3m') { var uid3 = el.getAttribute('data-id'); if (!uid3) return true; VamBusy.start('🔬 Đang xếp lịch Bóc Sâu Từng Mẻ 3 Phút lên Cloud Worker...', 5); var rU3 = await VamApi.post({ mode: 'night', cmd: 'upgradeVideo3m', recordId: uid3 }, 30000); if (rU3 && rU3.status === 'ok') { if (rU3.state) VamState.nightState = rU3.state; VamBusy.done(rU3.message); VamUI.toast(rU3.message); if (typeof renderNightMiniBar_ === 'function') renderNightMiniBar_(); if (typeof renderCloudHeaderPill_ === 'function') renderCloudHeaderPill_(); if (typeof scheduleNightAutoPoll_ === 'function') scheduleNightAutoPoll_(); } else VamBusy.fail((rU3 && rU3.message) || 'Lỗi xếp lịch 3 phút!'); return true; }
+  if (act === 'open3LanePopup') { if (typeof open3LanePopupModal_ === 'function') open3LanePopupModal_(); return true; }
+  if (act === 'b2JumpLaneTab') { VamUI.closeModal(); VamState.tab = 'step2'; VamState.b2Sub = el.getAttribute('data-val') || 'video'; renderApp(); loadNightState(false); return true; }
   if (act === 'ngReload') { await loadNightState(false); VamUI.toast('Đã làm mới trạng thái Cloud!'); return true; }
   if (act === 'ngToggleMaxLanes') {
     var nxtL = parseInt(el.getAttribute('data-val'), 10) === 2 ? 2 : 3;
@@ -15148,7 +15384,7 @@ function renderVideoRadarView_() {
   var moreBtn = filtered.length > lim ? '<button class="btn btn-green" style="width:100%;margin-bottom:10px;" data-act="radVidMore">+ Xem thêm 20 Video (' + lim + '/' + filtered.length + ')</button>' : '';
   return fbQueueBox +
     '<div class="card card-b1" style="padding:11px;">' +
-      '<div class="card-title"><span>🎬 Hộp Chờ Video — Inbox Zero (' + filtered.length + '/' + vids.length + ')</span><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' + (typeof renderB1ViewToggleHtml_ === 'function' ? renderB1ViewToggleHtml_('vid') : '') + '<button class="btn btn-sm btn-primary" data-act="goTab" data-val="step3">🗄️ Kho Video B3 →</button></div></div>' +
+      '<div class="card-title"><span>📥 Video Tách Từ FB — Lọc Trước Khi Mổ B2 (' + filtered.length + '/' + vids.length + ')</span><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' + (typeof renderB1ViewToggleHtml_ === 'function' ? renderB1ViewToggleHtml_('vid') : '') + '<button class="btn btn-sm btn-primary" data-act="goTab" data-val="step3">🗄️ Kho Video B3 →</button></div></div>' +
       '<input class="inp" data-in="radVidSearch" value="' + escapeHtml(VamState.radVidSearch || '') + '" style="margin-bottom:8px;min-height:38px;padding:7px 11px;font-size:13px;" placeholder="Tìm tiêu đề video, kênh, công nghệ...">' +
       '<div class="pill-bar" style="margin:0;">' +
         [['RAW', '⏳ Chưa bóc AI (' + rawCnt + ')'], ['DONE', '✅ Đã vào Kho B3 (' + doneCnt + ')'], ['YT', '▶️ YouTube'], ['TIKTOK', '🎵 TikTok'], ['FB', '📘 FB Video'], ['ALL', 'Tất cả (' + vids.length + ')']].map(function (p) {
@@ -15690,22 +15926,36 @@ function renderStep2StudioView_() {
   var tab = VamState.b2Sub || 'video';
   if (tab === 'new') tab = 'apps';
   var ns = VamState.nightState || { queue: [], channels: [], heartbeat: {} };
-  var allNightQ = ns.queue || [], vidQ = allNightQ.filter(function (x) { return x.platform !== 'PDF_BOOK' && x.platform !== 'PDF_BOOK_DIGEST'; });
-  var vidPend = vidQ.filter(function (x) { return x.status !== 'DONE'; }).length, bookPend = allNightQ.filter(function (x) { return (x.platform === 'PDF_BOOK' || x.platform === 'PDF_BOOK_DIGEST') && x.status !== 'DONE'; }).length;
+  var allNightQ = ns.queue || [];
+  var isBkItem = function (x) { return x && (x.platform === 'PDF_BOOK' || x.platform === 'PDF_BOOK_DIGEST'); };
+  var isFrmItem = function (x) { return x && (x.platform === 'FORUM_THREAD' || /voz\.vn\/t\/|tinhte\.vn\/thread\//i.test(x.url || '')); };
+  var vidQ = allNightQ.filter(function (x) { return x && !isBkItem(x) && !isFrmItem(x); });
+  var forumQ = allNightQ.filter(isFrmItem);
+  var vidPend = vidQ.filter(function (x) { return x.status !== 'DONE'; }).length;
+  var bookPend = allNightQ.filter(function (x) { return isBkItem(x) && x.status !== 'DONE'; }).length;
+  var forumPend = forumQ.filter(function (x) { return x.status !== 'DONE'; }).length;
   var appAll = getAllAppRecords_(), appWait = appAll.filter(function (r) { return r.status === 'NEW'; });
   var repoAll = getAllRepoRecords_(), repoWait = repoAll.filter(function (r) { return r.status === 'NEW'; });
-  var docAll = VamState.records.filter(function (r) { return r.status !== 'TRASHED' && (r.srcType === 'NOTE' || r.srcType === 'DOC' || r.drawerId === 'DRW_NOTE' || r.drawerId === 'DRW_ENG'); });
+  var docAll = VamState.records.filter(function (r) { return r.status !== 'TRASHED' && r.srcType !== 'BOOK' && r.srcType !== 'FORUM' && (r.srcType === 'NOTE' || r.srcType === 'DOC' || r.drawerId === 'DRW_NOTE' || r.drawerId === 'DRW_ENG'); });
   var docWait = docAll.filter(function (r) { return r.status === 'NEW'; });
   var appInbCnt = collectAiAppInbox_().length, ghInbCnt = collectGitHubInbox_().length;
 
   var tabsBar = '<div class="mf-top-tabs">' +
     '<button class="mf-tab t-vid ' + (tab === 'video' ? 'active' : '') + '" data-act="b2SetTab" data-val="video">🎬 Video &amp; Kênh <span class="mf-cnt">' + vidPend + '</span></button>' +
     '<button class="mf-tab t-book ' + (tab === 'book' ? 'active' : '') + '" data-act="b2SetTab" data-val="book">📚 Sách PDF <span class="mf-cnt">' + bookPend + '</span></button>' +
+    '<button class="mf-tab t-frm ' + (tab === 'forum' ? 'active' : '') + '" data-act="b2SetTab" data-val="forum">💬 Forum <span class="mf-cnt">' + forumPend + '</span></button>' +
     '<button class="mf-tab t-app ' + (tab === 'apps' ? 'active' : '') + '" data-act="b2SetTab" data-val="apps">📱 AI App <span class="mf-cnt">' + appWait.length + (appInbCnt ? (' +' + appInbCnt) : '') + '</span></button>' +
     '<button class="mf-tab t-gh ' + (tab === 'github' ? 'active' : '') + '" data-act="b2SetTab" data-val="github">🐙 GitHub Repo <span class="mf-cnt">' + repoWait.length + (ghInbCnt ? (' +' + ghInbCnt) : '') + '</span></button>' +
-    '<button class="mf-tab t-doc ' + (tab === 'doc' ? 'active' : '') + '" data-act="b2SetTab" data-val="doc">📄 Tài Liệu / Bài <span class="mf-cnt">' + docWait.length + '</span></button>' +
+    '<button class="mf-tab t-doc ' + (tab === 'doc' ? 'active' : '') + '" data-act="b2SetTab" data-val="doc">📝 Ghi Chú / Bài Web <span class="mf-cnt">' + docWait.length + '</span></button>' +
   '</div>';
-  if (tab === 'book' && typeof renderB2BookStudioHtml_ === 'function') { var hbBk = ns.heartbeat || {}; return tabsBar + renderB2BookStudioHtml_(ns) + '<div class="mf-live-log"><span class="mf-log-tag">LOG LIVE</span><span>' + escapeHtml(hbBk.online && hbBk.isBusy ? ('Cloud Worker: ' + hbBk.phase) : ('Sách PDF chờ: ' + bookPend + ' · Video chờ: ' + vidPend + ' · Đồng bộ 12s/lần')) + '</span></div>'; }
+  if (tab === 'book' && typeof renderB2BookStudioHtml_ === 'function') {
+    var hbBk = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(ns, 'BOOK') : {};
+    return tabsBar + renderB2BookStudioHtml_(ns) + '<div class="mf-live-log"><span class="mf-log-tag">LÀN SÁCH PDF</span><span>' + escapeHtml(hbBk.online && hbBk.isBusy ? hbBk.phase : ('Sách PDF chờ: ' + bookPend + ' · Rảnh (0 đốt phút Cloud) · Đồng bộ 12s/lần')) + '</span></div>';
+  }
+  if (tab === 'forum' && typeof renderForumHarvestView_ === 'function') {
+    var hbFr = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(ns, 'FORUM') : {};
+    return tabsBar + renderForumHarvestView_() + '<div class="mf-live-log"><span class="mf-log-tag">LÀN FORUM</span><span>' + escapeHtml(hbFr.online && hbFr.isBusy ? hbFr.phase : ('Forum chờ: ' + forumPend + ' · Rảnh (0 đốt phút Cloud) · Đồng bộ 12s/lần')) + '</span></div>';
+  }
 
   var progCard = VamState.disRunning ? ('<div class="card card-b2" style="background:var(--c-b2-soft);margin-bottom:9px;">' +
     '<div style="font-size:13px;font-weight:900;color:var(--c-b2);">' + escapeHtml(VamState.disStepText) + '</div>' +
@@ -15793,20 +16043,20 @@ function renderStep2StudioView_() {
     step2Body + optDrawer + '</div>';
 
   var step3Html = renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghInbCnt, ns);
-  var hb = ns.heartbeat || {};
-  var logTxt = VamState.disRunning ? VamState.disStepText : (hb.online && hb.isBusy ? ('Cloud Worker: ' + hb.phase) : ('Sẵn sàng · Video chờ: ' + vidPend + ' · App chờ: ' + appWait.length + ' · Repo chờ: ' + repoWait.length));
-  var logBar = '<div class="mf-live-log"><span class="mf-log-tag">LOG LIVE</span><span>' + escapeHtml(logTxt) + '</span></div>';
+  var hbVLog = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(ns, 'VIDEO') : (ns.heartbeat || {});
+  var logTxt = VamState.disRunning ? VamState.disStepText : (tab === 'video' ? (hbVLog.online && hbVLog.isBusy ? ('Làn Video: ' + hbVLog.phase) : ('Làn Video rảnh · Đang chờ: ' + vidPend)) : ('Sẵn sàng · App chờ: ' + appWait.length + ' · Repo chờ: ' + repoWait.length + ' · Ghi chú: ' + docWait.length));
+  var logBar = '<div class="mf-live-log"><span class="mf-log-tag">' + (tab === 'video' ? 'LÀN VIDEO' : 'XƯỞNG B2') + '</span><span>' + escapeHtml(logTxt) + '</span></div>';
 
   return tabsBar + progCard + box12 + step3Html + logBar;
 }
 
 function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghInbCnt, ns) {
   var qSub = VamState.b2QSub || 'wait';
-  var fixBar = '<div class="mf-step-hd" style="margin-top:4px;"><span class="mf-step-pill t-' + tab + '">BƯỚC 3</span><b>HÀNG ĐỢI &amp; KHO ' + (tab === 'video' ? 'VIDEO' : (tab === 'github' ? 'GITHUB REPO' : (tab === 'apps' ? 'AI APP' : 'TÀI LIỆU'))) + '</b></div>' +
+  var fixBar = '<div class="mf-step-hd" style="margin-top:4px;"><span class="mf-step-pill t-' + tab + '">BƯỚC 3</span><b>HÀNG ĐỢI &amp; KHO ' + (tab === 'video' ? 'VIDEO' : (tab === 'github' ? 'GITHUB REPO' : (tab === 'apps' ? 'AI APP' : 'GHI CHÚ / BÀI WEB'))) + '</b></div>' +
     '<div style="display:flex;gap:6px;margin-bottom:8px;"><button class="btn btn-green" style="flex:1;font-weight:900;padding:8px;" data-act="b2FixAll" data-tab="' + tab + '">⚡ FIX ALL — Đồng Bộ &amp; Đánh Thức Xử Lý</button><button class="btn" data-act="b2FixAll" data-tab="' + tab + '" title="Làm mới">🔄</button></div>';
 
   if (tab === 'video') {
-    var hbV = ns.heartbeat || {};
+    var hbV = (typeof getLaneHeartbeat_ === 'function') ? getLaneHeartbeat_(ns, 'VIDEO') : (ns.heartbeat || {});
     var isLiveFn = (typeof isTaskLiveRunning_ === 'function') ? isTaskLiveRunning_ : function (x) { return x.status === 'PROCESSING'; };
     var hasTaskErr = function (x) {
       if (!x) return false;
@@ -15819,7 +16069,7 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
     var vErr = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && hasTaskErr(x); });
     var vDone = vidQ.filter(function (x) { return !isLiveFn(x, hbV) && x.status === 'DONE'; });
     var runDispCnt = vRun.length || (hbV.online && hbV.isBusy ? 1 : 0);
-    var ctrlBar = (typeof renderB2CloudControlBar_ === 'function') ? renderB2CloudControlBar_(ns) : '';
+    var ctrlBar = (typeof renderB2CloudControlBar_ === 'function') ? renderB2CloudControlBar_(ns, 'VIDEO') : '';
     var subTabs = '<div class="mf-q-tabs" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr));">' +
       '<button class="mf-qtab ' + (qSub === 'run' ? 'active' : '') + '" data-act="b2QSub" data-val="run">⚡ Đang chạy (' + runDispCnt + ')</button>' +
       '<button class="mf-qtab ' + (qSub === 'wait' ? 'active' : '') + '" data-act="b2QSub" data-val="wait">📥 Đang chờ (' + vWait.length + ')</button>' +
@@ -15865,7 +16115,7 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
     }).join('') || ((qSub === 'run' && typeof renderB2BootOrLiveCard_ === 'function' && renderB2BootOrLiveCard_(hbV, vWait)) || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Trống! Dán link YouTube / TikTok ở Bước 1 phía trên rồi bấm <b>▶ Xếp Hàng &amp; Chạy Xuyên Đêm Ngay</b>.</div>');
     var etaBar = (typeof renderB2QueueHealthEtaHtml_ === 'function') ? renderB2QueueHealthEtaHtml_(ns) : '';
     var upgBar = (typeof renderUpgradeAllPanelHtml_ === 'function') ? renderUpgradeAllPanelHtml_() : '';
-    return fixBar + ctrlBar + etaBar + upgBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(ns.heartbeat) : '') + subTabs + errBanner + rowsV;
+    return fixBar + ctrlBar + etaBar + upgBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(hbV) : '') + subTabs + errBanner + rowsV;
   }
 
   // APP / GITHUB / DOC QUEUES
@@ -15919,7 +16169,7 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
 
 async function handleB2StudioClick(act, el) {
   if (typeof handleB2BatchClick === 'function' && (await handleB2BatchClick(act, el))) return true;
-  if (act === 'b2SetTab') { VamState.b2Sub = el.getAttribute('data-val') || 'video'; VamState.b2QSub = 'wait'; renderApp(); if ((VamState.b2Sub === 'video' || VamState.b2Sub === 'book') && typeof loadNightState === 'function') loadNightState(false); return true; }
+  if (act === 'b2SetTab') { VamState.b2Sub = el.getAttribute('data-val') || 'video'; VamState.b2QSub = 'wait'; renderApp(); if ((VamState.b2Sub === 'video' || VamState.b2Sub === 'book' || VamState.b2Sub === 'forum') && typeof loadNightState === 'function') loadNightState(false); return true; }
   if (act === 'b2QSub') { VamState.b2QSub = el.getAttribute('data-val') || 'wait'; VamState.b2QueueLimit = 20; renderApp(); return true; }
   if (act === 'b2ClearPaste') { VamState.b2Paste = ''; VamState.disUrl = ''; VamState.disTitle = ''; VamState.disUpgradeId = ''; renderApp(); return true; }
   if (act === 'b2EditUrl') { VamState.b2Paste = el.getAttribute('data-url') || ''; VamState.disTitle = el.getAttribute('data-title') || ''; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
