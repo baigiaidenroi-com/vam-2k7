@@ -10,9 +10,11 @@ Handles:
 from __future__ import annotations
 
 import base64
+import concurrent.futures
 import io
 import re
-from typing import Any, Callable, Dict, List, Tuple
+import threading
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from PIL import Image
 
@@ -133,72 +135,116 @@ def read_scan_pages_with_vision(
     book_mode: str,
     call_gemini_smart: Callable[..., Tuple[bool, str, str]],
     log: Callable[[str], None],
+    on_progress: Optional[Callable[[int, int, str], None]] = None,
 ) -> Dict[str, Dict[str, Any]]:
+    """2-Thread Parallel Gemini Vision Reader with LIVE per-page progress updates (0 frozen heartbeat!)."""
     results: Dict[str, Dict[str, Any]] = {}
-    i = 0
     n = len(page_items)
+    if not n:
+        return results
+
+    # 1. Build independent Vision jobs (1-page SAHI / 1-page heavy / 2-page prose pair)
+    jobs: List[Tuple[str, List[Dict[str, Any]]]] = []
+    i = 0
     while i < n:
         cur = page_items[i]
         tr = cur.get("triage") or {}
         sahi_boxes = cur.get("sahiBoxes") or []
         use_sahi = bool(tr.get("needSahi")) and len(sahi_boxes) >= 2 and cur["image"].height >= 1500
-
         if use_sahi:
-            slice_texts: List[str] = []
-            used_mod = ""
-            im = cur["image"]
-            fids = [f["id"] for f in (cur.get("figures") or [])]
-            for s_idx, bx in enumerate(sahi_boxes, start=1):
-                crop = im.crop((bx[0], bx[1], bx[2], bx[3]))
-                prompt = _build_vision_prompt(
-                    book_mode,
-                    [f"{cur['key']}_part{s_idx}"],
-                    [fids if s_idx == 1 else []],
-                ) + f"\n(Lưu ý: Đây là lát cắt phần {s_idx}/{len(sahi_boxes)} của trang — đọc cực kỹ chữ nhỏ & ký hiệu IPA.)"
-                parts = [{"text": prompt}, _pil_to_inline_part(crop, max_w=1750, quality=86)]
-                try:
-                    t_s, m_s = _call_vision_guarded(call_gemini_smart, parts, max_tokens=6144)
-                    slice_texts.append(t_s)
-                    used_mod = m_s
-                except QuotaExhaustedError:
-                    raise
-                except Exception as e_s:
-                    log(f"[VISION SAHI WARN] {cur['key']} slice {s_idx}: {e_s}")
-            merged = "\n\n".join(x for x in slice_texts if x).strip()
-            if not merged and cur.get("ocrPreview"):
-                merged = str(cur["ocrPreview"])
-            results[cur["key"]] = {"text": merged, "model": used_mod or "rapidocr_fallback", "usedSahi": True}
+            jobs.append(("SAHI", [cur]))
             i += 1
             continue
-
         can_pair = (
             (int(tr.get("visionBatchCap") or 1) >= 2)
             and (i + 1 < n)
             and (int((page_items[i + 1].get("triage") or {}).get("visionBatchCap") or 1) >= 2)
             and not bool((page_items[i + 1].get("triage") or {}).get("needSahi"))
         )
-        group = [cur, page_items[i + 1]] if can_pair else [cur]
-        labels = [g["key"] for g in group]
-        fids_list = [[f["id"] for f in (g.get("figures") or [])] for g in group]
-        prompt = _build_vision_prompt(book_mode, labels, fids_list)
-        parts: List[Dict[str, Any]] = [{"text": prompt}]
-        for g in group:
-            parts.append(_pil_to_inline_part(g["image"], max_w=(1400 if len(group) > 1 else 1650), quality=84))
-        try:
-            raw_txt, mod_used = _call_vision_guarded(call_gemini_smart, parts, max_tokens=8192)
-            split_map = _split_multi_page_output(raw_txt, labels)
-            for g in group:
-                txt_g = split_map.get(g["key"], "").strip()
-                if not txt_g and g.get("ocrPreview"):
-                    txt_g = str(g["ocrPreview"])
-                results[g["key"]] = {"text": txt_g, "model": mod_used, "usedSahi": False}
-        except QuotaExhaustedError:
-            raise
-        except Exception as e_v:
-            log(f"[VISION WARN] {labels}: {e_v} -> fallback RapidOCR")
-            for g in group:
-                results[g["key"]] = {"text": str(g.get("ocrPreview") or ""), "model": "rapidocr_fallback", "usedSahi": False}
-        i += len(group)
+        grp = [cur, page_items[i + 1]] if can_pair else [cur]
+        jobs.append(("GROUP", grp))
+        i += len(grp)
+
+    done_lock = threading.Lock()
+    done_pages = [0]
+    quota_err_box: List[Optional[QuotaExhaustedError]] = [None]
+
+    def _run_job(kind: str, grp: List[Dict[str, Any]]) -> Dict[str, Dict[str, Any]]:
+        if quota_err_box[0] is not None:
+            raise quota_err_box[0]
+        local_out: Dict[str, Dict[str, Any]] = {}
+        if kind == "SAHI":
+            cur = grp[0]
+            sahi_boxes = (cur.get("sahiBoxes") or [])[:2]
+            slice_texts: List[str] = []
+            used_mod = ""
+            im = cur["image"]
+            fids = [f["id"] for f in (cur.get("figures") or [])]
+            for s_idx, bx in enumerate(sahi_boxes, start=1):
+                if quota_err_box[0] is not None:
+                    raise quota_err_box[0]
+                crop = im.crop((bx[0], bx[1], bx[2], bx[3]))
+                prompt = _build_vision_prompt(
+                    book_mode,
+                    [f"{cur['key']}_part{s_idx}"],
+                    [fids if s_idx == 1 else []],
+                ) + f"\n(Lát cắt phần {s_idx}/{len(sahi_boxes)} — đọc kỹ chữ nhỏ & IPA.)"
+                parts = [{"text": prompt}, _pil_to_inline_part(crop, max_w=1650, quality=84)]
+                try:
+                    t_s, m_s = _call_vision_guarded(call_gemini_smart, parts, max_tokens=5120)
+                    slice_texts.append(t_s)
+                    used_mod = m_s
+                except QuotaExhaustedError as qe:
+                    quota_err_box[0] = qe
+                    raise
+                except Exception as e_s:
+                    log(f"[VISION SAHI WARN] {cur['key']} slice {s_idx}: {e_s}")
+            merged = "\n\n".join(x for x in slice_texts if x).strip()
+            if not merged and cur.get("ocrPreview"):
+                merged = str(cur["ocrPreview"])
+            local_out[cur["key"]] = {"text": merged, "model": used_mod or "rapidocr_fallback", "usedSahi": True}
+        else:
+            labels = [g["key"] for g in grp]
+            fids_list = [[f["id"] for f in (g.get("figures") or [])] for g in grp]
+            prompt = _build_vision_prompt(book_mode, labels, fids_list)
+            parts = [{"text": prompt}]
+            for g in grp:
+                parts.append(_pil_to_inline_part(g["image"], max_w=(1400 if len(grp) > 1 else 1600), quality=82))
+            try:
+                raw_txt, mod_used = _call_vision_guarded(call_gemini_smart, parts, max_tokens=8192)
+                split_map = _split_multi_page_output(raw_txt, labels)
+                for g in grp:
+                    txt_g = split_map.get(g["key"], "").strip()
+                    if not txt_g and g.get("ocrPreview"):
+                        txt_g = str(g["ocrPreview"])
+                    local_out[g["key"]] = {"text": txt_g, "model": mod_used, "usedSahi": False}
+            except QuotaExhaustedError as qe:
+                quota_err_box[0] = qe
+                raise
+            except Exception as e_v:
+                log(f"[VISION WARN] {labels}: {e_v} -> fallback RapidOCR")
+                for g in grp:
+                    local_out[g["key"]] = {"text": str(g.get("ocrPreview") or ""), "model": "rapidocr_fallback", "usedSahi": False}
+
+        with done_lock:
+            done_pages[0] += len(grp)
+            d_now = done_pages[0]
+        if on_progress:
+            try:
+                on_progress(d_now, n, grp[-1].get("key", ""))
+            except Exception:
+                pass
+        return local_out
+
+    max_w = min(2, len(jobs))
+    if max_w <= 1:
+        for k, g in jobs:
+            results.update(_run_job(k, g))
+    else:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=max_w) as ex:
+            futs = [ex.submit(_run_job, k, g) for k, g in jobs]
+            for fut in concurrent.futures.as_completed(futs):
+                results.update(fut.result())
 
     return results
 

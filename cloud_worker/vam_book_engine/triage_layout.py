@@ -211,14 +211,16 @@ def classify_page_triage(
             "brokenCount": len(broken_lines),
         }
 
-    # Scan page: EDU_LANG textbooks or dense tables -> SCAN_HEAVY; Parenting prose -> SCAN_PROSE
-    is_heavy = (book_mode == "EDU_LANG") or is_multicol or has_heavy_table or has_ipa
+    # Smart Scan Triage v9.9: Only use SAHI horizontal slicing when a page ACTUALLY has
+    # dense IPA/tables/multi-column (NOT blindly on every illustration/prose page of EDU_LANG!).
+    is_dense_edu = (book_mode == "EDU_LANG") and (has_ipa or is_multicol or has_heavy_table or len(blocks) >= 16)
+    is_heavy = is_dense_edu or is_multicol or has_heavy_table or has_ipa
     tier = "SCAN_HEAVY" if is_heavy else "SCAN_PROSE"
     return {
         "tier": tier,
         "needVision": True,
-        "visionBatchCap": 1 if tier == "SCAN_HEAVY" else 2,
-        "needSahi": (tier == "SCAN_HEAVY" and book_mode == "EDU_LANG"),
+        "visionBatchCap": 1 if (tier == "SCAN_HEAVY" or book_mode == "EDU_LANG") else 2,
+        "needSahi": bool(book_mode == "EDU_LANG" and (has_heavy_table or (has_ipa and len(blocks) >= 14))),
         "isMulticol": is_multicol,
         "hasIpa": has_ipa,
         "brokenCount": 0,

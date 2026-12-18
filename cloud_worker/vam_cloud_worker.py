@@ -412,6 +412,9 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
     elif prefer_strong:
         strong_pref = ["gemini-2.5-flash", "gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.8-flash"]
         models = [m for m in strong_pref if m in models] + [m for m in models if m not in strong_pref]
+    has_media = any(("inline_data" in p or "file_data" in p) for p in (parts or []) if isinstance(p, dict))
+    if has_media:
+        models = [m for m in models if not m.startswith("gemma-")] or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
     pool = LIVE_KEYS
     n = len(pool)
     has_v1beta = any(e.get("mode") != "vertex" for e in pool)

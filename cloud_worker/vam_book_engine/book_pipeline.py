@@ -348,8 +348,12 @@ def run_pdf_book_task(
                     continue
 
                 if vision_queue:
-                    set_hb(isBusy=True, activeTaskId=tid, phase=f"👁️ Mẻ {b_idx}/{tot_batches} — Gemini Vision đọc {len(vision_queue)} trang scan...", pct=pct_now + 2)
-                    v_map = read_scan_pages_with_vision(vision_queue, book_mode, call_gemini_smart, log)
+                    vq_tot = len(vision_queue)
+                    set_hb(isBusy=True, activeTaskId=tid, phase=f"👁️ Mẻ {b_idx}/{tot_batches} — Vision 0/{vq_tot} trang scan (2 luồng)...", pct=pct_now + 1, doneItems=len([k for k, v in batch_map.items() if k.isdigit() and v]), totalItems=tot_batches)
+                    def _on_v_prog(d_pg: int, t_pg: int, pg_k: str) -> None:
+                        sub_p = min(84, pct_now + 1 + int((d_pg / max(1, t_pg)) * max(1, int(76 / max(1, tot_batches)))))
+                        set_hb(isBusy=True, activeTaskId=tid, phase=f"👁️ Mẻ {b_idx}/{tot_batches} — Vision xong {d_pg}/{t_pg} trang ({pg_k})...", pct=sub_p, doneItems=len([k for k, v in batch_map.items() if k.isdigit() and v]), totalItems=tot_batches)
+                    v_map = read_scan_pages_with_vision(vision_queue, book_mode, call_gemini_smart, log, on_progress=_on_v_prog)
                     for pg_d in batch_pages_data:
                         vr = v_map.get(pg_d["key"])
                         if vr and vr.get("text"):
