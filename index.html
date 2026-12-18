@@ -1589,113 +1589,171 @@ body.dark .kw-num { color: #bfdbfe; background: #1e3a8a; }
 .b3c-axis-grid2 .b3c-axis-btn { padding: 5px 7px; font-size: 11.5px; text-align: left; }
 
 /* =========================================================================
- * FILE: vam_book_pro.css | VAM CLOUD PRO v8.7.0 (EDITORIAL BOOK STUDIO)
- * MO TA: Giao dien doc sach chuan Notion / Kindle (0 gian dong roi rac,
- *        0 highlight vang choe, bo cuc 2 cot PC Muc Luc + Trang Doc,
- *        the Trich Dan & The Tong Quan Chuong tinh te, chong che chan trang).
+ * FILE: vam_book_pro.css | VAM CLOUD PRO v8.8.0 (FULL-SPACE BOOK STUDIO)
+ * MO TA: Tan dung 100% dien tich man hinh PC & Mobile:
+ *        - Bo han max-width 780px gay khoang trang thua 2 ben
+ *        - Muc Luc PC 328-356px chu TO RO (14.5px Chuong / 13px Me), an/hien 1 cham
+ *        - Mobile: Edge-to-Edge 96% chieu rong, chu mac dinh 18.5px (chong dau mat)
+ *        - 1 Thanh Cong Cu duy nhat + Luoi 2 cot Kho Trich Dan PC + 0 thanh day de chu
  * ========================================================================= */
-.bkp-workspace { padding-bottom: 96px; }
+.bkp-no-foot { padding-bottom: 24px; }
+.bkp-workspace { width: 100%; padding-bottom: 28px; }
 .bkp-prog-line { height: 4px; width: 100%; background: rgba(148,163,184,0.22); border-radius: 99px; overflow: hidden; margin-bottom: 10px; }
 .bkp-prog-line-fill { height: 100%; background: linear-gradient(90deg, #ea580c, #7c3aed); border-radius: 99px; transition: width .25s ease; }
 
-/* 2-Column PC Workspace (Left Sticky Chapter/Batch TOC + Right Reading Sheet) */
-.bkp-layout { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+/* Unified Single Sticky Top Bar */
+.bkp-topbar {
+  position: sticky; top: 4px; z-index: 25;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 8px 12px; margin-bottom: 10px; border-radius: 11px;
+  background: var(--surface); border: 2px solid var(--border-strong, var(--border));
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.08);
+}
+.bkp-topbar-g { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.bkp-pc-only { display: none; }
+.bkp-mob-only { display: inline-flex; }
+@media (min-width: 1040px) {
+  .bkp-pc-only { display: inline-flex; }
+  .bkp-mob-only { display: none !important; }
+}
+
+/* Full-Space 2-Column PC Layout (ZERO wasted margins!) */
+.bkp-layout { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; width: 100%; }
 .bkp-toc-rail { display: none; }
 @media (min-width: 1040px) {
-  .bkp-layout { grid-template-columns: 248px minmax(0, 1fr); gap: 14px; }
+  .bkp-layout { grid-template-columns: 328px minmax(0, 1fr); gap: 16px; }
+  .bkp-layout.is-toc-hidden { grid-template-columns: 1fr; }
   .bkp-toc-rail {
-    display: flex; flex-direction: column; position: sticky; top: 58px;
-    max-height: calc(100vh - 88px); overflow-y: auto;
-    background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 10px 8px;
+    display: flex; flex-direction: column; position: sticky; top: 62px;
+    max-height: calc(100vh - 82px); overflow-y: auto;
+    background: var(--surface); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 10px;
   }
+  .bkp-layout.is-toc-hidden .bkp-toc-rail { display: none !important; }
 }
-.bkp-toc-hd { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.4px; color: var(--muted); padding: 2px 6px 8px; border-bottom: 1px solid var(--border); margin-bottom: 6px; }
+@media (min-width: 1440px) {
+  .bkp-layout { grid-template-columns: 356px minmax(0, 1fr); gap: 18px; }
+}
+
+/* Big Readable TOC Typography (14.5px Chapters + 13px Windows) */
+.bkp-toc-hd {
+  font-size: 12.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.3px;
+  color: var(--muted); padding: 2px 6px 9px; border-bottom: 1.5px solid var(--border); margin-bottom: 7px;
+  display: flex; justify-content: space-between; align-items: center;
+}
 .bkp-toc-ch {
   width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink);
-  padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer;
-  display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; line-height: 1.35;
+  padding: 8px 10px; border-radius: 8px; font-size: 14.5px; font-weight: 800; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; line-height: 1.4;
 }
+.bkp-toc-ch > span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .bkp-toc-ch:hover { background: var(--surface-alt, #f1f5f9); }
-.bkp-toc-ch.active { background: #fff7ed; color: #c2410c; font-weight: 900; border-left: 3px solid #ea580c; }
+.bkp-toc-ch.active { background: #fff7ed; color: #c2410c; font-weight: 900; border-left: 4px solid #ea580c; }
 body.dark .bkp-toc-ch.active { background: #431407; color: #fdba74; border-left-color: #fb923c; }
 .bkp-toc-ch.is-dg.active { background: #f5f3ff; color: #6d28d9; border-left-color: #7c3aed; }
 body.dark .bkp-toc-ch.is-dg.active { background: #2e1065; color: #ddd6fe; border-left-color: #a78bfa; }
-.bkp-toc-wins { display: flex; flex-direction: column; gap: 2px; padding: 3px 0 6px 12px; border-left: 1.5px dashed var(--border); margin: 2px 0 5px 10px; }
+.bkp-toc-wins { display: flex; flex-direction: column; gap: 3px; padding: 4px 0 8px 12px; border-left: 2px dashed var(--border); margin: 2px 0 6px 12px; }
 .bkp-toc-wbtn {
   width: 100%; text-align: left; border: 0; background: transparent; color: var(--muted);
-  padding: 4px 6px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; line-height: 1.3;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  padding: 6px 8px; border-radius: 7px; font-size: 13px; font-weight: 700; cursor: pointer; line-height: 1.38;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .bkp-toc-wbtn:hover { background: var(--surface-alt, #f1f5f9); color: var(--ink); }
 
-/* Editorial Reading Measure & Clean Typography */
-.bkp-main { min-width: 0; }
+/* Full-Width Editorial Reading Sheet (NO 780px cap!) */
+.bkp-main { min-width: 0; width: 100%; }
 .bkp-sheet {
-  max-width: 780px; margin: 0 auto 12px; background: var(--surface);
-  border: 1.5px solid var(--border); border-radius: 12px; padding: 18px 22px;
+  width: 100%; max-width: none; margin: 0 0 14px 0; background: var(--surface);
+  border: 1.5px solid var(--border); border-radius: 12px; padding: 20px 26px;
 }
-@media (max-width: 640px) { .bkp-sheet { padding: 13px 13px; } }
-.bkp-prose { font-size: var(--read-fs, 16px); line-height: 1.62; color: var(--ink); word-break: break-word; }
-.bkp-p { margin: 6px 0; }
+.bkp-prose { font-size: var(--read-fs, 17.5px); line-height: 1.66; color: var(--ink); word-break: break-word; }
+.bkp-p { margin: 7px 0; }
 .bkp-b { font-weight: 800; color: var(--ink); }
 .bkp-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; background: var(--surface-alt, #f1f5f9); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }
 .bkp-h3 {
   display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap;
-  font-size: 1.1em; font-weight: 900; color: var(--ink); margin: 14px 0 7px;
-  padding-bottom: 5px; border-bottom: 1.5px solid var(--border); line-height: 1.35;
+  font-size: 1.14em; font-weight: 900; color: var(--ink); margin: 14px 0 8px;
+  padding-bottom: 6px; border-bottom: 1.5px solid var(--border); line-height: 1.35;
 }
-.bkp-h3-pg { font-size: 0.72em; font-weight: 900; padding: 2px 7px; border-radius: 99px; background: #ede9fe; color: #5b21b6; flex-shrink: 0; }
+.bkp-h3-pg { font-size: 0.72em; font-weight: 900; padding: 2px 8px; border-radius: 99px; background: #ede9fe; color: #5b21b6; flex-shrink: 0; }
 body.dark .bkp-h3-pg { background: #3b0764; color: #ddd6fe; }
-.bkp-h4 { font-size: 0.98em; font-weight: 900; color: #0f766e; margin: 12px 0 5px; line-height: 1.35; }
+.bkp-h4 { font-size: 1.02em; font-weight: 900; color: #0f766e; margin: 13px 0 6px; line-height: 1.35; }
 body.dark .bkp-h4 { color: #5eead4; }
-.bkp-ul, .bkp-ol { margin: 5px 0 8px; padding-left: 20px; }
-.bkp-ul li, .bkp-ol li { margin: 3px 0; line-height: 1.58; }
-.bkp-hr { border: 0; border-top: 1px dashed var(--border); margin: 12px 0; }
+.bkp-ul, .bkp-ol { margin: 6px 0 9px; padding-left: 22px; }
+.bkp-ul li, .bkp-ol li { margin: 4px 0; line-height: 1.62; }
+.bkp-hr { border: 0; border-top: 1px dashed var(--border); margin: 14px 0; }
 
-/* Editorial Blockquote & Takeaway Box & Page Reference */
+/* Editorial Blockquotes, Takeaway Box, Page Tags */
 .bkp-quote {
-  margin: 9px 0; padding: 8px 13px; border-left: 3.5px solid #d97706;
-  background: #fffbeb; color: #451a03; border-radius: 0 8px 8px 0;
-  font-style: italic; line-height: 1.58;
+  margin: 10px 0; padding: 10px 15px; border-left: 4px solid #d97706;
+  background: #fffbeb; color: #451a03; border-radius: 0 9px 9px 0;
+  font-style: italic; line-height: 1.62;
 }
 .bkp-quote p { margin: 3px 0; }
 body.dark .bkp-quote { background: rgba(180, 83, 9, 0.16); color: #fef3c7; border-left-color: #f59e0b; }
 .bkp-q-inline { font-style: italic; color: #92400e; background: rgba(251, 191, 36, 0.16); padding: 0 3px; border-radius: 4px; }
 body.dark .bkp-q-inline { color: #fde68a; background: rgba(245, 158, 11, 0.18); }
-.bkp-tr-tag { display: inline-block; font-size: 0.76em; font-style: normal; font-weight: 800; color: var(--muted); background: var(--surface-alt, #f1f5f9); border: 1px solid var(--border); padding: 0 5px; border-radius: 5px; margin-left: 2px; vertical-align: baseline; }
+.bkp-tr-tag { display: inline-block; font-size: 0.76em; font-style: normal; font-weight: 800; color: var(--muted); background: var(--surface-alt, #f1f5f9); border: 1px solid var(--border); padding: 0 5px; border-radius: 5px; margin-left: 3px; }
 .bkp-takeaway {
-  margin: 10px 0 4px; padding: 9px 13px; border-radius: 9px;
+  margin: 11px 0 4px; padding: 10px 14px; border-radius: 9px;
   background: #f0fdfa; border: 1.5px solid #99f6e4; border-left: 4px solid #0d9488;
-  font-size: 0.94em; line-height: 1.55;
+  font-size: 0.95em; line-height: 1.58;
 }
 body.dark .bkp-takeaway { background: rgba(13, 148, 136, 0.14); border-color: #115e59; border-left-color: #2dd4bf; }
 
-/* Page Separator, Figures & Tables */
-.bkp-pg-sep { display: flex; align-items: center; gap: 8px; margin: 12px 0 7px; color: var(--muted); font-size: 11px; font-weight: 800; }
+/* Figures, Tables, Synthesis Card & 2-Col Quote Vault */
+.bkp-pg-sep { display: flex; align-items: center; gap: 8px; margin: 14px 0 8px; color: var(--muted); font-size: 11.5px; font-weight: 800; }
 .bkp-pg-sep::before, .bkp-pg-sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-.bkp-fig { margin: 12px auto; text-align: center; padding: 8px; border-radius: 10px; background: var(--surface-alt, #f8fafc); border: 1px solid var(--border); cursor: zoom-in; max-width: 100%; }
-.bkp-fig img { max-width: 100%; max-height: 460px; height: auto; border-radius: 6px; object-fit: contain; }
-.bkp-fig figcaption { font-size: 11px; color: var(--muted); margin-top: 5px; font-weight: 700; }
-.bkp-fig-miss { font-size: 11.5px; color: var(--muted); padding: 5px 9px; background: var(--surface-alt, #f8fafc); border-radius: 7px; margin: 7px 0; display: inline-block; }
-.bkp-tbl-wrap { width: 100%; overflow-x: auto; margin: 9px 0; }
-.bkp-tbl { width: 100%; border-collapse: collapse; font-size: 0.92em; }
-.bkp-tbl th, .bkp-tbl td { border: 1px solid var(--border); padding: 6px 9px; text-align: left; vertical-align: top; }
+.bkp-fig { margin: 14px auto; text-align: center; padding: 8px; border-radius: 10px; background: var(--surface-alt, #f8fafc); border: 1px solid var(--border); cursor: zoom-in; max-width: 100%; }
+.bkp-fig img { max-width: 100%; max-height: 520px; height: auto; border-radius: 6px; object-fit: contain; }
+.bkp-fig figcaption { font-size: 11.5px; color: var(--muted); margin-top: 5px; font-weight: 700; }
+.bkp-fig-miss { font-size: 12px; color: var(--muted); padding: 6px 10px; background: var(--surface-alt, #f8fafc); border-radius: 7px; margin: 7px 0; display: inline-block; }
+.bkp-tbl-wrap { width: 100%; overflow-x: auto; margin: 10px 0; }
+.bkp-tbl { width: 100%; border-collapse: collapse; font-size: 0.93em; }
+.bkp-tbl th, .bkp-tbl td { border: 1px solid var(--border); padding: 7px 10px; text-align: left; vertical-align: top; }
 .bkp-tbl th { background: var(--surface-alt, #f1f5f9); font-weight: 800; }
 
-/* Chapter Synthesis Card (Top of Chapter in Deep Digest) */
 .bkp-syn-card {
-  max-width: 780px; margin: 0 auto 12px; padding: 13px 16px; border-radius: 12px;
+  width: 100%; max-width: none; margin: 0 0 14px 0; padding: 15px 20px; border-radius: 12px;
   background: linear-gradient(135deg, rgba(124,58,237,0.06), rgba(37,99,235,0.04));
   border: 1.5px solid #c4b5fd; border-left: 5px solid #7c3aed;
 }
-.bkp-syn-hd { font-size: 12px; font-weight: 900; color: #6d28d9; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 5px; }
+.bkp-syn-hd { font-size: 12.5px; font-weight: 900; color: #6d28d9; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 6px; }
 body.dark .bkp-syn-hd { color: #c4b5fd; }
-.bkp-syn-lead { font-size: 14px; font-weight: 800; color: var(--ink); margin-bottom: 7px; line-height: 1.48; }
-.bkp-syn-ul { margin: 4px 0 8px; padding-left: 18px; font-size: 13px; line-height: 1.52; }
-.bkp-syn-ul li { margin: 2px 0; }
-.bkp-chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-.bkp-chip { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: var(--surface); border: 1px solid #c4b5fd; color: #5b21b6; }
+.bkp-syn-lead { font-size: 15.5px; font-weight: 800; color: var(--ink); margin-bottom: 8px; line-height: 1.5; }
+.bkp-syn-ul { margin: 5px 0 8px; padding-left: 20px; font-size: 14.5px; line-height: 1.58; }
+.bkp-syn-ul li { margin: 3px 0; }
+.bkp-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.bkp-chip { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px; background: var(--surface); border: 1px solid #c4b5fd; color: #5b21b6; }
 body.dark .bkp-chip { background: #1e1b4b; color: #ddd6fe; border-color: #6d28d9; }
+
+.bkp-quotes-grid { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; }
+@media (min-width: 1080px) {
+  .bkp-quotes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+}
+
+/* Mobile Edge-to-Edge Reading Optimization (96% width, large comfortable text!) */
+@media (max-width: 768px) {
+  .bkp-topbar { padding: 7px 8px; gap: 6px; top: 2px; border-radius: 9px; }
+  .bkp-sheet {
+    padding: 15px 11px; border-radius: 6px;
+    border-left-width: 3px; border-right: 0;
+    margin-left: -6px; margin-right: -6px; width: calc(100% + 12px);
+  }
+  .bkp-syn-card {
+    padding: 13px 12px; border-radius: 8px;
+    margin-left: -6px; margin-right: -6px; width: calc(100% + 12px);
+  }
+  .bkp-prose { line-height: 1.72; }
+  .bkp-ul, .bkp-ol { padding-left: 19px; }
+}
+.bkp-mob-toc-btn {
+  width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 6px; border-radius: 9px;
+  border: 1.5px solid var(--border); background: var(--surface); color: var(--ink);
+  font-size: 15.5px; font-weight: 800; line-height: 1.4; cursor: pointer;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+.bkp-mob-toc-btn.active { border-color: #7c3aed; background: #f5f3ff; color: #6d28d9; }
+body.dark .bkp-mob-toc-btn.active { background: #2e1065; color: #ddd6fe; border-color: #a78bfa; }
 
 </style>
 </head>
@@ -1718,11 +1776,12 @@ body.dark .bkp-chip { background: #1e1b4b; color: #ddd6fe; border-color: #6d28d9
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261218-VAM-V8.7.0',
-  VERSION: 'v8.7.0',
+  BUILD_ID: 'BLD-20261218-VAM-V8.8.0',
+  VERSION: 'v8.8.0',
   RELEASE_DATE: '18/12/2026',
-  PHASE_LABEL: 'v8.7.0 BOOK STUDIO PRO — Khóa Nạp 3 Cấp + Diệt OCR Rác + Bóc Sâu 100% Ý Dẫn Chuyện + Giao Diện Sách 2 Cột & 100% Hình Gốc',
+  PHASE_LABEL: 'v8.8.0 FULL-SPACE BOOK UI — Tràn 100% Màn Hình PC & Mobile Edge-to-Edge + Mục Lục Chữ To 14.5px + 1 Thanh Công Cụ Sạch',
   WHATS_NEW: [
+    '🖥️📱 FULL-SPACE BOOK UI (v8.8.0 — 0 giây GAS!): Tự ẩn cột ngoài B3 khi đọc sách tận dụng 100% màn hình PC (0 khoảng trắng thừa), Mục Lục PC 328–356px chữ to rõ 14.5px/13px + tiêu đề mẻ thật + ẩn/hiện 1 chạm, tách riêng cỡ chữ PC (17.5px) & Mobile (18.5px tràn viền 96% + Ngăn kéo Mục Lục 15.5px), gộp 1 thanh công cụ sạch + menu Kho & Xuất, tắt thanh đáy che chữ, lưới 2 cột Kho Trích Dẫn PC & sửa chuẩn số thứ tự danh sách <ol start>!',
     '✨ BOOK STUDIO PRO (v8.7.0 — Trọn Bộ GD1-GD3): (1) Khóa ghi withLock + quét thư mục Drive sâu 3 cấp + Hộp Xác Nhận cố định + auto-poll không phá form; (2) Tự phát hiện lớp OCR rác ẩn đẩy sang Gemini Vision + lọc bỏ trang NXB/ISBN/Mục lục + nối đoạn mượt; (3) Bóc Sâu v2 mật độ 900–1350 từ/mẻ (giữ 45–55% nội dung + lồng trích dẫn "" đúng ngữ cảnh + Thẻ Tổng Quan Chương); (4) Bộ render sách riêng renderCleanBookHtml_ (0% rò CSS, 100% ảnh minh họa gốc + Lightbox phóng to, bố cục 2 cột PC chuẩn sách xuất bản)!',
     '🔬 BOOK DEEP DIGEST (v8.6.0) — Tự động bóc sâu xuyên sách theo từng mẻ 3–5 trang (Zero-Omission 6 lớp) + Khóa trích dẫn nguyên văn "" 2 lớp (tự đối chiếu & vá chuẩn câu gốc + gỡ ngoặc nếu AI chế), Tab B3 có 3 chế độ lọc 0ms (Đủ Mẻ / Kho Trích Dẫn "" / Ý Tưởng & Ví Dụ) + Copy Word sạch + nút chạy bù 1-Click 0 OCR lại cho sách cũ + vá triệt để lỗi mất nút HTML/PDF/5TB trên chi tiết sách B3!',
     '📚 BOOK ENGINE FULL GD1–GD4 (v8.5.0) — Nạp 1-Click Link Drive 300MB+ / Folder PDF hoặc Up trực tiếp <100MB -> Xẻ trang 2 mặt, xoay/deskew CamScanner, nén Searchable PDF 5TB, Gemini Vision 4-Key đọc IPA/Bảng (SAHI), Groq 8-Key soát dấu & rút 10 Khối, CP Drive 5TB từng Mẻ 15 trang + Progress Bar Live, Trình Đọc Sách B3 nhớ trang + Copy Bản Word Sạch + Gói NotebookLM + Ô chờ Module DỊCH riêng!',
@@ -5015,6 +5074,7 @@ function renderPrevNextStrip_(rec) {
 }
 
 function renderMasterDetailVault_(rec) {
+  if (typeof isBookRecord_ === 'function' && isBookRecord_(rec) && typeof renderDeepRecordReader_ === 'function') return renderDeepRecordReader_(rec);
   if (typeof renderB3CabinetReader_ === 'function') { var cabR = renderB3CabinetReader_(rec); if (cabR) return cabR; }
   var readerHtml = (typeof renderDeepRecordReader_ === 'function') ? renderDeepRecordReader_(rec) : '';
   if (VamState.v5SplitMode === false) return readerHtml;
@@ -7853,7 +7913,8 @@ function renderDeepRecordReader_(rec, isEmbedded) {
 
   var pnBar = (!isEmbedded && typeof renderPrevNextStrip_ === 'function') ? renderPrevNextStrip_(rec) : '';
   if (isEmbedded) return headCard + qiBar + contentHtml;
-  return '<div class="reader-pad-bottom">' + pnBar + headCard + qiBar + contentHtml + '</div>' + (typeof renderReaderBottomBar_ === 'function' ? renderReaderBottomBar_(rec) : '');
+  var isBkReadTab = isBk && (rTab === 'book_digest' || rTab === 'book_read');
+  return '<div class="' + (isBkReadTab ? 'bkp-no-foot' : 'reader-pad-bottom') + '">' + pnBar + headCard + qiBar + contentHtml + '</div>' + (isBkReadTab ? '' : (typeof renderReaderBottomBar_ === 'function' ? renderReaderBottomBar_(rec) : ''));
 }
 
 function renderReadOverview_(rec, hasAn, p1, an) {
@@ -10750,13 +10811,14 @@ function renderCleanBookHtml_(mdText, figMap, opts) {
       continue;
     }
 
-    // Ordered list 1. / 2)
-    var mOl = s.match(/^\d{1,3}[\.\)]\s+(.+)$/);
+    // Ordered list 1. / 2) — preserves exact original author numbering even across sub-bullets!
+    var mOl = s.match(/^(\d{1,3})[\.\)]\s+(.+)$/);
     if (mOl) {
       closeTbl(); closeBq();
       if (inUl) { out.push('</ul>'); inUl = false; }
-      if (!inOl) { out.push('<ol class="bkp-ol">'); inOl = true; }
-      out.push('<li>' + formatBookInlineHtml_(mOl[1], { tintQuotes: !!o.tintQuotes }) + '</li>');
+      var olNum = parseInt(mOl[1], 10) || 1;
+      if (!inOl) { out.push('<ol class="bkp-ol" start="' + olNum + '">'); inOl = true; }
+      out.push('<li value="' + olNum + '">' + formatBookInlineHtml_(mOl[2], { tintQuotes: !!o.tintQuotes }) + '</li>');
       continue;
     }
 
@@ -10784,6 +10846,22 @@ function openBookLightboxModal_(src, cap) {
     '<div style="font-size:12px;color:var(--muted);margin-top:8px;font-weight:700;">' + escapeHtml(cap || '') + '</div></div>';
   var foot = '<a class="btn btn-sm btn-primary" href="' + escapeHtml(src) + '" target="_blank" rel="noopener">↗ Mở Ảnh Gốc</a><button class="btn btn-sm" data-act="closeModal">Đóng</button>';
   VamUI.openModal('🖼️ XEM ẢNH MINH HỌA SÁCH', body, foot);
+}
+
+function extractWindowRealTitle_(w) {
+  if (!w) return '';
+  var t = String(w.title || '').trim();
+  var rxGen = /^(?:Trang|Tr\.?)\s*\d/i;
+  if ((!t || rxGen.test(t)) && w.digestMd) {
+    var lns = String(w.digestMd).split(/\r?\n/);
+    for (var i = 0; i < Math.min(6, lns.length); i++) {
+      var s = lns[i].trim();
+      if (!s) continue;
+      var cl = s.replace(/^#+\s*/, '').replace(/^\[Tr\.?[^\]]+\]\s*/i, '').replace(/\*\*|`/g, '').trim();
+      if (cl && !rxGen.test(cl)) { t = cl; break; }
+    }
+  }
+  return t || ('Trang ' + (w.startPage || '') + '–' + (w.endPage || ''));
 }
 
 
@@ -11114,19 +11192,33 @@ async function handleBookChange(target) {
 
 
 // =========================================================================
-// FILE: vam_book_reader.js | VAM CLOUD PRO v8.7.0 (BOOK STUDIO READER PRO)
-// MO TA: Trinh Doc Sach Goc Chuyen Nghiep Trong B3 (Mobile + PC 2 Cot):
-//        - Dung bo render rieng renderCleanBookHtml_ (0% ro CSS, 100% hinh goc + Lightbox)
-//        - Bo cuc 2 cot PC (Muc Luc Chuong ben trai + Trang doc chuan sach 780px)
-//        - Nho Chuong & Vi tri cuon + Doi co chu A-/A+ + Copy Ban Word / NotebookLM
-//        - Nut Tai Boc Sau Chuan Moi v8.7 (cho sach da chay ban v8.6 cu)
+// FILE: vam_book_reader.js | VAM CLOUD PRO v8.8.0 (FULL-SPACE BOOK READER)
+// MO TA: Trinh Doc Sach Chuyen Nghiep Full-Width PC & Edge-to-Edge Mobile:
+//        - Tach rieng co chu PC (17.5px) & Mobile (18.5px, dải 14-26px)
+//        - 1 Thanh Cong Cu duy nhat + Menu "Kho & Xuat" gon dep (0 trung nut)
+//        - Muc Luc PC 328-356px chu to ro (an/hien 1 cham) + Ngan keo Muc Luc Mobile 15.5px
 // =========================================================================
 var _bkRead = {
   cache: {},
-  fs: parseInt(localStorage.getItem('vam_bk_fs_v1') || '16', 10) || 16,
+  fsPc: parseFloat(localStorage.getItem('vam_bk_fs_pc_v2') || '17.5') || 17.5,
+  fsMob: parseFloat(localStorage.getItem('vam_bk_fs_mob_v2') || '18.5') || 18.5,
+  tocHidden: localStorage.getItem('vam_bk_toc_hide_v1') === '1',
   posMap: (function () { try { return JSON.parse(localStorage.getItem('vam_bk_pos_v1') || '{}') || {}; } catch (e) { return {}; } })(),
   scrollTid: null
 };
+
+function isBookMobileVp_() { return typeof window !== 'undefined' && window.innerWidth <= 768; }
+function getBookFontSize_() {
+  var mob = isBookMobileVp_(), v = mob ? _bkRead.fsMob : _bkRead.fsPc;
+  return Math.max(14, Math.min(26, Number(v) || (mob ? 18.5 : 17.5)));
+}
+function stepBookFontSize_(delta) {
+  var mob = isBookMobileVp_(), cur = getBookFontSize_();
+  var nxt = Math.max(14, Math.min(26, Math.round((cur + delta) * 2) / 2));
+  if (mob) { _bkRead.fsMob = nxt; try { localStorage.setItem('vam_bk_fs_mob_v2', String(nxt)); } catch (e) {} }
+  else { _bkRead.fsPc = nxt; try { localStorage.setItem('vam_bk_fs_pc_v2', String(nxt)); } catch (e) {} }
+  return nxt;
+}
 
 function isBookRecord_(rec) {
   if (!rec) return false;
@@ -11139,14 +11231,11 @@ function saveBookReadPos_(recId, chIdx, scrollY) {
   var cur = _bkRead.posMap[recId] || { ch: 1, y: 0 };
   if (chIdx !== undefined && chIdx !== null) cur.ch = chIdx;
   if (scrollY !== undefined && scrollY !== null) cur.y = Math.max(0, Math.round(scrollY));
-  cur.at = Date.now();
-  _bkRead.posMap[recId] = cur;
+  cur.at = Date.now(); _bkRead.posMap[recId] = cur;
   try { localStorage.setItem('vam_bk_pos_v1', JSON.stringify(_bkRead.posMap)); } catch (e) {}
 }
 
-function getBookReadPos_(recId) {
-  return (_bkRead.posMap && _bkRead.posMap[recId]) || { ch: 1, y: 0 };
-}
+function getBookReadPos_(recId) { return (_bkRead.posMap && _bkRead.posMap[recId]) || { ch: 1, y: 0 }; }
 
 async function ensureBookMasterLoaded_(rec) {
   if (!rec || !rec.id) return null;
@@ -11169,8 +11258,7 @@ async function ensureBookMasterLoaded_(rec) {
     throw new Error((r && r.message) || 'Không tải được nội dung sách từ Drive 5TB!');
   } catch (e) {
     _bkRead.cache[rec.id] = { loading: false, err: e.message || String(e), master: null };
-    renderApp();
-    return null;
+    renderApp(); return null;
   }
 }
 
@@ -11182,101 +11270,115 @@ function renderBookActionStrip_(rec) {
     (Array.isArray(m.chaptersIndex) && m.chaptersIndex.length) ? ('📑 ' + m.chaptersIndex.length + ' chương') : '',
     arts.digestWindowCount ? ('🔬 ' + arts.digestWindowCount + ' mẻ' + (arts.digestVer >= 2 ? ' v8.7' : '')) : '',
     arts.digestQuoteCount ? ('💬 ' + arts.digestQuoteCount + ' trích dẫn') : '',
-    m.wordCount ? ('📝 ' + Number(m.wordCount).toLocaleString('vi-VN') + ' từ') : '',
+    m.wordCount ? ('📝 ' + Number(m.wordCount).toLocaleString('vi-VN') + ' từ') : ''
+  ].filter(Boolean).join(' · ');
+  return '<div class="bk-b3-strip">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+      '<span style="font-size:12px;font-weight:900;color:#c2410c;">📚 BỘ THÀNH PHẨM SÁCH TIẾNG VIỆT</span>' +
+      (stats ? '<span style="font-size:11.5px;font-weight:800;color:var(--muted);">' + escapeHtml(stats) + '</span>' : '') +
+    '</div><div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+      (arts.digestWordFileId ? '<button class="btn btn-sm btn-purple" style="font-weight:900;" data-act="bkdCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Word Bóc Sâu</button>' : '') +
+      '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="bkrCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Toàn Văn Word</button>' +
+      '<button class="btn btn-sm btn-primary" data-act="bkrOpenExportMenu" data-id="' + escapeHtml(rec.id) + '">⬇️ Kho &amp; Xuất ▾</button>' +
+    '</div></div>';
+}
+
+function openBookExportMenuModal_(rec, curChIdx) {
+  if (!rec) return;
+  var m = rec.meta || {}, arts = m.bookArtifacts || {};
+  var needDigest = !arts.digestFileId && !!arts.masterFileId;
+  var canUpgV2 = !!arts.digestFileId && !!arts.masterFileId && (parseInt(arts.digestVer, 10) || 1) < 2;
+  var stats = [
+    m.totalPages ? ('📄 ' + m.totalPages + ' trang') : '',
+    (Array.isArray(m.chaptersIndex) && m.chaptersIndex.length) ? ('📑 ' + m.chaptersIndex.length + ' chương') : '',
+    arts.digestWindowCount ? ('🔬 ' + arts.digestWindowCount + ' mẻ bóc sâu') : '',
+    arts.digestQuoteCount ? ('💬 ' + arts.digestQuoteCount + ' trích dẫn gốc') : '',
     m.figureCount ? ('🖼️ ' + m.figureCount + ' hình') : ''
   ].filter(Boolean).join(' · ');
 
-  var needDigestBtn = !arts.digestFileId && arts.masterFileId;
-  var canUpgradeV2 = !!arts.digestFileId && !!arts.masterFileId && (parseInt(arts.digestVer, 10) || 1) < 2;
-
-  return '<div class="bk-b3-strip">' +
-    '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px;">' +
-      '<span style="font-size:12px;font-weight:900;color:#c2410c;">📚 BỘ THÀNH PHẨM SÁCH TIẾNG VIỆT (KHÔNG DỊCH)</span>' +
-      (stats ? '<span style="font-size:11px;font-weight:800;color:var(--muted);">' + escapeHtml(stats) + '</span>' : '') +
+  var body = '<div style="display:flex;flex-direction:column;gap:8px;">' +
+    (stats ? '<div style="font-size:12px;font-weight:800;color:var(--muted);padding:6px 9px;border-radius:8px;background:var(--surface-alt,#f1f5f9);">' + escapeHtml(stats) + '</div>' : '') +
+    '<div class="grid-2">' +
+      (arts.digestWordFileId ? '<button class="btn btn-purple" style="font-weight:900;" data-act="bkdCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Word Bóc Sâu</button>' : '') +
+      '<button class="btn btn-green" style="font-weight:900;" data-act="bkrCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Toàn Văn Word</button>' +
+      (curChIdx ? '<button class="btn" data-act="bkrCopyChWord" data-id="' + escapeHtml(rec.id) + '" data-ch="' + curChIdx + '">📄 Copy Riêng Ch.' + curChIdx + '</button>' : '') +
+      '<button class="btn" data-act="bkrDownloadNlm" data-id="' + escapeHtml(rec.id) + '">🧠 Tải Gói NotebookLM</button>' +
+      (arts.htmlUrl ? '<a class="btn btn-primary" href="' + escapeHtml(arts.htmlUrl) + '" target="_blank" rel="noopener">📱 Mở HTML Reader</a>' : '') +
+      (arts.cleanPdfUrl ? '<a class="btn" style="background:#059669;color:#fff;border-color:#047857;" href="' + escapeHtml(arts.cleanPdfUrl) + '" target="_blank" rel="noopener">✨ PDF Sạch 5TB</a>' : '') +
+      (arts.vaultFolderUrl ? '<a class="btn" href="' + escapeHtml(arts.vaultFolderUrl) + '" target="_blank" rel="noopener">📁 Mở Kho Sách 5TB</a>' : '') +
+      '<button class="btn" style="border-style:dashed;border-color:#7c3aed;color:#6d28d9;" data-act="bkrTranslateModule" data-id="' + escapeHtml(rec.id) + '">🌐 Dịch Sách (Riêng)</button>' +
     '</div>' +
-    '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
-      (needDigestBtn ? '<button class="btn btn-sm btn-purple" style="font-weight:900;" data-act="bkdRunBackfill" data-id="' + escapeHtml(rec.id) + '">🔬 Chạy Bóc Sâu v8.7 (0 OCR Lại)</button>' : '') +
-      (canUpgradeV2 ? '<button class="btn btn-sm btn-amber" style="font-weight:900;" data-act="bkdRunReDigest" data-id="' + escapeHtml(rec.id) + '" title="Chạy lại Bóc Sâu theo chuẩn mới v8.7: đủ 100% ý + trích dẫn đúng ngữ cảnh + Thẻ Tổng Quan Chương">🔄 Tái Bóc Sâu Chuẩn v8.7</button>' : '') +
-      (arts.digestWordFileId ? '<button class="btn btn-sm btn-purple" style="font-weight:900;" data-act="bkdCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Word Bóc Sâu</button>' : '') +
-      '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="bkrCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Toàn Văn Word</button>' +
-      '<button class="btn btn-sm" data-act="bkrDownloadNlm" data-id="' + escapeHtml(rec.id) + '">🧠 NotebookLM</button>' +
-      (arts.htmlUrl ? '<a class="btn btn-sm btn-primary" href="' + escapeHtml(arts.htmlUrl) + '" target="_blank" rel="noopener">📱 HTML Reader</a>' : '') +
-      (arts.cleanPdfUrl ? '<a class="btn btn-sm" style="background:#059669;color:#fff;border-color:#047857;" href="' + escapeHtml(arts.cleanPdfUrl) + '" target="_blank" rel="noopener">✨ PDF Sạch 5TB</a>' : '') +
-      (arts.vaultFolderUrl ? '<a class="btn btn-sm" href="' + escapeHtml(arts.vaultFolderUrl) + '" target="_blank" rel="noopener">📁 Kho 5TB</a>' : '') +
-      '<button class="btn btn-sm" style="border-style:dashed;border-color:#7c3aed;color:#6d28d9;font-weight:800;" data-act="bkrTranslateModule" data-id="' + escapeHtml(rec.id) + '">🌐 Dịch (Riêng)</button>' +
-    '</div></div>';
+    (needDigest ? '<button class="btn btn-purple" style="width:100%;font-weight:900;padding:10px;" data-act="bkdRunBackfill" data-id="' + escapeHtml(rec.id) + '">🔬 Chạy Bóc Sâu Chuẩn v8.7 (0 OCR Lại)</button>' : '') +
+    (canUpgV2 ? '<button class="btn btn-amber" style="width:100%;font-weight:900;padding:10px;" data-act="bkdRunReDigest" data-id="' + escapeHtml(rec.id) + '">🔄 Tái Bóc Sâu Chuẩn Mới v8.7 (Đủ 100% Ý + Tổng Quan Chương)</button>' : '') +
+  '</div>';
+  VamUI.openModal('⬇️ KHO TỆP & XUẤT SÁCH (5 TB)', body, '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
 }
 
 function renderBookReaderTabHtml_(rec) {
   if (!rec) return '';
-  var strip = renderBookActionStrip_(rec), arts = (rec.meta && rec.meta.bookArtifacts) || {};
-  if (!arts.masterFileId) return strip + '<div class="card" style="padding:16px;text-align:center;color:var(--muted);">Sách này chưa có tệp <code>BOOK_MASTER.json</code> trên Drive 5TB.</div>';
+  var arts = (rec.meta && rec.meta.bookArtifacts) || {};
+  if (!arts.masterFileId) return renderBookActionStrip_(rec) + '<div class="card" style="padding:16px;text-align:center;color:var(--muted);">Sách này chưa có tệp <code>BOOK_MASTER.json</code> trên Drive 5TB.</div>';
   var entry = _bkRead.cache[rec.id];
   if (!entry) {
     setTimeout(function () { ensureBookMasterLoaded_(rec); }, 20);
-    return strip + '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#1d4ed8;">⏳ Đang nạp toàn văn chia chương từ Kho Drive 5 TB...</div>';
+    return '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#1d4ed8;">⏳ Đang nạp toàn văn chia chương từ Kho Drive 5 TB...</div>';
   }
-  if (entry.loading) return strip + '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#1d4ed8;">⏳ Đang tải chương sách từ Drive 5 TB...</div>';
-  if (entry.err || !entry.master) return strip + '<div class="card" style="padding:16px;text-align:center;"><div style="color:#b91c1c;font-weight:800;margin-bottom:8px;">⚠️ ' + escapeHtml(entry.err || 'Lỗi nạp sách') + '</div><button class="btn btn-sm btn-primary" data-act="bkrReloadMaster" data-id="' + escapeHtml(rec.id) + '">🔄 Thử Tải Lại</button></div>';
+  if (entry.loading) return '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#1d4ed8;">⏳ Đang tải chương sách từ Drive 5 TB...</div>';
+  if (entry.err || !entry.master) return '<div class="card" style="padding:16px;text-align:center;"><div style="color:#b91c1c;font-weight:800;margin-bottom:8px;">⚠️ ' + escapeHtml(entry.err || 'Lỗi nạp sách') + '</div><button class="btn btn-sm btn-primary" data-act="bkrReloadMaster" data-id="' + escapeHtml(rec.id) + '">🔄 Thử Tải Lại</button></div>';
 
   var master = entry.master, chs = Array.isArray(master.chapters) ? master.chapters : [];
-  if (!chs.length) return strip + '<div class="card">Không có dữ liệu chương trong BOOK_MASTER.json.</div>';
+  if (!chs.length) return '<div class="card">Không có dữ liệu chương trong BOOK_MASTER.json.</div>';
   var pos = getBookReadPos_(rec.id), curIdx = Math.max(1, Math.min(chs.length, parseInt(pos.ch, 10) || 1)), chObj = chs[curIdx - 1] || chs[0];
-  var pctBook = Math.round(curIdx * 100 / Math.max(1, chs.length));
+  var pctBook = Math.round(curIdx * 100 / Math.max(1, chs.length)), fsPx = getBookFontSize_();
 
-  var chOpts = chs.map(function (c, i) {
-    var num = i + 1;
-    return '<option value="' + num + '"' + (num === curIdx ? ' selected' : '') + '>Ch.' + num + ': ' + escapeHtml(String(c.title || '').substring(0, 50)) + ' (Tr.' + c.startPage + '–' + c.endPage + ')</option>';
-  }).join('');
+  var topBar = '<div class="bkp-topbar">' +
+    '<div class="bkp-topbar-g">' +
+      '<button class="btn btn-sm bkp-pc-only" data-act="bkrToggleToc">' + (_bkRead.tocHidden ? '📑 Hiện Mục Lục' : '◀ Ẩn Mục Lục') + '</button>' +
+      '<button class="btn btn-sm bkp-mob-only" ' + (curIdx <= 1 ? 'disabled' : '') + ' data-act="bkrStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="-1">◀</button>' +
+      '<button class="btn btn-sm btn-primary bkp-mob-only" style="font-weight:900;" data-act="bkrOpenMobToc" data-id="' + escapeHtml(rec.id) + '">📑 Ch.' + curIdx + '/' + chs.length + ' ▾</button>' +
+      '<button class="btn btn-sm bkp-mob-only" ' + (curIdx >= chs.length ? 'disabled' : '') + ' data-act="bkrStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="1">▶</button>' +
+      '<span class="bkp-pc-only" style="font-size:13.5px;font-weight:900;color:#c2410c;">📖 Chương ' + curIdx + '/' + chs.length + ' · Tr.' + chObj.startPage + '–' + chObj.endPage + '</span>' +
+    '</div>' +
+    '<div class="bkp-topbar-g">' +
+      '<button class="btn btn-sm" data-act="bkrFontSize" data-delta="-1">A-</button>' +
+      '<span style="font-size:12px;font-weight:900;min-width:36px;text-align:center;">' + fsPx + '</span>' +
+      '<button class="btn btn-sm" data-act="bkrFontSize" data-delta="1">A+</button>' +
+      '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="bkrCopyChWord" data-id="' + escapeHtml(rec.id) + '" data-ch="' + curIdx + '">📋 Copy Ch.' + curIdx + '</button>' +
+      '<button class="btn btn-sm btn-primary" style="font-weight:900;" data-act="bkrOpenExportMenu" data-id="' + escapeHtml(rec.id) + '" data-ch="' + curIdx + '">⬇️ Kho &amp; Xuất ▾</button>' +
+    '</div></div>';
 
   var tocRail = '<aside class="bkp-toc-rail">' +
-    '<div class="bkp-toc-hd">📑 MỤC LỤC SÁCH (' + chs.length + ' CHƯƠNG)</div>' +
+    '<div class="bkp-toc-hd"><span>📑 MỤC LỤC (' + chs.length + ' CHƯƠNG)</span><span>' + pctBook + '%</span></div>' +
     chs.map(function (c, i) {
       var num = i + 1;
       return '<button class="bkp-toc-ch ' + (num === curIdx ? 'active' : '') + '" data-act="bkrJumpCh" data-id="' + escapeHtml(rec.id) + '" data-ch="' + num + '">' +
-        '<span>' + num + '. ' + escapeHtml(String(c.title || '').substring(0, 44)) + '</span>' +
-        '<small style="opacity:.7;flex-shrink:0;">Tr.' + c.startPage + '</small></button>';
+        '<span>' + num + '. ' + escapeHtml(String(c.title || '')) + '</span>' +
+        '<small style="opacity:.7;flex-shrink:0;font-size:11.5px;">Tr.' + c.startPage + '</small></button>';
     }).join('') + '</aside>';
-
-  var navBar = '<div class="bk-reader-bar">' +
-    '<div style="display:flex;gap:5px;align-items:center;flex:1;min-width:200px;">' +
-      '<button class="btn btn-sm" ' + (curIdx <= 1 ? 'disabled' : '') + ' data-act="bkrStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="-1">◀</button>' +
-      '<select class="sel" style="flex:1;font-size:12px;font-weight:800;" data-chg="bkrPickCh" data-id="' + escapeHtml(rec.id) + '">' + chOpts + '</select>' +
-      '<button class="btn btn-sm" ' + (curIdx >= chs.length ? 'disabled' : '') + ' data-act="bkrStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="1">▶</button>' +
-    '</div>' +
-    '<div style="display:flex;gap:4px;align-items:center;">' +
-      '<button class="btn btn-sm" data-act="bkrFontSize" data-delta="-1">A-</button>' +
-      '<span style="font-size:11px;font-weight:900;min-width:34px;text-align:center;">' + _bkRead.fs + 'px</span>' +
-      '<button class="btn btn-sm" data-act="bkrFontSize" data-delta="1">A+</button>' +
-      '<button class="btn btn-sm btn-green" data-act="bkrCopyChWord" data-id="' + escapeHtml(rec.id) + '" data-ch="' + curIdx + '">📋 Copy Ch.' + curIdx + '</button>' +
-    '</div></div>';
 
   var bodyHtml = (typeof renderCleanBookHtml_ === 'function')
     ? renderCleanBookHtml_(chObj.markdown || '', master.figUrlMap || {}, { reflow: true, tintQuotes: false })
     : ('<pre style="white-space:pre-wrap;">' + escapeHtml(chObj.markdown || '') + '</pre>');
 
-  var footNav = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;padding-top:10px;border-top:1px dashed var(--border);">' +
+  var footNav = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:18px;padding-top:12px;border-top:1px dashed var(--border);">' +
     '<button class="btn" ' + (curIdx <= 1 ? 'disabled' : '') + ' data-act="bkrStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="-1">← Chương Trước</button>' +
-    '<span style="font-size:12px;font-weight:800;color:var(--muted);">Chương ' + curIdx + ' / ' + chs.length + ' (' + pctBook + '%)</span>' +
+    '<span style="font-size:12.5px;font-weight:800;color:var(--muted);">Chương ' + curIdx + ' / ' + chs.length + ' (' + pctBook + '%)</span>' +
     '<button class="btn btn-primary" ' + (curIdx >= chs.length ? 'disabled' : '') + ' data-act="bkrStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="1">Chương Sau →</button></div>';
 
-  return '<div class="bkp-workspace">' + strip +
+  return '<div class="bkp-workspace">' + topBar +
     '<div class="bkp-prog-line"><div class="bkp-prog-line-fill" style="width:' + pctBook + '%;"></div></div>' +
-    '<div class="bkp-layout">' + tocRail +
-      '<div class="bkp-main">' + navBar +
-        '<article class="bkp-sheet" style="--read-fs:' + _bkRead.fs + 'px;">' +
-          '<h2 style="margin:0 0 4px;color:#c2410c;font-size:1.28em;line-height:1.3;">Chương ' + curIdx + ': ' + escapeHtml(chObj.title || '') + '</h2>' +
-          '<div style="font-size:11.5px;color:var(--muted);margin-bottom:12px;font-weight:700;">📄 Trang ' + chObj.startPage + '–' + chObj.endPage + ' · ~' + Number(chObj.wordCount || 0).toLocaleString('vi-VN') + ' từ · Nhấn vào hình để phóng to</div>' +
-          bodyHtml + footNav +
-        '</article></div></div></div>';
+    '<div class="bkp-layout ' + (_bkRead.tocHidden ? 'is-toc-hidden' : '') + '">' + tocRail +
+      '<div class="bkp-main"><article class="bkp-sheet" style="--read-fs:' + fsPx + 'px;">' +
+        '<h2 style="margin:0 0 4px;color:#c2410c;font-size:1.3em;line-height:1.3;">Chương ' + curIdx + ': ' + escapeHtml(chObj.title || '') + '</h2>' +
+        '<div style="font-size:12px;color:var(--muted);margin-bottom:12px;font-weight:700;">📄 Trang ' + chObj.startPage + '–' + chObj.endPage + ' · ~' + Number(chObj.wordCount || 0).toLocaleString('vi-VN') + ' từ · Nhấn vào hình để phóng to</div>' +
+        bodyHtml + footNav + '</article></div></div></div>';
 }
 
 function cleanChapterForWord_(title, md) {
   var raw = String(md || '').replace(/<!--.*?-->/g, '').replace(/\[\[FIG:[^\]]+\]\]/g, '[Hinh minh hoa goc trong thu muc Drive 5TB]');
   raw = raw.replace(/[➔➜→⇒⟶⟹]/g, '=>').replace(/[✨🔥⚡📌🎯💡🚀✅❌⚠️📖📚🎓👶]/g, '');
   var lines = raw.split(/\r?\n/).map(function (ln) {
-    var s = ln.trim();
-    if (!s) return '';
+    var s = ln.trim(); if (!s) return '';
     if (/^\|?[\s:\-\|]+\|?$/.test(s) && s.indexOf('-') > -1 && s.indexOf('|') > -1) return null;
     if (s.charAt(0) === '|' && s.charAt(s.length - 1) === '|') return s.slice(1, -1).split('|').map(function (c) { return c.replace(/[*`]+/g, '').trim(); }).join(' | ');
     return s.replace(/^>+\s*/, '').replace(/^#{1,6}\s*/, '').replace(/^[\-\*•]\s+/, '- ').replace(/\*\*|__|`/g, '');
@@ -11285,6 +11387,26 @@ function cleanChapterForWord_(title, md) {
 }
 
 async function handleBookReaderClick(act, el) {
+  if (act === 'bkrToggleToc') {
+    _bkRead.tocHidden = !_bkRead.tocHidden;
+    try { localStorage.setItem('vam_bk_toc_hide_v1', _bkRead.tocHidden ? '1' : '0'); } catch (e) {}
+    renderApp(); return true;
+  }
+  if (act === 'bkrOpenExportMenu') {
+    openBookExportMenuModal_(VamState.activeRecord, parseInt(el.getAttribute('data-ch'), 10) || 0);
+    return true;
+  }
+  if (act === 'bkrOpenMobToc') {
+    var rIdM = el.getAttribute('data-id') || '', entM = _bkRead.cache[rIdM], chsM = (entM && entM.master && entM.master.chapters) || [];
+    var curM = parseInt(getBookReadPos_(rIdM).ch, 10) || 1;
+    var bodyM = chsM.map(function (c, i) {
+      var num = i + 1;
+      return '<button class="bkp-mob-toc-btn ' + (num === curM ? 'active' : '') + '" data-act="bkrJumpCh" data-id="' + escapeHtml(rIdM) + '" data-ch="' + num + '">' +
+        '<span>' + num + '. ' + escapeHtml(c.title || '') + '</span><small style="opacity:.75;flex-shrink:0;">Tr.' + c.startPage + '</small></button>';
+    }).join('');
+    VamUI.openModal('📑 CHỌN CHƯƠNG SÁCH (' + chsM.length + ')', bodyM, '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+    return true;
+  }
   if (act === 'bkrOpenLightbox') {
     if (typeof openBookLightboxModal_ === 'function') openBookLightboxModal_(el.getAttribute('data-src'), el.getAttribute('data-cap'));
     return true;
@@ -11296,7 +11418,7 @@ async function handleBookReaderClick(act, el) {
   }
   if (act === 'bkrJumpCh') {
     var idJ = el.getAttribute('data-id') || '', chJ = parseInt(el.getAttribute('data-ch'), 10) || 1;
-    saveBookReadPos_(idJ, chJ, 0); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
+    VamUI.closeModal(); saveBookReadPos_(idJ, chJ, 0); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
   }
   if (act === 'bkrReloadMaster') {
     var rId = el.getAttribute('data-id') || ''; delete _bkRead.cache[rId];
@@ -11304,15 +11426,13 @@ async function handleBookReaderClick(act, el) {
     return true;
   }
   if (act === 'bkrFontSize') {
-    var df = parseInt(el.getAttribute('data-delta'), 10) || 0;
-    _bkRead.fs = Math.max(13, Math.min(24, _bkRead.fs + df));
-    try { localStorage.setItem('vam_bk_fs_v1', String(_bkRead.fs)); } catch (e) {}
-    renderApp(); return true;
+    var df = parseFloat(el.getAttribute('data-delta')) || 0;
+    stepBookFontSize_(df); renderApp(); return true;
   }
   if (act === 'bkrStepCh') {
     var idS = el.getAttribute('data-id') || '', dCh = parseInt(el.getAttribute('data-delta'), 10) || 0;
-    var curP = getBookReadPos_(idS), nxt = Math.max(1, (parseInt(curP.ch, 10) || 1) + dCh);
-    saveBookReadPos_(idS, nxt, 0); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
+    saveBookReadPos_(idS, Math.max(1, (parseInt(getBookReadPos_(idS).ch, 10) || 1) + dCh), 0);
+    renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
   }
   if (act === 'bkrCopyChWord') {
     var idC = el.getAttribute('data-id') || '', chN = parseInt(el.getAttribute('data-ch'), 10) || 1;
@@ -11346,14 +11466,7 @@ async function handleBookReaderClick(act, el) {
   }
   if (act === 'bkrTranslateModule') {
     var recT = VamState.activeRecord, artsT = (recT && recT.meta && recT.meta.bookArtifacts) || {};
-    VamUI.openModal(
-      '🌐 MODULE DỊCH SÁCH (CHỨC NĂNG RIÊNG BIỆT)',
-      '<div style="font-size:13px;line-height:1.65;">' +
-        '<div class="badge b-ok" style="margin-bottom:8px;">✅ BOOK_MASTER.json ĐÃ SẴN SÀNG (' + (artsT.translateReady ? 'translateReady = TRUE' : 'Chuẩn hóa xong') + ')</div>' +
-        '<p>Luồng chính chỉ phục vụ <b>Sách Tiếng Việt (KHÔNG DỊCH)</b>. Sau này khi bạn cần dịch sách ngoại văn, Module <b>PDF_BOOK_TRANSLATE</b> sẽ cắm thẳng vào <code>BOOK_MASTER.json</code> đã lưu sẵn trên Drive 5TB mà không cần OCR lại.</p>' +
-      '</div>',
-      '<button class="btn btn-primary" data-act="closeModal">Đã hiểu</button>'
-    );
+    VamUI.openModal('🌐 MODULE DỊCH SÁCH (RIÊNG BIỆT)', '<div style="font-size:13.5px;line-height:1.65;"><div class="badge b-ok" style="margin-bottom:8px;">✅ BOOK_MASTER.json SẴN SÀNG (' + (artsT.translateReady ? 'TRUE' : 'OK') + ')</div><p>Luồng chính chỉ phục vụ <b>Sách Tiếng Việt (KHÔNG DỊCH)</b>. Sau này Module <b>PDF_BOOK_TRANSLATE</b> sẽ cắm thẳng vào <code>BOOK_MASTER.json</code> trên Drive 5TB không cần OCR lại.</p></div>', '<button class="btn btn-primary" data-act="closeModal">Đã hiểu</button>');
     return true;
   }
   return false;
@@ -11361,10 +11474,7 @@ async function handleBookReaderClick(act, el) {
 
 function handleBookReaderChange(target) {
   var k = target && target.getAttribute('data-chg');
-  if (k === 'bkrPickCh') {
-    var idP = target.getAttribute('data-id') || '', chN = parseInt(target.value, 10) || 1;
-    saveBookReadPos_(idP, chN, 0); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
-  }
+  if (k === 'bkrPickCh') { saveBookReadPos_(target.getAttribute('data-id') || '', parseInt(target.value, 10) || 1, 0); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
   return false;
 }
 
@@ -11381,12 +11491,11 @@ if (typeof window !== 'undefined' && !window._vamBkScrollHooked) {
 
 
 // =========================================================================
-// FILE: vam_book_digest.js | VAM CLOUD PRO v8.7.0 (EDITORIAL DEEP DIGEST)
-// MO TA: Tab Doc Ban Boc Sau Xuyen Sach Chuan Sach Xuat Ban (PC 2 Cot + Mobile):
-//        - Dung renderCleanBookHtml_ (0% ro CSS, 0% highlight vang choe, sach dep)
-//        - Cot trai PC: Muc luc Chuong + danh sach Me [Tr.10-12] bam nhay 0ms
-//        - The Tong Quan Dau Chuong (Chapter Synthesis Card) + 3 Che do loc 0ms
-//        - Ho tro Tai Boc Sau Chuan Moi v8.7 (khong OCR lai)
+// FILE: vam_book_digest.js | VAM CLOUD PRO v8.8.0 (FULL-SPACE DEEP DIGEST)
+// MO TA: Tab Doc Ban Boc Sau Xuyen Sach Full-Width PC & Edge-to-Edge Mobile:
+//        - 1 Thanh Cong Cu duy nhat (bo 4 thanh chong cheo & trung nut)
+//        - Muc luc PC 328-356px chu to ro (14.5px Chuong / 13px Me ten that!)
+//        - Luoi 2 cot PC cho Kho Trich Dan "" + Ngan keo Muc Luc Mobile 15.5px
 // =========================================================================
 var _bkDg = {
   cache: {},
@@ -11419,14 +11528,12 @@ async function ensureBookDigestLoaded_(rec) {
     if (r && r.status === 'ok' && r.content) {
       var parsed = JSON.parse(r.content);
       _bkDg.cache[rec.id] = { loading: false, err: '', data: parsed };
-      renderApp();
-      return parsed;
+      renderApp(); return parsed;
     }
     throw new Error((r && r.message) || 'Không tải được BOOK_DEEP_DIGEST.json từ Drive 5TB!');
   } catch (e) {
     _bkDg.cache[rec.id] = { loading: false, err: e.message || String(e), data: null };
-    renderApp();
-    return null;
+    renderApp(); return null;
   }
 }
 
@@ -11454,98 +11561,90 @@ function renderChapterSynthesisCardHtml_(chObj) {
     '<div class="bkp-syn-hd">🧭 TỔNG QUAN CHƯƠNG ' + chObj.chapterIdx + ' — NẮM NHANH TRONG 10 GIÂY</div>' +
     (syn.oneLiner ? '<div class="bkp-syn-lead">' + escapeHtml(syn.oneLiner) + '</div>' : '') +
     (pts ? '<ul class="bkp-syn-ul">' + pts + '</ul>' : '') +
-    (acts ? '<div style="font-size:11.5px;font-weight:900;color:#0f766e;margin-top:6px;">HÀNH ĐỘNG ÁP DỤNG NGAY:</div><ul class="bkp-syn-ul">' + acts + '</ul>' : '') +
-    (tools ? '<div class="bkp-chip-row">' + tools + '</div>' : '') +
-  '</section>';
+    (acts ? '<div style="font-size:12px;font-weight:900;color:#0f766e;margin-top:6px;">HÀNH ĐỘNG ÁP DỤNG NGAY:</div><ul class="bkp-syn-ul">' + acts + '</ul>' : '') +
+    (tools ? '<div class="bkp-chip-row">' + tools + '</div>' : '') + '</section>';
 }
 
 function renderBookDigestTabHtml_(rec) {
   if (!rec) return '';
-  var strip = (typeof renderBookActionStrip_ === 'function') ? renderBookActionStrip_(rec) : '';
   var arts = (rec.meta && rec.meta.bookArtifacts) || {};
   if (!arts.digestFileId) {
-    return strip + '<div class="card" style="padding:18px;text-align:center;border:2px dashed #7c3aed;background:rgba(124,58,237,0.04);">' +
+    return (typeof renderBookActionStrip_ === 'function' ? renderBookActionStrip_(rec) : '') +
+      '<div class="card" style="padding:18px;text-align:center;border:2px dashed #7c3aed;background:rgba(124,58,237,0.04);">' +
       '<div style="font-size:15px;font-weight:900;color:#6d28d9;margin-bottom:6px;">🔬 Cuốn sách này chưa có Bản Bóc Sâu Chuẩn v8.7</div>' +
-      '<div style="font-size:12.5px;color:var(--muted);max-width:560px;margin:0 auto 12px;">Bấm nút dưới để Cloud Worker đọc thẳng <code>BOOK_MASTER.json</code> đã có trên 5 TB (<b>0 OCR lại</b>), tạo bản tinh chất đọc thay sách 100% + trích dẫn nguyên văn đặt đúng ngữ cảnh + Thẻ Tổng Quan Chương!</div>' +
-      (arts.masterFileId
-        ? '<button class="btn btn-purple" style="font-weight:900;padding:10px 18px;" data-act="bkdRunBackfill" data-id="' + escapeHtml(rec.id) + '">🔬 Chạy Bóc Sâu Chuẩn v8.7 Ngay (0 OCR Lại)</button>'
-        : '<div class="badge b-warn">⚠️ Thiếu BOOK_MASTER.json trên Drive 5TB</div>') +
-    '</div>';
+      '<div style="font-size:13px;color:var(--muted);max-width:600px;margin:0 auto 12px;">Bấm nút dưới để Cloud Worker đọc thẳng <code>BOOK_MASTER.json</code> đã có trên 5 TB (<b>0 OCR lại</b>), tạo bản tinh chất đọc thay sách 100% + trích dẫn nguyên văn đặt đúng ngữ cảnh + Thẻ Tổng Quan Chương!</div>' +
+      (arts.masterFileId ? '<button class="btn btn-purple" style="font-weight:900;padding:10px 18px;" data-act="bkdRunBackfill" data-id="' + escapeHtml(rec.id) + '">🔬 Chạy Bóc Sâu Chuẩn v8.7 Ngay (0 OCR Lại)</button>' : '<div class="badge b-warn">⚠️ Thiếu BOOK_MASTER.json</div>') + '</div>';
   }
 
   var ent = _bkDg.cache[rec.id];
   if (!ent) {
     setTimeout(function () { ensureBookDigestLoaded_(rec); }, 20);
-    return strip + '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#6d28d9;">⏳ Đang nạp Bản Bóc Sâu từ Kho Drive 5 TB...</div>';
+    return '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#6d28d9;">⏳ Đang nạp Bản Bóc Sâu từ Kho Drive 5 TB...</div>';
   }
-  if (ent.loading) return strip + '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#6d28d9;">⏳ Đang tải Bản Bóc Sâu từ Drive 5 TB...</div>';
-  if (ent.err || !ent.data) return strip + '<div class="card" style="padding:16px;text-align:center;"><div style="color:#b91c1c;font-weight:800;margin-bottom:8px;">⚠️ ' + escapeHtml(ent.err || 'Lỗi nạp Bản Bóc Sâu') + '</div><button class="btn btn-sm btn-primary" data-act="bkdReload" data-id="' + escapeHtml(rec.id) + '">🔄 Thử Tải Lại</button></div>';
+  if (ent.loading) return '<div class="card" style="padding:20px;text-align:center;font-weight:800;color:#6d28d9;">⏳ Đang tải Bản Bóc Sâu từ Drive 5 TB...</div>';
+  if (ent.err || !ent.data) return '<div class="card" style="padding:16px;text-align:center;"><div style="color:#b91c1c;font-weight:800;margin-bottom:8px;">⚠️ ' + escapeHtml(ent.err || 'Lỗi nạp Bản Bóc Sâu') + '</div><button class="btn btn-sm btn-primary" data-act="bkdReload" data-id="' + escapeHtml(rec.id) + '">🔄 Thử Tải Lại</button></div>';
 
   var d = ent.data, st = d.stats || {}, chs = Array.isArray(d.chapters) ? d.chapters : [];
   var allQ = (Array.isArray(d.allQuotes) ? d.allQuotes : []).filter(function (q) { return q && q.quote && !isBoilerplateQuoteUi_(q.quote); });
-  var fsPx = (typeof _bkRead !== 'undefined' && _bkRead.fs) ? _bkRead.fs : 16;
+  var fsPx = (typeof getBookFontSize_ === 'function') ? getBookFontSize_() : 17.5;
+  var curIdx = chs.length ? Math.max(1, Math.min(chs.length, parseInt(_bkDg.chMap[rec.id], 10) || 1)) : 1;
+  var chObj = chs[curIdx - 1] || chs[0], pctCh = chs.length ? Math.round(curIdx * 100 / chs.length) : 100;
+  var tocHidden = (typeof _bkRead !== 'undefined' && _bkRead.tocHidden);
 
-  var modeBar = '<div class="bk-dg-bar">' +
-    '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
-      '<button class="btn btn-sm ' + (_bkDg.view === 'full' ? 'btn-purple' : '') + '" data-act="bkdView" data-val="full">📖 Đọc Tinh Chất (' + (st.totalWindows || 0) + ' mẻ)</button>' +
-      '<button class="btn btn-sm ' + (_bkDg.view === 'quotes' ? 'btn-amber' : '') + '" data-act="bkdView" data-val="quotes">💬 Kho Trích Dẫn "" (' + allQ.length + ')</button>' +
-      '<button class="btn btn-sm ' + (_bkDg.view === 'ideas' ? 'btn-green' : '') + '" data-act="bkdView" data-val="ideas">🛠️ Ý Tưởng &amp; Ví Dụ</button>' +
+  // SINGLE UNIFIED STICKY TOP BAR (ZERO duplicate Copy Word / A- A+ buttons!)
+  var topBar = '<div class="bkp-topbar">' +
+    '<div class="bkp-topbar-g">' +
+      (_bkDg.view !== 'quotes' ? '<button class="btn btn-sm bkp-pc-only" data-act="bkrToggleToc">' + (tocHidden ? '📑 Hiện Mục Lục' : '◀ Ẩn Mục Lục') + '</button>' : '') +
+      (_bkDg.view !== 'quotes' && chs.length ? (
+        '<button class="btn btn-sm bkp-mob-only" ' + (curIdx <= 1 ? 'disabled' : '') + ' data-act="bkdStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="-1">◀</button>' +
+        '<button class="btn btn-sm btn-purple bkp-mob-only" style="font-weight:900;" data-act="bkdOpenMobToc" data-id="' + escapeHtml(rec.id) + '">📑 Ch.' + curIdx + '/' + chs.length + ' ▾</button>' +
+        '<button class="btn btn-sm bkp-mob-only" ' + (curIdx >= chs.length ? 'disabled' : '') + ' data-act="bkdStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="1">▶</button>'
+      ) : '') +
+      '<button class="btn btn-sm ' + (_bkDg.view === 'full' ? 'btn-purple' : '') + '" data-act="bkdView" data-val="full">📖 Tinh Chất (' + (st.totalWindows || 0) + ')</button>' +
+      '<button class="btn btn-sm ' + (_bkDg.view === 'quotes' ? 'btn-amber' : '') + '" data-act="bkdView" data-val="quotes">💬 Trích Dẫn "" (' + allQ.length + ')</button>' +
+      '<button class="btn btn-sm ' + (_bkDg.view === 'ideas' ? 'btn-green' : '') + '" data-act="bkdView" data-val="ideas">🛠️ Ý Tưởng</button>' +
     '</div>' +
-    '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
-      (arts.digestWordFileId ? '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="bkdCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Word Bóc Sâu</button>' : '') +
+    '<div class="bkp-topbar-g">' +
       '<button class="btn btn-sm" data-act="bkrFontSize" data-delta="-1">A-</button>' +
-      '<span style="font-size:11px;font-weight:900;min-width:30px;text-align:center;">' + fsPx + '</span>' +
+      '<span style="font-size:12px;font-weight:900;min-width:36px;text-align:center;">' + fsPx + '</span>' +
       '<button class="btn btn-sm" data-act="bkrFontSize" data-delta="1">A+</button>' +
+      (arts.digestWordFileId ? '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="bkdCopyWord" data-id="' + escapeHtml(rec.id) + '">📋 Copy Word</button>' : '') +
+      '<button class="btn btn-sm btn-primary" style="font-weight:900;" data-act="bkrOpenExportMenu" data-id="' + escapeHtml(rec.id) + '">⬇️ Kho &amp; Xuất ▾</button>' +
     '</div></div>';
 
-  // VIEW 2: VERBATIM QUOTES VAULT
+  // VIEW 2: FULL-WIDTH 2-COLUMN VERBATIM QUOTES VAULT
   if (_bkDg.view === 'quotes') {
     var qKey = stripVN(_bkDg.qSearch || '').trim();
     var visQ = allQ.filter(function (q) { return !qKey || stripVN(q.quote + ' ' + (q.chapterTitle || '') + ' ' + (q.page || '')).indexOf(qKey) > -1; });
-    var qTools = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin:0 auto 10px;max-width:780px;">' +
-      '<input class="inp" style="flex:1;min-width:180px;" data-in="bkdQuoteSearch" value="' + escapeHtml(_bkDg.qSearch) + '" placeholder="Tìm nhanh trong ' + allQ.length + ' trích dẫn nguyên văn đã xác thực...">' +
-      '<button class="btn btn-sm btn-green" data-act="bkdCopyAllQuotes" data-id="' + escapeHtml(rec.id) + '">📋 Copy ' + visQ.length + ' Trích Dẫn</button></div>';
-    var qCards = visQ.slice(0, 200).map(function (q, idx) {
-      return '<div class="bk-q-card" style="max-width:780px;margin:0 auto 8px;">' +
-        '<div style="font-size:' + fsPx + 'px;line-height:1.58;font-style:italic;font-weight:600;">&ldquo;' + escapeHtml(q.quote) + '&rdquo;</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:11px;color:var(--muted);">' +
-          '<span>✅ Nguyên văn xác thực · <b>' + escapeHtml(q.page || '') + '</b> · Ch.' + q.chapterIdx + ': ' + escapeHtml(String(q.chapterTitle || '').substring(0, 48)) + '</span>' +
-          '<button class="btn btn-sm" style="min-height:22px;padding:1px 7px;font-size:10.5px;" data-act="bkdCopyOneQuote" data-id="' + escapeHtml(rec.id) + '" data-idx="' + idx + '">📋 Copy</button>' +
+    var qTools = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;width:100%;">' +
+      '<input class="inp" style="flex:1;min-width:200px;font-size:14px;" data-in="bkdQuoteSearch" value="' + escapeHtml(_bkDg.qSearch) + '" placeholder="Tìm nhanh trong ' + allQ.length + ' trích dẫn nguyên văn đã xác thực...">' +
+      '<button class="btn btn-sm btn-green" style="font-weight:900;" data-act="bkdCopyAllQuotes" data-id="' + escapeHtml(rec.id) + '">📋 Copy ' + visQ.length + ' Trích Dẫn</button></div>';
+    var qCards = visQ.slice(0, 220).map(function (q, idx) {
+      return '<div class="bk-q-card" style="margin:0;">' +
+        '<div style="font-size:' + fsPx + 'px;line-height:1.6;font-style:italic;font-weight:600;">&ldquo;' + escapeHtml(q.quote) + '&rdquo;</div>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--muted);">' +
+          '<span>✅ <b>' + escapeHtml(q.page || '') + '</b> · Ch.' + q.chapterIdx + ': ' + escapeHtml(String(q.chapterTitle || '').substring(0, 48)) + '</span>' +
+          '<button class="btn btn-sm" style="min-height:24px;padding:1px 8px;font-size:11px;" data-act="bkdCopyOneQuote" data-id="' + escapeHtml(rec.id) + '" data-idx="' + idx + '">📋 Copy</button>' +
         '</div></div>';
     }).join('') || '<div class="card" style="text-align:center;color:var(--muted);padding:18px;">Không có trích dẫn khớp từ khóa.</div>';
-    return '<div class="bkp-workspace">' + strip + modeBar + qTools + qCards + '</div>';
+    return '<div class="bkp-workspace">' + topBar + qTools + '<div class="bkp-quotes-grid">' + qCards + '</div></div>';
   }
 
-  // VIEW 1 & 3: 2-COLUMN PC TOC + CLEAN EDITORIAL CHAPTER READER
-  if (!chs.length) return '<div class="bkp-workspace">' + strip + modeBar + '<div class="card">Chưa có dữ liệu mẻ bóc sâu.</div></div>';
-  var curIdx = Math.max(1, Math.min(chs.length, parseInt(_bkDg.chMap[rec.id], 10) || 1));
-  var chObj = chs[curIdx - 1] || chs[0], pctCh = Math.round(curIdx * 100 / Math.max(1, chs.length));
+  // VIEW 1 & 3: FULL-SPACE 2-COLUMN PC TOC + FULL-WIDTH READING SHEET (0 wasted side space!)
+  if (!chs.length) return '<div class="bkp-workspace">' + topBar + '<div class="card">Chưa có dữ liệu mẻ bóc sâu.</div></div>';
 
   var tocRail = '<aside class="bkp-toc-rail">' +
-    '<div class="bkp-toc-hd">🔬 MỤC LỤC BÓC SÂU (' + chs.length + ' CHƯƠNG)</div>' +
+    '<div class="bkp-toc-hd"><span>🔬 MỤC LỤC (' + chs.length + ' CHƯƠNG)</span><span>' + pctCh + '%</span></div>' +
     chs.map(function (c, i) {
       var num = i + 1, isAct = (num === curIdx), ws = c.windows || [];
       var subWins = isAct ? ('<div class="bkp-toc-wins">' + ws.map(function (w, wi) {
-        var wt = w.title || ('Trang ' + w.startPage + '–' + w.endPage);
-        return '<button class="bkp-toc-wbtn" data-act="bkdJumpWin" data-wid="bkwin_' + wi + '" title="' + escapeHtml(wt) + '">Tr.' + w.startPage + '–' + w.endPage + ' · ' + escapeHtml(wt.substring(0, 26)) + '</button>';
+        var realT = (typeof extractWindowRealTitle_ === 'function') ? extractWindowRealTitle_(w) : (w.title || ('Trang ' + w.startPage + '–' + w.endPage));
+        return '<button class="bkp-toc-wbtn" data-act="bkdJumpWin" data-wid="bkwin_' + wi + '" title="' + escapeHtml(realT) + '"><b>Tr.' + w.startPage + '–' + w.endPage + ':</b> ' + escapeHtml(realT) + '</button>';
       }).join('') + '</div>') : '';
       return '<button class="bkp-toc-ch is-dg ' + (isAct ? 'active' : '') + '" data-act="bkdJumpCh" data-id="' + escapeHtml(rec.id) + '" data-ch="' + num + '">' +
-        '<span>' + c.chapterIdx + '. ' + escapeHtml(String(c.chapterTitle || '').substring(0, 40)) + '</span>' +
-        '<small style="opacity:.7;flex-shrink:0;">' + ws.length + 'm</small></button>' + subWins;
+        '<span>' + c.chapterIdx + '. ' + escapeHtml(String(c.chapterTitle || '')) + '</span>' +
+        '<small style="opacity:.72;flex-shrink:0;font-size:11.5px;">' + ws.length + 'm</small></button>' + subWins;
     }).join('') + '</aside>';
-
-  var chOpts = chs.map(function (c, i) {
-    var num = i + 1;
-    return '<option value="' + num + '"' + (num === curIdx ? ' selected' : '') + '>Ch.' + c.chapterIdx + ': ' + escapeHtml(String(c.chapterTitle || '').substring(0, 48)) + ' (' + (c.windows || []).length + ' mẻ)</option>';
-  }).join('');
-
-  var chBar = '<div class="bk-reader-bar" style="border-color:#7c3aed;max-width:780px;margin:0 auto 10px;">' +
-    '<div style="display:flex;gap:5px;align-items:center;flex:1;min-width:200px;">' +
-      '<button class="btn btn-sm" ' + (curIdx <= 1 ? 'disabled' : '') + ' data-act="bkdStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="-1">◀</button>' +
-      '<select class="sel" style="flex:1;font-size:12px;font-weight:800;" data-chg="bkdPickCh" data-id="' + escapeHtml(rec.id) + '">' + chOpts + '</select>' +
-      '<button class="btn btn-sm" ' + (curIdx >= chs.length ? 'disabled' : '') + ' data-act="bkdStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="1">▶</button>' +
-    '</div>' +
-    '<span class="badge b-purp">🔬 ' + (chObj.windows || []).length + ' mẻ · ' + pctCh + '%</span></div>';
 
   var synHtml = renderChapterSynthesisCardHtml_(chObj);
   var winCards = (chObj.windows || []).map(function (w, wi) {
@@ -11555,27 +11654,38 @@ function renderBookDigestTabHtml_(rec) {
       : ('<pre style="white-space:pre-wrap;">' + escapeHtml(mdUse) + '</pre>');
     var qCnt = (w.quotes || []).filter(function (q) { return q && !isBoilerplateQuoteUi_(q.quote); }).length;
     return '<article id="bkwin_' + wi + '" class="bkp-sheet" style="--read-fs:' + fsPx + 'px;border-left:4px solid #7c3aed;">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:11px;color:var(--muted);font-weight:700;">' +
-        '<span class="badge b-purp">📄 Trang ' + w.startPage + '–' + w.endPage + '</span>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;color:var(--muted);font-weight:700;">' +
+        '<span class="badge b-purp">📄 Trang ' + w.startPage + '–' + w.endPage + ' · Chương ' + chObj.chapterIdx + '</span>' +
         '<span>' + (qCnt ? ('💬 ' + qCnt + ' trích dẫn gốc · ') : '') + w.digestWords + ' / ' + w.sourceWords + ' từ</span>' +
       '</div>' + rendered + '</article>';
   }).join('');
 
-  var foot = '<div style="max-width:780px;margin:10px auto 0;display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+  var foot = '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">' +
     '<button class="btn" ' + (curIdx <= 1 ? 'disabled' : '') + ' data-act="bkdStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="-1">← Chương Trước</button>' +
-    '<span style="font-size:12px;font-weight:800;color:var(--muted);">Chương ' + curIdx + ' / ' + chs.length + '</span>' +
+    '<span style="font-size:13px;font-weight:800;color:var(--muted);">Chương ' + curIdx + ' / ' + chs.length + ' (' + pctCh + '%)</span>' +
     '<button class="btn btn-purple" ' + (curIdx >= chs.length ? 'disabled' : '') + ' data-act="bkdStepCh" data-id="' + escapeHtml(rec.id) + '" data-delta="1">Chương Sau →</button></div>';
 
-  return '<div class="bkp-workspace">' + strip + modeBar +
+  return '<div class="bkp-workspace">' + topBar +
     '<div class="bkp-prog-line"><div class="bkp-prog-line-fill" style="width:' + pctCh + '%;"></div></div>' +
-    '<div class="bkp-layout">' + tocRail + '<div class="bkp-main">' + chBar + synHtml + winCards + foot + '</div></div></div>';
+    '<div class="bkp-layout ' + (tocHidden ? 'is-toc-hidden' : '') + '">' + tocRail + '<div class="bkp-main">' + synHtml + winCards + foot + '</div></div></div>';
 }
 
 async function handleBookDigestClick(act, el) {
   if (act === 'bkdView') { _bkDg.view = el.getAttribute('data-val') || 'full'; renderApp(); return true; }
+  if (act === 'bkdOpenMobToc') {
+    var idM = el.getAttribute('data-id') || '', entM = _bkDg.cache[idM], chsM = (entM && entM.data && entM.data.chapters) || [];
+    var curM = parseInt(_bkDg.chMap[idM], 10) || 1;
+    var bodyM = chsM.map(function (c, i) {
+      var num = i + 1;
+      return '<button class="bkp-mob-toc-btn ' + (num === curM ? 'active' : '') + '" data-act="bkdJumpCh" data-id="' + escapeHtml(idM) + '" data-ch="' + num + '">' +
+        '<span>' + c.chapterIdx + '. ' + escapeHtml(c.chapterTitle || '') + '</span><small style="opacity:.75;flex-shrink:0;">' + (c.windows || []).length + ' mẻ</small></button>';
+    }).join('');
+    VamUI.openModal('🔬 CHỌN CHƯƠNG BÓC SÂU (' + chsM.length + ')', bodyM, '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+    return true;
+  }
   if (act === 'bkdJumpCh') {
     var idJ = el.getAttribute('data-id') || '', chJ = parseInt(el.getAttribute('data-ch'), 10) || 1;
-    saveDigestCh_(idJ, chJ); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
+    VamUI.closeModal(); saveDigestCh_(idJ, chJ); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
   }
   if (act === 'bkdJumpWin') {
     var wid = el.getAttribute('data-wid') || '', tEl = wid ? document.getElementById(wid) : null;
@@ -11622,6 +11732,7 @@ async function handleBookDigestClick(act, el) {
     if (!ridB) return true;
     var isForce = (act === 'bkdRunReDigest');
     if (isForce && !(await VamUI.confirm('TÁI BÓC SÂU CHUẨN MỚI v8.7', 'Chạy lại Bóc Sâu chuẩn mới v8.7 (mẻ nhỏ 900–1350 từ, đủ 100% ý + trích dẫn đúng ngữ cảnh + Thẻ Tổng Quan Chương, 0 OCR lại)?'))) return true;
+    VamUI.closeModal();
     VamUI.toast('🔬 Đang xếp Bóc Sâu Chuẩn v8.7 (không OCR lại) & đánh thức Cloud Worker...');
     var rb = await VamApi.post({ mode: 'book', cmd: 'enqueueBookDigest', recordId: ridB, force: isForce }, 35000);
     if (rb && rb.status === 'ok') {
@@ -11643,10 +11754,7 @@ function handleBookDigestInput(target) {
 
 function handleBookDigestChange(target) {
   var k = target && target.getAttribute('data-chg');
-  if (k === 'bkdPickCh') {
-    var idP = target.getAttribute('data-id') || '', chN = parseInt(target.value, 10) || 1;
-    saveDigestCh_(idP, chN); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true;
-  }
+  if (k === 'bkdPickCh') { saveDigestCh_(target.getAttribute('data-id') || '', parseInt(target.value, 10) || 1); renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
   return false;
 }
 
