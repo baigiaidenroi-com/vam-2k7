@@ -51,8 +51,9 @@ jobs:
             ~/.cache/vam-venv
             ~/.cache/vam-bgutil-pot
             ~/.cache/pip
-          key: vam-v44-py311-node20-ytdlp-v1
+          key: vam-v841-py311-node20-book-gd2-v1
           restore-keys: |
+            vam-v841-py311-
             vam-v44-py311-
 
       - name: Ensure ffmpeg & yt-dlp / STT dependencies
@@ -62,9 +63,10 @@ jobs:
           fi
           if [ ! -x "$HOME/.cache/vam-venv/bin/python" ]; then
             python -m venv "$HOME/.cache/vam-venv"
-            "$HOME/.cache/vam-venv/bin/pip" install --quiet --prefer-binary yt-dlp requests youtube-transcript-api bgutil-ytdlp-pot-provider curl_cffi
+            "$HOME/.cache/vam-venv/bin/pip" install --quiet --prefer-binary yt-dlp requests youtube-transcript-api bgutil-ytdlp-pot-provider curl_cffi pymupdf opencv-python-headless numpy pillow pikepdf onnxruntime rapidocr-onnxruntime
           else
             "$HOME/.cache/vam-venv/bin/pip" install --quiet --prefer-binary --upgrade yt-dlp || true
+            "$HOME/.cache/vam-venv/bin/python" -c "import fitz, cv2, pikepdf, rapidocr_onnxruntime" 2>/dev/null || "$HOME/.cache/vam-venv/bin/pip" install --quiet --prefer-binary pymupdf opencv-python-headless numpy pillow pikepdf onnxruntime rapidocr-onnxruntime || true
           fi
 
       - name: Start bgutil PO Token HTTP Provider Sidecar
