@@ -1,4 +1,4 @@
-name: "VAM Cloud Pro v4.4 Overnight Worker (YouTube + TikTok Slide OCR + 10-Block Multi-Domain AI)"
+name: "VAM Cloud Pro v7.6 Immortal Deep-3m Worker (YouTube + TikTok Slide OCR + 10-Block Multi-Domain AI)"
 
 on:
   repository_dispatch:
@@ -87,7 +87,7 @@ jobs:
           fi
           exit 0
 
-      - name: Run VAM Cloud Pro v4.4 Overnight Worker
+      - name: Run VAM Cloud Pro v7.6 Immortal Deep-3m Worker
         env:
           VAM_GAS_EXEC_URL: ${{ secrets.VAM_GAS_EXEC_URL }}
           VAM_SYNC_SECRET: ${{ secrets.VAM_SYNC_SECRET }}
@@ -96,7 +96,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           POT_SERVER_URL: 'http://127.0.0.1:4416'
-          VAM_MAX_RUNTIME_SEC: '2500'
+          VAM_MAX_RUNTIME_SEC: '2200'
           VAM_WARM_STANDBY_SEC: '45'
         run: |
           export PATH="$HOME/.cache/vam-venv/bin:$PATH"
