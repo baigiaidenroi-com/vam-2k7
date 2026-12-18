@@ -325,7 +325,8 @@ def _build_digest_prompt(
         "     `> \"Chép chính xác 100% từng ký tự từ văn bản gốc.\" — (Tr.X)`\n"
         "   - CẤM dùng dấu backtick (`` ` ``) bọc quanh câu trích dẫn! CẤM gom trích dẫn thành một đống rời rạc vô nghĩa ở cuối mẻ! CẤM trích thông tin NXB/ISBN/Mục lục!\n"
         "   - Nếu diễn giải theo ý hiểu (không chép đúng từng chữ), TUYỆT ĐỐI KHÔNG đặt trong ngoặc kép `\"\"`.\n"
-        "4. Kết thúc mẻ bằng ĐÚNG 1 hộp chốt gọn 2–3 dòng:\n"
+        "4. NHẤN ĐỎ ĐIỂM SỐNG CÒN (TỐI ĐA 1–3 CỤM TỪ/MẺ): Dùng đúng cú pháp `!!cụm từ cảnh báo hoặc nguyên tắc cốt tử!!` (KHÔNG lạm dụng quá 3 chỗ) để làm nổi bật điều tuyệt đối không được làm sai.\n"
+        "5. Kết thúc mẻ bằng ĐÚNG 1 hộp chốt gọn 2–3 dòng:\n"
         f"   `> 📌 **Chốt nhớ & Hành động (Tr.{wobj['startPage']}–{wobj['endPage']}):** <2-3 điểm hành động cụ thể rút ra từ mẻ này>`\n"
         + edu_extra
         + "5. Không viết lời mở đầu/chào hỏi. Trả thẳng nội dung Markdown."
@@ -335,6 +336,105 @@ def _build_digest_prompt(
         + wobj["labeledText"][:16500]
         + ctx_next
     )
+
+
+def _extract_json_object_safe(raw: str) -> Optional[Dict[str, Any]]:
+    s = str(raw or "").strip()
+    s = re.sub(r"^```(?:json)?\s*\n?", "", s, flags=re.IGNORECASE)
+    s = re.sub(r"\n?```\s*$", "", s).strip()
+    m = re.search(r"\{[\s\S]*\}", s)
+    if not m:
+        return None
+    try:
+        obj = json.loads(m.group(0))
+        return obj if isinstance(obj, dict) else None
+    except Exception:
+        return None
+
+
+def _normalize_critique_blueprint(obj: Optional[Dict[str, Any]], wobj: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    o = obj if isinstance(obj, dict) else {}
+    cr = o.get("critique") if isinstance(o.get("critique"), dict) else {}
+    bp = o.get("blueprint") if isinstance(o.get("blueprint"), dict) else {}
+
+    cmp_rows = []
+    for r in (cr.get("compareRows") or []):
+        if isinstance(r, dict):
+            bs = str(r.get("bookSays") or "").strip()[:220]
+            rc = str(r.get("realityCheck") or "").strip()[:260]
+            if bs or rc:
+                cmp_rows.append({"bookSays": bs, "realityCheck": rc})
+        if len(cmp_rows) >= 3:
+            break
+
+    critique = {
+        "sharpInsight": str(cr.get("sharpInsight") or "").strip()[:360],
+        "compareRows": cmp_rows,
+        "blindSpots": [str(x).strip()[:240] for x in (cr.get("blindSpots") or []) if str(x).strip()][:3],
+        "vnContext": str(cr.get("vnContext") or "").strip()[:320],
+    }
+    blueprint = {
+        "formulaSteps": [str(x).strip()[:95] for x in (bp.get("formulaSteps") or []) if str(x).strip()][:5],
+        "redWarnings": [str(x).strip()[:220] for x in (bp.get("redWarnings") or []) if str(x).strip()][:3],
+        "actionChecklist": [str(x).strip()[:220] for x in (bp.get("actionChecklist") or []) if str(x).strip()][:5],
+    }
+    if not critique["sharpInsight"] and not blueprint["formulaSteps"]:
+        critique["sharpInsight"] = f"Tổng hợp góc nhìn phản biện & thực hành cho đoạn Trang {wobj.get('startPage', '')}–{wobj.get('endPage', '')}."
+    return critique, blueprint
+
+
+def generate_window_critique_and_blueprint(
+    book_title: str,
+    book_mode: str,
+    wobj: Dict[str, Any],
+    author_md: str,
+    call_gemini_smart: Callable[..., Tuple[bool, str, str]],
+    log: Callable[[str], None],
+) -> Tuple[Dict[str, Any], Dict[str, Any]]:
+    """Generate Sharp AI Critique + Visual Formula Blueprint for a single 2-5 page window (Schema v3)."""
+    role_lens = (
+        "chuyên gia sư phạm tiếng Anh & tâm lý giáo dục thực chiến tại Việt Nam"
+        if book_mode == "EDU_LANG"
+        else ("chuyên gia tâm lý phát triển trẻ em & khoa học giáo dục hiện đại tại Việt Nam"
+              if book_mode == "PARENTING"
+              else "chuyên gia tư duy phản biện, chiến lược & ứng dụng thực chiến tại Việt Nam")
+    )
+    prompt = (
+        f"Bạn là {role_lens}. Dựa trên đoạn bóc tách sách dưới đây, hãy TƯ DUY PHẢN BIỆN SẮC SẢO và đóng gói thành "
+        f"ĐÚNG 1 ĐỐI TƯỢNG JSON HỢP LỆ (không giải thích, không bọc ```json).\n"
+        f"Sách: {book_title} | Chương {wobj.get('chapterIdx')}: {wobj.get('chapterTitle')} | Trang {wobj.get('startPage')}–{wobj.get('endPage')}\n\n"
+        "CẤU TRÚC JSON BẮT BUỘC:\n"
+        "{\n"
+        '  "critique": {\n'
+        '    "sharpInsight": "1-2 câu sắc bén lột trần bản chất cốt lõi hoặc góc nhìn sâu hơn tác giả (có thể dùng !!cụm từ cốt tử!! tối đa 1 chỗ)",\n'
+        '    "compareRows": [\n'
+        '      {"bookSays": "Điều sách khẳng định ngắn gọn", "realityCheck": "Phản biện khoa học hiện đại / Thực tế áp dụng tại VN (chỉ rõ điểm mạnh & điểm cần điều chỉnh)"}\n'
+        '    ],\n'
+        '    "blindSpots": ["2-3 điểm mù, ngoại lệ hoặc giả định ẩn tác giả chưa nói tới (ngắn gọn, thực tế)"],\n'
+        '    "vnContext": "1-2 câu chỉ rõ cách điều chỉnh để phụ huynh/giáo viên/người đọc Việt Nam áp dụng hiệu quả nhất"\n'
+        '  },\n'
+        '  "blueprint": {\n'
+        '    "formulaSteps": ["Bước 1 ngắn gọn (<12 từ)", "Bước 2...", "Bước 3...", "Bước 4..."],\n'
+        '    "redWarnings": ["1-3 điểm sống còn TUYỆT ĐỐI KHÔNG ĐƯỢC LÀM SAI trong đoạn này (có thể nhấn !!từ khóa!!)"],\n'
+        '    "actionChecklist": ["3-5 việc cụ thể làm được ngay (bắt đầu bằng động từ hành động)"]\n'
+        '  }\n'
+        "}\n"
+        "QUY TẮC: Phản biện thẳng thắn, khách quan, hữu ích (không chê bừa, không nịnh hót); compareRows đúng 2-3 dòng; tiếng Việt chuẩn dấu (giữ nguyên thuật ngữ/ví dụ tiếng Anh & IPA nếu có).\n\n"
+        + f"=== NỘI DUNG MẺ TRANG {wobj.get('startPage')}–{wobj.get('endPage')} ===\n"
+        + str(author_md or "")[:9500]
+    )
+    ok, raw, _ = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=2048, prefer_groq=True, prefer_strong=False)
+    if not ok:
+        if _QUOTA_ERR_RX.search(str(raw or "")):
+            raise QuotaExhaustedError(f"Het quota AI khi sinh Phan Bien me {wobj.get('key')}: {raw}")
+        ok, raw, _ = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=2048, prefer_groq=False, prefer_strong=False)
+        if not ok and _QUOTA_ERR_RX.search(str(raw or "")):
+            raise QuotaExhaustedError(f"Het quota AI khi sinh Phan Bien me {wobj.get('key')}: {raw}")
+
+    parsed = _extract_json_object_safe(raw) if ok else None
+    if parsed is None:
+        log(f"[DIGEST CRITIQUE WARN] JSON parse fallback for {wobj.get('key')}")
+    return _normalize_critique_blueprint(parsed, wobj)
 
 
 def generate_chapter_synthesis(
@@ -395,7 +495,7 @@ def build_digest_word_plain_text(book_title: str, digest_obj: Dict[str, Any]) ->
     """100% CLEAN PLAIN TEXT for MS Word paste: NO markdown (** / # / `), ONLY '=>', keeps \"verbatim quotes\" & IPA."""
     stats = digest_obj.get("stats") or {}
     lines = [
-        f"BAN TINH CHAT DOC THAY SACH 100% (v8.7): {book_title.upper()}",
+        f"BAN TINH CHAT DOC THAY SACH 100% + AI PHAN BIEN & SO DO (v9.0): {book_title.upper()}",
         f"Tong cong: {stats.get('totalWindows', 0)} me | {stats.get('totalQuotes', 0)} trich dan nguyen van | ~{stats.get('digestWords', 0)} tu",
         "============================================================",
         "",
@@ -430,8 +530,28 @@ def build_digest_word_plain_text(book_title: str, digest_obj: Dict[str, Any]) ->
                 s = re.sub(r"^>+\s*", "", s)
                 s = re.sub(r"^#{1,6}\s*", "", s)
                 s = re.sub(r"^[\-\*•]\s+", "- ", s)
-                s = s.replace("**", "").replace("__", "").replace("`", "")
+                s = s.replace("!!", "").replace("**", "").replace("__", "").replace("`", "")
                 lines.append(s)
+            cr = w.get("critique") or {}
+            bp = w.get("blueprint") or {}
+            if cr.get("sharpInsight") or cr.get("compareRows") or cr.get("blindSpots"):
+                lines.append("AI PHAN BIEN & DOI CHIEU THUC TE:")
+                if cr.get("sharpInsight"):
+                    lines.append("  => " + str(cr["sharpInsight"]).replace("!!", "").replace("**", ""))
+                for r_c in (cr.get("compareRows") or []):
+                    lines.append("  - Sach noi: " + str(r_c.get("bookSays", "")).replace("!!", "") + " => Thuc te/Phan bien: " + str(r_c.get("realityCheck", "")).replace("!!", ""))
+                for b_c in (cr.get("blindSpots") or []):
+                    lines.append("  - Diem mu: " + str(b_c).replace("!!", "").replace("**", ""))
+                if cr.get("vnContext"):
+                    lines.append("  - Ap dung tai VN => " + str(cr["vnContext"]).replace("!!", "").replace("**", ""))
+            if bp.get("formulaSteps") or bp.get("redWarnings") or bp.get("actionChecklist"):
+                lines.append("SO DO CONG THUC & VIEC CAN LAM:")
+                if bp.get("formulaSteps"):
+                    lines.append("  Cong thuc: " + " => ".join(str(x).replace("!!", "") for x in bp["formulaSteps"]))
+                for rw in (bp.get("redWarnings") or []):
+                    lines.append("  [DIEM SONG CON] " + str(rw).replace("!!", "").replace("**", ""))
+                for td in (bp.get("actionChecklist") or []):
+                    lines.append("  [ ] " + str(td).replace("!!", "").replace("**", ""))
             lines.append("")
 
     all_q = digest_obj.get("allQuotes") or []
@@ -485,6 +605,8 @@ def assemble_digest_object(
             "digestMd": r.get("digestMd", ""),
             "quotes": r.get("quotes") or [],
             "quoteStats": r.get("quoteStats") or {},
+            "critique": r.get("critique") or {},
+            "blueprint": r.get("blueprint") or {},
         })
         tot_words += int(r.get("digestWords") or 0)
         tot_src_words += int(w.get("sourceWords") or 0)
@@ -503,8 +625,8 @@ def assemble_digest_object(
 
     ch_list = [by_ch[k] for k in sorted(by_ch.keys())]
     return {
-        "schemaVer": 2,
-        "formatStyle": "narrative_study_v2",
+        "schemaVer": 3,
+        "formatStyle": "master_studio_v3",
         "title": book_title,
         "bookMode": book_mode,
         "stats": {
@@ -564,7 +686,7 @@ def run_book_deep_digest(
         if rem_sec() < 360 and len(results_map) > 0:
             r_cp = call_gas("bookSaveTextFile", {
                 "vaultRelPath": f"{vault_rel}/checkpoints",
-                "fileName": "BOOK_DEEP_DIGEST_V2_CP.json",
+                "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
                 "content": json.dumps(results_map, ensure_ascii=False),
                 "existingFileId": dg_cp_file_id,
             }, timeout=65)
@@ -585,7 +707,7 @@ def run_book_deep_digest(
         pct_live = int(done_now * 90 / max(1, tot_w)) if is_standalone else min(93, 86 + int(done_now * 7 / max(1, tot_w)))
         set_hb(
             isBusy=True, activeTaskId=task_id,
-            phase=f"🔬 Bóc sâu v2 mẻ {done_now + 1}/{tot_w} (Ch.{wobj['chapterIdx']} · Tr.{wobj['startPage']}–{wobj['endPage']} · {wobj['sourceWords']}w)...",
+            phase=f"🔬 Bóc sâu + Phản biện v9 mẻ {done_now + 1}/{tot_w} (Ch.{wobj['chapterIdx']} · Tr.{wobj['startPage']}–{wobj['endPage']} · {wobj['sourceWords']}w)...",
             pct=pct_live, doneItems=done_now, totalItems=tot_w,
         )
 
@@ -595,7 +717,7 @@ def run_book_deep_digest(
             if _QUOTA_ERR_RX.search(str(raw_out or "")):
                 r_cpq = call_gas("bookSaveTextFile", {
                     "vaultRelPath": f"{vault_rel}/checkpoints",
-                    "fileName": "BOOK_DEEP_DIGEST_V2_CP.json",
+                    "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
                     "content": json.dumps(results_map, ensure_ascii=False),
                     "existingFileId": dg_cp_file_id,
                 }, timeout=65)
@@ -624,12 +746,15 @@ def run_book_deep_digest(
                 mod = mod2
 
         fixed_md, v_quotes, q_stats = verify_and_repair_quotes(clean_out, wobj["rawText"], wobj["startPage"], wobj["endPage"])
+        crit_obj, bp_obj = generate_window_critique_and_blueprint(title, book_mode, wobj, fixed_md, call_gemini_smart, log)
         results_map[wobj["key"]] = {
             "digestMd": fixed_md,
             "digestWords": len(fixed_md.split()),
             "model": mod,
             "quotes": v_quotes,
             "quoteStats": q_stats,
+            "critique": crit_obj,
+            "blueprint": bp_obj,
         }
         done_since_save += 1
 
@@ -637,7 +762,7 @@ def run_book_deep_digest(
             done_since_save = 0
             r_cp = call_gas("bookSaveTextFile", {
                 "vaultRelPath": f"{vault_rel}/checkpoints",
-                "fileName": "BOOK_DEEP_DIGEST_V2_CP.json",
+                "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
                 "content": json.dumps(results_map, ensure_ascii=False),
                 "existingFileId": dg_cp_file_id,
             }, timeout=65)
@@ -657,7 +782,7 @@ def run_book_deep_digest(
             call_gas("bookSaveCheckpoint", {
                 "taskId": task_id, "vaultRelPath": vault_rel, "stateObj": cp,
                 "status": "PROCESSING",
-                "stage": f"🔬 Bóc sâu v2 {done_all}/{tot_w} mẻ (💬 {q_acc} trích dẫn chuẩn) — Đã lưu CP 5TB!",
+                "stage": f"🔬 Bóc sâu + Phản biện v9: {done_all}/{tot_w} mẻ (💬 {q_acc} trích dẫn) — Đã lưu CP 5TB!",
                 "pct": pct_cp, "errorMsg": "",
             }, timeout=55)
             gc.collect()

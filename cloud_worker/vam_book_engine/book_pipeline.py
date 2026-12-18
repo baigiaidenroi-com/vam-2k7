@@ -526,7 +526,7 @@ def run_pdf_book_task(
             "masterFileId": master_fid, "masterUrl": master_url,
             "digestFileId": str(r_dg.get("fileId") or ""), "digestUrl": str(r_dg.get("fileUrl") or ""),
             "digestWordFileId": str(r_dw.get("fileId") or ""), "digestWordUrl": str(r_dw.get("fileUrl") or ""),
-            "digestVer": 2,
+            "digestVer": 3, "digestHasCritique": True,
             "digestWindowCount": int(dg_stats.get("totalWindows") or 0),
             "digestQuoteCount": int(dg_stats.get("totalQuotes") or 0),
             "digestWords": int(dg_stats.get("digestWords") or 0),
@@ -642,7 +642,7 @@ def run_pdf_book_digest_only_task(
         dg_patch = {
             "digestFileId": str(r_dg.get("fileId") or ""), "digestUrl": str(r_dg.get("fileUrl") or ""),
             "digestWordFileId": str(r_dw.get("fileId") or ""), "digestWordUrl": str(r_dw.get("fileUrl") or ""),
-            "digestVer": 2,
+            "digestVer": 3, "digestHasCritique": True,
             "digestWindowCount": int(dg_stats.get("totalWindows") or 0),
             "digestQuoteCount": int(dg_stats.get("totalQuotes") or 0),
             "digestWords": int(dg_stats.get("digestWords") or 0),
