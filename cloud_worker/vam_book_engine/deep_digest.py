@@ -13,9 +13,11 @@
 from __future__ import annotations
 
 import difflib
+import concurrent.futures
 import gc
 import json
 import re
+import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from .triage_layout import classify_front_back_matter
@@ -679,16 +681,43 @@ def run_book_deep_digest(
             log(f"[DIGEST WARN] Could not load old digest CP: {e_ld}")
     cp["forceFreshDigest"] = False
 
-    done_since_save = 0
-    for idx_w, wobj in enumerate(windows, start=1):
-        if wobj["key"] in results_map:
-            continue
+    # 2-Thread Parallel Deep Digest + Critique on Groq 8-Key Pool (2x Faster, Zero Quality Loss!)
+    todo_wins = [(idx_w, wobj) for idx_w, wobj in enumerate(windows, start=1) if wobj["key"] not in results_map]
+    dg_lock = threading.Lock()
+
+    def _process_one_window(idx_w: int, wobj: Dict[str, Any]) -> Tuple[str, Dict[str, Any]]:
+        prompt = _build_digest_prompt(title, book_mode, wobj, reinforce=False)
+        ok, raw_out, mod = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=6144, prefer_groq=True, prefer_strong=False)
+        if not ok:
+            if _QUOTA_ERR_RX.search(str(raw_out or "")):
+                raise QuotaExhaustedError(f"Het quota AI khi boc sau me {idx_w}/{tot_w}: {raw_out}")
+            ok, raw_out, mod = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=6144, prefer_groq=False, prefer_strong=True)
+            if not ok:
+                if _QUOTA_ERR_RX.search(str(raw_out or "")):
+                    raise QuotaExhaustedError(f"Het quota AI khi boc sau me {idx_w}/{tot_w}: {raw_out}")
+                log(f"[DIGEST WARN] Me {wobj['key']} loi tam -> fallback: {raw_out[:120]}")
+                raw_out = f"### [Tr. {wobj['startPage']}–{wobj['endPage']}] {wobj['chapterTitle']}\n\n{wobj['rawText'][:2400]}"
+                mod = "raw_fallback"
+        clean_out = sanitize_digest_markdown(raw_out)
+        if mod != "raw_fallback" and is_digest_window_shallow(clean_out, wobj["sourceWords"]):
+            log(f"[DIGEST v2 QUALITY GATE] Me {wobj['key']} mong ({len(clean_out.split())}w/{wobj['sourceWords']}w) -> Reinforce...")
+            p_re = _build_digest_prompt(title, book_mode, wobj, reinforce=True)
+            ok2, raw2, mod2 = call_gemini_smart([{"text": p_re}], kind="DEEP", max_tokens=6144, prefer_groq=True, prefer_strong=True)
+            if ok2 and len(str(raw2 or "").split()) > len(clean_out.split()):
+                clean_out = sanitize_digest_markdown(raw2)
+                mod = mod2
+        fixed_md, v_quotes, q_stats = verify_and_repair_quotes(clean_out, wobj["rawText"], wobj["startPage"], wobj["endPage"])
+        crit_obj, bp_obj = generate_window_critique_and_blueprint(title, book_mode, wobj, fixed_md, call_gemini_smart, log)
+        return wobj["key"], {
+            "digestMd": fixed_md, "digestWords": len(fixed_md.split()), "model": mod,
+            "quotes": v_quotes, "quoteStats": q_stats, "critique": crit_obj, "blueprint": bp_obj,
+        }
+
+    for chunk_start in range(0, len(todo_wins), 6):
         if rem_sec() < 360 and len(results_map) > 0:
             r_cp = call_gas("bookSaveTextFile", {
-                "vaultRelPath": f"{vault_rel}/checkpoints",
-                "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
-                "content": json.dumps(results_map, ensure_ascii=False),
-                "existingFileId": dg_cp_file_id,
+                "vaultRelPath": f"{vault_rel}/checkpoints", "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
+                "content": json.dumps(results_map, ensure_ascii=False), "existingFileId": dg_cp_file_id,
             }, timeout=65)
             if r_cp.get("status") == "ok" and r_cp.get("fileId"):
                 cp["digestCpFileId"] = str(r_cp["fileId"])
@@ -698,95 +727,62 @@ def run_book_deep_digest(
             pct_c = int(len(results_map) * 90 / max(1, tot_w)) if is_standalone else min(93, 86 + int(len(results_map) * 7 / max(1, tot_w)))
             call_gas("bookSaveCheckpoint", {
                 "taskId": task_id, "vaultRelPath": vault_rel, "stateObj": cp, "status": "PARTIAL",
-                "stage": f"⏳ Hết ca 50p — Đã bóc sâu v2 {len(results_map)}/{tot_w} mẻ · Tự nối ca tiếp...",
+                "stage": f"⏳ Hết ca 50p — Đã bóc sâu {len(results_map)}/{tot_w} mẻ · Tự nối ca tiếp...",
                 "pct": pct_c,
             }, timeout=55)
             return None, True
 
-        done_now = len(results_map)
-        pct_live = int(done_now * 90 / max(1, tot_w)) if is_standalone else min(93, 86 + int(done_now * 7 / max(1, tot_w)))
-        set_hb(
-            isBusy=True, activeTaskId=task_id,
-            phase=f"🔬 Bóc sâu + Phản biện v9 mẻ {done_now + 1}/{tot_w} (Ch.{wobj['chapterIdx']} · Tr.{wobj['startPage']}–{wobj['endPage']} · {wobj['sourceWords']}w)...",
-            pct=pct_live, doneItems=done_now, totalItems=tot_w,
-        )
-
-        prompt = _build_digest_prompt(title, book_mode, wobj, reinforce=False)
-        ok, raw_out, mod = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=6144, prefer_groq=True, prefer_strong=False)
-        if not ok:
-            if _QUOTA_ERR_RX.search(str(raw_out or "")):
-                r_cpq = call_gas("bookSaveTextFile", {
-                    "vaultRelPath": f"{vault_rel}/checkpoints",
-                    "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
-                    "content": json.dumps(results_map, ensure_ascii=False),
-                    "existingFileId": dg_cp_file_id,
-                }, timeout=65)
-                if r_cpq.get("status") == "ok" and r_cpq.get("fileId"):
-                    cp["digestCpFileId"] = str(r_cpq["fileId"])
-                cp["digestDone"] = len(results_map)
-                cp["digestTotal"] = tot_w
-                raise QuotaExhaustedError(f"Het quota AI khi boc sau me {idx_w}/{tot_w}: {raw_out}")
-            ok, raw_out, mod = call_gemini_smart([{"text": prompt}], kind="DEEP", max_tokens=6144, prefer_groq=False, prefer_strong=True)
-            if not ok:
-                if _QUOTA_ERR_RX.search(str(raw_out or "")):
-                    raise QuotaExhaustedError(f"Het quota AI khi boc sau me {idx_w}/{tot_w}: {raw_out}")
-                log(f"[DIGEST WARN] Me {wobj['key']} loi tam -> fallback: {raw_out[:120]}")
-                raw_out = f"### [Tr. {wobj['startPage']}–{wobj['endPage']}] {wobj['chapterTitle']}\n\n{wobj['rawText'][:2400]}"
-                mod = "raw_fallback"
-
-        clean_out = sanitize_digest_markdown(raw_out)
-
-        # Deep Quality Gate v2: Reinforce once if below retention floor
-        if mod != "raw_fallback" and is_digest_window_shallow(clean_out, wobj["sourceWords"]):
-            log(f"[DIGEST v2 QUALITY GATE] Me {wobj['key']} mong ({len(clean_out.split())}w/{wobj['sourceWords']}w) -> Reinforce...")
-            p_re = _build_digest_prompt(title, book_mode, wobj, reinforce=True)
-            ok2, raw2, mod2 = call_gemini_smart([{"text": p_re}], kind="DEEP", max_tokens=6144, prefer_groq=False, prefer_strong=True)
-            if ok2 and len(str(raw2 or "").split()) > len(clean_out.split()):
-                clean_out = sanitize_digest_markdown(raw2)
-                mod = mod2
-
-        fixed_md, v_quotes, q_stats = verify_and_repair_quotes(clean_out, wobj["rawText"], wobj["startPage"], wobj["endPage"])
-        crit_obj, bp_obj = generate_window_critique_and_blueprint(title, book_mode, wobj, fixed_md, call_gemini_smart, log)
-        results_map[wobj["key"]] = {
-            "digestMd": fixed_md,
-            "digestWords": len(fixed_md.split()),
-            "model": mod,
-            "quotes": v_quotes,
-            "quoteStats": q_stats,
-            "critique": crit_obj,
-            "blueprint": bp_obj,
-        }
-        done_since_save += 1
-
-        if done_since_save >= 5 or len(results_map) == tot_w:
-            done_since_save = 0
-            r_cp = call_gas("bookSaveTextFile", {
-                "vaultRelPath": f"{vault_rel}/checkpoints",
-                "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
-                "content": json.dumps(results_map, ensure_ascii=False),
-                "existingFileId": dg_cp_file_id,
+        sub_batch = todo_wins[chunk_start : chunk_start + 6]
+        try:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(2, len(sub_batch))) as exd:
+                futs = {exd.submit(_process_one_window, iw, wo): wo for iw, wo in sub_batch}
+                for fut in concurrent.futures.as_completed(futs):
+                    wo_done = futs[fut]
+                    k_res, v_res = fut.result()
+                    with dg_lock:
+                        results_map[k_res] = v_res
+                        done_now = len(results_map)
+                        pct_live = int(done_now * 90 / max(1, tot_w)) if is_standalone else min(93, 86 + int(done_now * 7 / max(1, tot_w)))
+                        set_hb(
+                            isBusy=True, activeTaskId=task_id,
+                            phase=f"🔬 Bóc sâu + Phản biện 2 luồng: {done_now}/{tot_w} mẻ (Tr.{wo_done['startPage']}–{wo_done['endPage']})...",
+                            pct=pct_live, doneItems=done_now, totalItems=tot_w,
+                        )
+        except QuotaExhaustedError:
+            r_cpq = call_gas("bookSaveTextFile", {
+                "vaultRelPath": f"{vault_rel}/checkpoints", "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
+                "content": json.dumps(results_map, ensure_ascii=False), "existingFileId": dg_cp_file_id,
             }, timeout=65)
-            if r_cp.get("status") == "ok" and r_cp.get("fileId"):
-                dg_cp_file_id = str(r_cp["fileId"])
-                cp["digestCpFileId"] = dg_cp_file_id
-            done_all = len(results_map)
-            q_acc = sum(len(v.get("quotes") or []) for v in results_map.values())
-            cp["digestDone"] = done_all
+            if r_cpq.get("status") == "ok" and r_cpq.get("fileId"):
+                cp["digestCpFileId"] = str(r_cpq["fileId"])
+            cp["digestDone"] = len(results_map)
             cp["digestTotal"] = tot_w
-            cp["digestQuotes"] = q_acc
-            if is_standalone:
-                cp["doneBatches"] = done_all
-                cp["totalBatches"] = tot_w
-                cp["donePages"] = wobj["endPage"]
-            pct_cp = int(done_all * 90 / max(1, tot_w)) if is_standalone else min(93, 86 + int(done_all * 7 / max(1, tot_w)))
-            call_gas("bookSaveCheckpoint", {
-                "taskId": task_id, "vaultRelPath": vault_rel, "stateObj": cp,
-                "status": "PROCESSING",
-                "stage": f"🔬 Bóc sâu + Phản biện v9: {done_all}/{tot_w} mẻ (💬 {q_acc} trích dẫn) — Đã lưu CP 5TB!",
-                "pct": pct_cp, "errorMsg": "",
-            }, timeout=55)
-            gc.collect()
+            raise
 
+        r_cp = call_gas("bookSaveTextFile", {
+            "vaultRelPath": f"{vault_rel}/checkpoints", "fileName": "BOOK_DEEP_DIGEST_V3_CP.json",
+            "content": json.dumps(results_map, ensure_ascii=False), "existingFileId": dg_cp_file_id,
+        }, timeout=65)
+        if r_cp.get("status") == "ok" and r_cp.get("fileId"):
+            dg_cp_file_id = str(r_cp["fileId"])
+            cp["digestCpFileId"] = dg_cp_file_id
+        done_all = len(results_map)
+        q_acc = sum(len(v.get("quotes") or []) for v in results_map.values())
+        cp["digestDone"] = done_all
+        cp["digestTotal"] = tot_w
+        cp["digestQuotes"] = q_acc
+        if is_standalone:
+            cp["doneBatches"] = done_all
+            cp["totalBatches"] = tot_w
+            cp["donePages"] = sub_batch[-1][1]["endPage"]
+        pct_cp = int(done_all * 90 / max(1, tot_w)) if is_standalone else min(93, 86 + int(done_all * 7 / max(1, tot_w)))
+        call_gas("bookSaveCheckpoint", {
+            "taskId": task_id, "vaultRelPath": vault_rel, "stateObj": cp,
+            "status": "PROCESSING",
+            "stage": f"🔬 Bóc sâu + Phản biện 2 luồng: {done_all}/{tot_w} mẻ (💬 {q_acc} trích dẫn) — Đã lưu CP 5TB!",
+            "pct": pct_cp, "errorMsg": "",
+        }, timeout=55)
+        gc.collect()
     # Build Chapter Synthesis Cards (1 lightweight call per chapter via Groq 8-Key Pool!)
     draft_obj = assemble_digest_object(title, book_mode, windows, results_map)
     syn_map: Dict[int, Dict[str, Any]] = {}

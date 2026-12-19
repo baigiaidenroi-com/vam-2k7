@@ -155,13 +155,13 @@ def read_scan_pages_with_vision(
             jobs.append(("SAHI", [cur]))
             i += 1
             continue
-        cap = max(1, min(3, int(tr.get("visionBatchCap") or 2)))
+        cap = max(1, min(4, int(tr.get("visionBatchCap") or 2)))
         grp = [cur]
         j = i + 1
         while len(grp) < cap and j < n:
             nxt = page_items[j]
             ntr = nxt.get("triage") or {}
-            ncap = max(1, min(3, int(ntr.get("visionBatchCap") or 2)))
+            ncap = max(1, min(4, int(ntr.get("visionBatchCap") or 2)))
             if bool(ntr.get("needSahi")) or ncap < 2:
                 break
             cap = min(cap, ncap)
@@ -215,7 +215,7 @@ def read_scan_pages_with_vision(
             fids_list = [[f["id"] for f in (g.get("figures") or [])] for g in grp]
             prompt = _build_vision_prompt(book_mode, labels, fids_list)
             parts = [{"text": prompt}]
-            img_w = 1220 if len(grp) >= 3 else (1350 if len(grp) == 2 else 1550)
+            img_w = 1120 if len(grp) >= 4 else (1220 if len(grp) == 3 else (1350 if len(grp) == 2 else 1550))
             img_q = 78 if len(grp) >= 2 else 82
             for g in grp:
                 parts.append(_pil_to_inline_part(g["image"], max_w=img_w, quality=img_q))
@@ -255,7 +255,7 @@ def read_scan_pages_with_vision(
                 pass
         return local_out
 
-    max_w = min(2, len(jobs))
+    max_w = min(3, len(jobs))
     if max_w <= 1:
         for k, g in jobs:
             results.update(_run_job(k, g))

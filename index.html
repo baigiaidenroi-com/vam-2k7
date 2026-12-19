@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v9.9.1 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v10.1.0 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -2132,12 +2132,48 @@ body.dark .bk-stat-box.is-rem { background: #451a03; border-color: #d97706; }
 body.dark .bk-stat-box.is-rem b { color: #fde68a; }
 .bk-batch-grid.is-all { max-height: 150px; overflow-y: auto; padding: 4px 2px; }
 
+/* === v10.0.0 FIX: REMOVE NESTED SCROLL TRAP ON B3 COURSE EPISODE LIST === */
+.v5-ep-list { max-height: none !important; overflow-y: visible !important; }
+
+/* === v10.1.0: THIN SCANNABLE B3 CARDS + ACTIVE FILTER STRIP === */
+.v10-filter-bar {
+  display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  padding: 6px 9px; margin-bottom: 7px; border-radius: 9px;
+  background: #eff6ff; border: 1px solid #93c5fd; font-size: 11.5px;
+}
+body.dark .v10-filter-bar { background: #1e293b; border-color: #3b82f6; }
+.v10-fstat { font-weight: 800; color: #1d4ed8; margin-right: 3px; }
+body.dark .v10-fstat { color: #93c5fd; }
+.v10-fchip {
+  border: 1px solid #93c5fd; background: var(--surface); color: var(--ink);
+  border-radius: 99px; padding: 2px 8px; font-size: 11px; font-weight: 800; cursor: pointer;
+}
+.v10-fchip.is-tag { background: #fef3c7; border-color: #f59e0b; color: #92400e; }
+.v10-fchip.is-clr { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; margin-left: auto; }
+
+.v10-thin-card { padding: 7px 9px !important; margin-bottom: 5px !important; border-radius: 9px !important; }
+.v10-thin-row1 { display: flex; align-items: center; gap: 7px; }
+.v10-thin-main { min-width: 0; flex: 1; }
+.v10-thin-tit {
+  font-weight: 800; font-size: 13px; line-height: 1.32; color: var(--ink);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.v10-src-ic { font-size: 12px; }
+.v10-thin-sub {
+  font-size: 11px; color: var(--muted); margin-top: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.v10-thin-acts { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.v5-series-card { margin-bottom: 7px !important; border-width: 1.5px !important; }
+.v5-series-hd { padding: 8px 10px !important; gap: 6px !important; }
+.v5-ep-row { padding: 6px 8px !important; gap: 6px !important; }
+
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v9.9.1</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="open3LanePopup" title="Xem & điều khiển Đa Nhiệm 3 Làn LIVE (Video · Sách PDF · Forum)"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 <span class="step-long">TRANG CHỦ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1<span class="step-long">: THU HOẠCH</span></button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2<span class="step-long">: MỔ XẺ &amp; AI</span></button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3<span class="step-long">: KHO HỒ SƠ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4<span class="step-long">: Ý TƯỞNG</span></button></nav><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v10.1.0</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="open3LanePopup" title="Xem & điều khiển Đa Nhiệm 3 Làn LIVE (Video · Sách PDF · Forum)"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 <span class="step-long">TRANG CHỦ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 B1<span class="step-long">: THU HOẠCH</span></button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 B2<span class="step-long">: MỔ XẺ &amp; AI</span></button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 B3<span class="step-long">: KHO HỒ SƠ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 B4<span class="step-long">: Ý TƯỞNG</span></button></nav><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔 <span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞 <span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫ Gọn</button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:11px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
 <nav class="bottom-nav"><button class="bnav-item act-home" data-act="goTab" data-val="home"><span style="font-size:18px;">🏠</span><span>Trang Chủ</span></button><button class="bnav-item" data-act="goTab" data-val="step1"><span style="font-size:18px;">📥</span><span>B1 Thu</span></button><button class="bnav-item" data-act="goTab" data-val="step2"><span style="font-size:18px;">🔬</span><span>B2 Mổ AI</span></button><button class="bnav-item" data-act="goTab" data-val="step3"><span style="font-size:18px;">🗄️</span><span>B3 Kho</span></button><button class="bnav-item" data-act="goTab" data-val="step4"><span style="font-size:18px;">🧱</span><span>B4 Ý Tưởng</span></button></nav>
@@ -2152,12 +2188,12 @@ body.dark .bk-stat-box.is-rem b { color: #fde68a; }
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261218-VAM-V9.9.1',
-  VERSION: 'v9.9.1',
-  RELEASE_DATE: '18/12/2026',
-  PHASE_LABEL: 'v9.9.0 UNIFIED 4-STATE B2 + 3.5X FASTER VISION (2 LUỒNG LIVE TỪNG TRANG) + LIVE ALWAYS TOP',
+  BUILD_ID: 'BLD-20261219-VAM-V10.1.0',
+  VERSION: 'v10.1.0',
+  RELEASE_DATE: '19/12/2026',
+  PHASE_LABEL: 'v10.1.0 PERFECT SCALE & THIN B3 — Vá Crash Tag Cloud + Lọc Mobile Sống + NEW Lên Đỉnh + Thẻ B3 Siêu Gọn + PDF Siêu Tốc & Playlist 500 Tập',
   WHATS_NEW: [
-    '⚡ v9.9.0 UNIFIED 4-STATE & 3.5X FASTER PDF VISION: (1) Đồng bộ chuẩn 4 trạng thái [⚡ Đang chạy | 📥 Đang chờ | 🚨 Lỗi Riêng | ✅ Đã xong] cho 100% 6 tab B2 (Video · Sách PDF · Forum · AI App · GitHub · Ghi Chú) — tác vụ Đang Chạy LUÔN ghim #1 trên cùng, tách sạch Pending ra tab riêng & diệt lỗi báo 2 "Đang chạy" ảo; (2) Tăng tốc đọc sách scan nhanh gấp 3.5x nhờ Smart SAHI + 2 luồng Vision song song + bỏ qua model gemma text-only + cập nhật Heartbeat LIVE từng trang (xong 1/15..15/15) hết cảnh đứng im 8%!',
+    '✨ v10.1.0 PERFECT SCALE & THIN B3 (Trọn bộ v10.0 + 7 Vá Sâu): (1) Vá crash Tag Cloud a.tag.localeCompare (Object.create(null)); (2) Bộ lọc B3 Mobile/PC hiển thị số kết quả LIVE + thanh Chip lọc đang bật + đủ nguồn Sách PDF/Forum/Mới + sắp xếp chuẩn NEW & Mới nhất lên #1 đỉnh ở cả Khóa Học, Phẳng & Bản Đồ Kho; (3) Thẻ B3 siêu gọn Thin Card mặc định (xem 5–7 mục/màn hình ĐT, đổi 1 chạm ☰ Gọn / 🗂️ Đầy đủ); (4) Diệt lỗi báo nhầm Khóa hội viên + mở trần Playlist 500 tập (nút 🔄 Quét Thêm >40 Video + chống cắt hỏng JSON >44KB); (5) Sách PDF siêu tốc (bỏ lượt Groq thừa khi Vision đã đọc sạch, Groq Vision 8-Key dự phòng, gom 4 trang×3 luồng, chặn spam Watchdog, xuất bản đọc ngay lên B3)!',
     '✨ BOOK STUDIO PRO (v8.7.0 — Trọn Bộ GD1-GD3): (1) Khóa ghi withLock + quét thư mục Drive sâu 3 cấp + Hộp Xác Nhận cố định + auto-poll không phá form; (2) Tự phát hiện lớp OCR rác ẩn đẩy sang Gemini Vision + lọc bỏ trang NXB/ISBN/Mục lục + nối đoạn mượt; (3) Bóc Sâu v2 mật độ 900–1350 từ/mẻ (giữ 45–55% nội dung + lồng trích dẫn "" đúng ngữ cảnh + Thẻ Tổng Quan Chương); (4) Bộ render sách riêng renderCleanBookHtml_ (0% rò CSS, 100% ảnh minh họa gốc + Lightbox phóng to, bố cục 2 cột PC chuẩn sách xuất bản)!',
     '🔬 BOOK DEEP DIGEST (v8.6.0) — Tự động bóc sâu xuyên sách theo từng mẻ 3–5 trang (Zero-Omission 6 lớp) + Khóa trích dẫn nguyên văn "" 2 lớp (tự đối chiếu & vá chuẩn câu gốc + gỡ ngoặc nếu AI chế), Tab B3 có 3 chế độ lọc 0ms (Đủ Mẻ / Kho Trích Dẫn "" / Ý Tưởng & Ví Dụ) + Copy Word sạch + nút chạy bù 1-Click 0 OCR lại cho sách cũ + vá triệt để lỗi mất nút HTML/PDF/5TB trên chi tiết sách B3!',
     '📚 BOOK ENGINE FULL GD1–GD4 (v8.5.0) — Nạp 1-Click Link Drive 300MB+ / Folder PDF hoặc Up trực tiếp <100MB -> Xẻ trang 2 mặt, xoay/deskew CamScanner, nén Searchable PDF 5TB, Gemini Vision 4-Key đọc IPA/Bảng (SAHI), Groq 8-Key soát dấu & rút 10 Khối, CP Drive 5TB từng Mẻ 15 trang + Progress Bar Live, Trình Đọc Sách B3 nhớ trang + Copy Bản Word Sạch + Gói NotebookLM + Ô chờ Module DỊCH riêng!',
@@ -4826,21 +4862,24 @@ function extractBilingualTags_(r) {
 }
 
 function buildGlobalTagCloud_(records) {
-  var cMap = {}, vMap = {}, eMap = {};
+  var cMap = Object.create(null), vMap = Object.create(null), eMap = Object.create(null);
   var bump = function (mp, tag) {
-    var k = stripVN(tag).toLowerCase();
-    if (!mp[k]) mp[k] = { tag: tag, count: 0 };
+    var tStr = String(tag || '').trim();
+    if (!tStr) return;
+    var k = stripVN(tStr).toLowerCase();
+    if (!k) return;
+    if (!mp[k]) mp[k] = { tag: tStr, count: 0 };
     mp[k].count++;
   };
   (records || []).forEach(function (r) {
     if (!r || r.status === 'TRASHED') return;
     var bt = extractBilingualTags_(r);
-    bt.custom.forEach(function (t) { bump(cMap, t); });
-    bt.vi.forEach(function (t) { bump(vMap, t); });
-    bt.en.forEach(function (t) { bump(eMap, t); });
+    (bt.custom || []).forEach(function (t) { bump(cMap, t); });
+    (bt.vi || []).forEach(function (t) { bump(vMap, t); });
+    (bt.en || []).forEach(function (t) { bump(eMap, t); });
   });
   var toSorted = function (mp, lim) {
-    return Object.keys(mp).map(function (k) { return mp[k]; }).sort(function (a, b) { return b.count - a.count || a.tag.localeCompare(b.tag); }).slice(0, lim);
+    return Object.keys(mp).map(function (k) { return mp[k]; }).filter(function (x) { return x && typeof x.tag === 'string'; }).sort(function (a, b) { return (b.count - a.count) || String(a.tag || '').localeCompare(String(b.tag || '')); }).slice(0, lim);
   };
   return { customList: toSorted(cMap, 80), viList: toSorted(vMap, 120), enList: toSorted(eMap, 120) };
 }
@@ -5097,13 +5136,16 @@ function buildAtlasTree_(records) {
     var gTitle = m5.playlist || m5.channel || (sk === 'VIDEO' ? 'Video Lẻ Chưa Gắn Kênh' : (sk === 'FACEBOOK' ? 'Bài Viết Facebook Khác' : (sk === 'GITHUB' ? 'Kho GitHub Tổng Hợp' : (sk === 'AI_APP' ? 'AI App Tổng Hợp' : 'Tài Liệu & Blueprint'))));
     var gKey = sk + '::' + stripVN(gTitle).toLowerCase();
     if (!bucket.groups[gKey]) {
-      bucket.groups[gKey] = { key: gKey, srcKey: sk, title: gTitle, channel: m5.channel || '', domain: m5.domain || 'VIBE_AI', isPlaylist: !!m5.playlist, items: [], deepCnt: 0, masteredCnt: 0, durSum: 0 };
+      bucket.groups[gKey] = { key: gKey, srcKey: sk, title: gTitle, channel: m5.channel || '', domain: m5.domain || 'VIBE_AI', isPlaylist: !!m5.playlist, items: [], deepCnt: 0, masteredCnt: 0, durSum: 0, newCnt: 0, latestMs: 0 };
       grpTotal++;
     }
     var g = bucket.groups[gKey];
     g.items.push({ r: r, m5: m5 });
     if (m5.isDeep3m) g.deepCnt++;
     if (m5.studySt === 'MASTERED') g.masteredCnt++;
+    if (typeof VamSeen !== 'undefined' && VamSeen.isNew(r)) g.newCnt++;
+    var rTs = (typeof VamSeen !== 'undefined') ? Math.max(VamSeen.parseDateMs(r.updatedAt), VamSeen.parseDateMs(r.createdAt)) : 0;
+    if (rTs > g.latestMs) g.latestMs = rTs;
     g.durSum += (m5.durSec || 0);
   });
 
@@ -5113,7 +5155,10 @@ function buildAtlasTree_(records) {
       var g = b.groups[k];
       g.items.sort(function (a, b2) { return (a.m5.epIdx || 9999) - (b2.m5.epIdx || 9999); });
       return g;
-    }).sort(function (a, b2) { return b2.items.length - a.items.length; });
+    }).sort(function (a, b2) {
+      if ((a.newCnt > 0) !== (b2.newCnt > 0)) return a.newCnt > 0 ? -1 : 1;
+      return (b2.latestMs - a.latestMs) || (b2.items.length - a.items.length);
+    });
   });
   var activeSrcs = V56_ATLAS_SOURCES.filter(function (s) { return bySrc[s.key].count > 0; }).length;
   return { bySrc: bySrc, total: total, activeSrcs: activeSrcs, grpTotal: grpTotal, deep3mCnt: deep3mCnt };
@@ -5185,7 +5230,7 @@ function buildAtlasModalBody_() {
     var gRows = curB.grpList.slice(0, 80).map(function (g) {
       return '<div class="at-row" data-act="atPickGrp" data-val="' + escapeHtml(g.key) + '">' +
         '<div style="flex:1;min-width:170px;">' +
-          '<div style="font-weight:900;font-size:13px;">' + (g.isPlaylist ? '📚 ' : '📁 ') + escapeHtml(g.title) + '</div>' +
+          '<div style="font-weight:900;font-size:13px;">' + (g.newCnt ? '<span class="new-badge-live" style="margin-right:4px;">NEW +' + g.newCnt + '</span>' : '') + (g.isPlaylist ? '📚 ' : '📁 ') + escapeHtml(g.title) + '</div>' +
           '<div style="font-size:11.5px;color:var(--muted);margin-top:2px;"><b>' + g.items.length + ' bài</b>' +
             (g.channel && g.channel !== g.title ? (' · 👤 ' + escapeHtml(g.channel)) : '') +
             (g.deepCnt ? (' · 🔬 ' + g.deepCnt + ' bóc 3p') : '') +
@@ -5554,6 +5599,7 @@ async function handleReaderV5Click(act, el) {
 // =========================================================================
 
 var _v57MetaCache = { stamp: '', map: {} };
+if (typeof VamState !== 'undefined' && VamState.v5Dense === undefined) { try { VamState.v5Dense = localStorage.getItem('vam_b3_dense_v1') !== '0'; } catch (e) { VamState.v5Dense = true; } }
 var _v57CacheBump = 0;
 
 function bumpV57Cache_() { _v57CacheBump++; }
@@ -5580,37 +5626,70 @@ function countActiveMobileFilters_() {
   return n;
 }
 
+function computeVaultLiveMatchCount_() {
+  var plLk = (typeof buildNightPlaylistLookup_ === 'function') ? buildNightPlaylistLookup_() : {};
+  var q = stripVN(VamState.recSearch || '').trim(), rf = VamState.recFilter || 'ALL';
+  var base = (VamState.records || []).filter(function (r) {
+    if (!r) return false;
+    if (rf === 'TRASHED') return r.status === 'TRASHED';
+    if (r.status === 'TRASHED') return false;
+    if (rf === 'PINNED' && !r.pinned) return false;
+    if (rf === 'NEW_ONLY' && !(typeof VamSeen !== 'undefined' && VamSeen.isNew(r))) return false;
+    if (rf === 'BOOK' && !(r.srcType === 'BOOK' || (r.meta && r.meta.isBook))) return false;
+    if (['AI_APP', 'GITHUB', 'FACEBOOK', 'VIDEO', 'FORUM'].indexOf(rf) > -1 && r.srcType !== rf) return false;
+    return !q || (typeof matchRecordFast_ === 'function' ? matchRecordFast_(r, q) : (stripVN((r.title || '') + ' ' + (r.tags || '')).indexOf(q) > -1));
+  });
+  return (typeof applyVault4AxisFilters_ === 'function') ? applyVault4AxisFilters_(base, plLk).length : base.length;
+}
+
+function renderActiveFilterChipsBar_(matchedCnt, totalCnt) {
+  var chips = [], srcLbl = { NEW_ONLY: '🔴 Mới (NEW)', VIDEO: '🎬 Video', BOOK: '📚 Sách PDF', FORUM: '💬 Forum', FACEBOOK: '📘 FB', GITHUB: '🐙 GitHub', AI_APP: '📱 AI App', PINNED: '📌 Ghim' };
+  if (VamState.recFilter && VamState.recFilter !== 'ALL') chips.push('<button class="v10-fchip" data-act="recFilt" data-val="ALL">' + (srcLbl[VamState.recFilter] || escapeHtml(VamState.recFilter)) + ' ×</button>');
+  if (VamState.v5Domain && VamState.v5Domain !== 'ALL' && typeof V5_DOMAIN_META !== 'undefined' && V5_DOMAIN_META[VamState.v5Domain]) chips.push('<button class="v10-fchip" data-act="v10ClearAxis" data-k="v5Domain">' + escapeHtml(V5_DOMAIN_META[VamState.v5Domain].lbl) + ' ×</button>');
+  if (VamState.v5Channel && VamState.v5Channel !== 'ALL') chips.push('<button class="v10-fchip" data-act="v10ClearAxis" data-k="v5Channel">👤 ' + escapeHtml(VamState.v5Channel.substring(0, 18)) + ' ×</button>');
+  if (VamState.v5Study && VamState.v5Study !== 'ALL') { var stL = { NONE: '⬜ Chưa học', STUDYING: '🟡 Đang học', MASTERED: '✅ Đã nắm', DEEP3M: '🔬 Bóc 3p' }; chips.push('<button class="v10-fchip" data-act="v10ClearAxis" data-k="v5Study">' + (stL[VamState.v5Study] || VamState.v5Study) + ' ×</button>'); }
+  if (VamState.v5Tag) chips.push('<button class="v10-fchip is-tag" data-act="v5PickTag" data-val="' + escapeHtml(VamState.v5Tag) + '">#' + escapeHtml(VamState.v5Tag.substring(0, 16)) + ' ×</button>');
+  var sortLbl = { NEWEST: '🕒 Mới nhất', COUNT: '📊 Nhiều tập', RATING: '🔥 Điểm cao', EPISODE: '🔢 #1→N' }[VamState.v5Sort || 'NEWEST'] || '🕒 Mới nhất';
+  if (!chips.length && (VamState.v5Sort || 'NEWEST') === 'NEWEST' && !(VamState.recSearch || '').trim()) return '';
+  return '<div class="v10-filter-bar"><span class="v10-fstat">Hiển thị <b>' + matchedCnt + '</b>/' + totalCnt + ' · ' + sortLbl + '</span>' + chips.join('') +
+    (chips.length ? '<button class="v10-fchip is-clr" data-act="v5ResetFilters">↺ Xóa lọc</button>' : '') + '</div>';
+}
+
 function renderMobileVaultBar_() {
-  var cnt = countActiveMobileFilters_(), vMode = VamState.v5ViewMode || 'series';
+  var cnt = countActiveMobileFilters_(), vMode = VamState.v5ViewMode || 'series', dense = VamState.v5Dense !== false;
+  var newCnt = (typeof VamSeen !== 'undefined') ? (VamState.records || []).filter(function (r) { return VamSeen.isNew(r); }).length : 0;
+  var isNewOn = VamState.recFilter === 'NEW_ONLY';
   return '<div class="v57-mob-bar">' +
     '<div class="v57-mob-row1">' +
       '<input class="inp v57-mob-search" data-in="recSearch" value="' + escapeHtml(VamState.recSearch || '') + '" placeholder="🔍 Tìm nhanh không dấu...">' +
       '<button class="v57-mob-ico" data-act="openKnowledgeAtlas" title="Bản Đồ Kho 3 Tầng">🗺️</button>' +
       '<button class="v57-mob-ico is-amber" data-act="openTagCloud" title="Tag Cloud Song Ngữ">🏷️</button>' +
-      '<button class="v57-mob-ico ' + (cnt ? 'is-active' : '') + '" data-act="v57OpenMobFilter" title="Bộ lọc nâng cao">🎛️' + (cnt ? ('<span class="v57-mob-dot">' + cnt + '</span>') : '') + '</button>' +
+      '<button class="v57-mob-ico ' + (cnt ? 'is-active' : '') + '" data-act="v57OpenMobFilter" title="Bộ lọc thông minh">🎛️' + (cnt ? ('<span class="v57-mob-dot">' + cnt + '</span>') : '') + '</button>' +
     '</div>' +
     '<div class="v57-mob-row2">' +
-      '<button class="pill ' + (vMode === 'series' ? 'active' : '') + '" style="flex:1;font-size:11.5px;padding:5px 8px;" data-act="v5SetMode" data-val="series">📚 Khóa Học</button>' +
-      '<button class="pill ' + (vMode === 'flat' ? 'active' : '') + '" style="flex:1;font-size:11.5px;padding:5px 8px;" data-act="v5SetMode" data-val="flat">📄 Phẳng</button>' +
-      (VamState.v5Tag ? ('<button class="pill active" style="font-size:11px;padding:5px 8px;background:#b45309;border-color:#92400e;" data-act="v5PickTag" data-val="' + escapeHtml(VamState.v5Tag) + '">#' + escapeHtml(VamState.v5Tag.substring(0, 14)) + ' ×</button>') : '') +
-      (cnt ? '<button class="pill" style="font-size:11px;padding:5px 8px;color:#b91c1c;border-color:#fca5a5;" data-act="v5ResetFilters">✕ Xóa lọc</button>' : '') +
+      '<button class="pill ' + (vMode === 'series' ? 'active' : '') + '" style="font-size:11px;padding:4px 8px;" data-act="v5SetMode" data-val="series">📚 Khóa</button>' +
+      '<button class="pill ' + (vMode === 'flat' ? 'active' : '') + '" style="font-size:11px;padding:4px 8px;" data-act="v5SetMode" data-val="flat">📄 Phẳng</button>' +
+      (newCnt ? ('<button class="pill ' + (isNewOn ? 'active' : '') + '" style="font-size:11px;padding:4px 8px;' + (isNewOn ? 'background:#dc2626;border-color:#b91c1c;color:#fff;' : 'border-color:#fca5a5;color:#dc2626;') + '" data-act="recFilt" data-val="' + (isNewOn ? 'ALL' : 'NEW_ONLY') + '">🔴 Mới (' + newCnt + ')</button>') : '') +
+      '<button class="pill ' + (dense ? 'active' : '') + '" style="font-size:11px;padding:4px 8px;" data-act="v10ToggleDense" title="Đổi thẻ siêu gọn / chi tiết">' + (dense ? '☰ Gọn' : '🗂️ Đầy đủ') + '</button>' +
     '</div></div>';
 }
 
 function openMobileFilterSheet_() {
   var plLk = (typeof buildNightPlaylistLookup_ === 'function') ? buildNightPlaylistLookup_() : {};
-  var chCnt = {};
+  var chCnt = Object.create(null);
   (VamState.records || []).forEach(function (r) {
     if (!r || r.status === 'TRASHED') return;
     var m5 = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(r, plLk) : { channel: '' };
     if (m5.channel) chCnt[m5.channel] = (chCnt[m5.channel] || 0) + 1;
   });
-  var topChs = Object.keys(chCnt).sort(function (a, b) { return chCnt[b] - chCnt[a]; }).slice(0, 40);
-  var srcPills = [['ALL', 'Tất cả'], ['VIDEO', '🎬 Video'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GitHub'], ['AI_APP', '📱 AI App'], ['PINNED', '📌 Ghim']].map(function (f) {
+  var topChs = Object.keys(chCnt).sort(function (a, b) { return chCnt[b] - chCnt[a]; }).slice(0, 45);
+  var liveCnt = computeVaultLiveMatchCount_();
+  var srcPills = [['ALL', 'Tất cả'], ['NEW_ONLY', '🔴 Mới'], ['VIDEO', '🎬 Video'], ['BOOK', '📚 Sách PDF'], ['FORUM', '💬 Forum'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GitHub'], ['AI_APP', '📱 AI App'], ['PINNED', '📌 Ghim']].map(function (f) {
     return '<button class="pill ' + (VamState.recFilter === f[0] ? 'active' : '') + '" data-act="v57SheetRecFilt" data-val="' + f[0] + '">' + f[1] + '</button>';
   }).join('');
 
-  var body = '<div style="display:flex;flex-direction:column;gap:9px;">' +
+  var body = '<div id="v10MobFiltBody" style="display:flex;flex-direction:column;gap:9px;">' +
+    '<div style="padding:7px 10px;border-radius:8px;background:#eff6ff;border:1px solid #93c5fd;font-size:12px;font-weight:900;color:#1d4ed8;display:flex;justify-content:space-between;align-items:center;"><span>🎯 Đang khớp bộ lọc hiện tại:</span><span class="badge b-info" style="font-size:12px;">' + liveCnt + ' hồ sơ</span></div>' +
     '<div><div style="font-size:11.5px;font-weight:900;color:var(--muted);margin-bottom:5px;">📂 Loại nguồn:</div><div class="pill-bar" style="margin:0;">' + srcPills + '</div></div>' +
     '<div><label style="font-size:11.5px;font-weight:900;color:var(--muted);">🌐 Lĩnh vực:</label><select class="sel" style="margin-top:4px;" data-chg="v5Domain"><option value="ALL">Mọi lĩnh vực</option>' +
       Object.keys(V5_DOMAIN_META).map(function (k) { return '<option value="' + k + '"' + (VamState.v5Domain === k ? ' selected' : '') + '>' + V5_DOMAIN_META[k].lbl + '</option>'; }).join('') + '</select></div>' +
@@ -5622,14 +5701,14 @@ function openMobileFilterSheet_() {
           return '<option value="' + o[0] + '"' + ((VamState.v5Study || 'ALL') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
         }).join('') + '</select></div>' +
       '<div><label style="font-size:11.5px;font-weight:900;color:var(--muted);">↕️ Sắp xếp:</label><select class="sel" style="margin-top:4px;" data-chg="v5Sort">' +
-        [['NEWEST', '🕒 Mới nhất'], ['RATING', '🔥 Điểm cao nhất'], ['EPISODE', '🔢 Tập #1→#N']].map(function (o) {
+        [['NEWEST', '🕒 Mới nhất (NEW lên đỉnh)'], ['COUNT', '📊 Nhiều tập nhất'], ['RATING', '🔥 Điểm cao nhất'], ['EPISODE', '🔢 Tập #1→#N']].map(function (o) {
           return '<option value="' + o[0] + '"' + ((VamState.v5Sort || 'NEWEST') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
         }).join('') + '</select></div></div>' +
     '<div style="display:flex;gap:6px;margin-top:4px;">' +
       '<button class="btn btn-red" style="flex:1;" data-act="v57SheetReset">↺ Đặt Lại</button>' +
-      '<button class="btn btn-primary" style="flex:1;" data-act="closeModal">✅ Áp Dụng</button>' +
+      '<button class="btn btn-primary" style="flex:1;font-weight:900;" data-act="v57SheetApply">✅ Áp Dụng (' + liveCnt + ')</button>' +
     '</div></div>';
-  VamUI.openModal('🎛️ Bộ Lọc Thông Minh (Mobile)', body, '');
+  VamUI.openModal('🎛️ Bộ Lọc Thông Minh', body, '');
 }
 
 function openSeriesBottomSheet_(gKey) {
@@ -5688,7 +5767,10 @@ async function handleMobileUxClick(act, el) {
   if (act === 'v57SeriesSheet') { openSeriesBottomSheet_(el.getAttribute('data-k')); return true; }
   if (act === 'v57OpenReaderSheet') { openReaderQuickSheet_(el.getAttribute('data-id')); return true; }
   if (act === 'v57ToggleMobS3') { VamState.v57MobS3Open = !VamState.v57MobS3Open; renderApp(); return true; }
-  if (act === 'v57SheetRecFilt') { VamState.recFilter = el.getAttribute('data-val') || 'ALL'; VamState.vaultLimit = 25; openMobileFilterSheet_(); renderApp(); return true; }
+  if (act === 'v57SheetRecFilt') { VamState.recFilter = el.getAttribute('data-val') || 'ALL'; VamState.vaultLimit = 30; openMobileFilterSheet_(); renderApp(); return true; }
+  if (act === 'v57SheetApply') { VamUI.closeModal(); var mc = computeVaultLiveMatchCount_(); renderApp(); VamUI.toast('🎛️ Đang hiển thị ' + mc + ' hồ sơ khớp bộ lọc!'); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
+  if (act === 'v10ToggleDense') { VamState.v5Dense = (VamState.v5Dense === false); try { localStorage.setItem('vam_b3_dense_v1', VamState.v5Dense ? '1' : '0'); } catch (e) {} renderApp(); return true; }
+  if (act === 'v10ClearAxis') { var ak = el.getAttribute('data-k'); if (ak) { VamState[ak] = 'ALL'; VamState.vaultLimit = 30; renderApp(); } return true; }
   if (act === 'v57SheetReset') { VamUI.closeModal(); if (typeof handleVaultV5Click === 'function') await handleVaultV5Click('v5ResetFilters', el); return true; }
   if (act === 'v57SheetToggleSer') { VamUI.closeModal(); if (typeof handleVaultV5Click === 'function') await handleVaultV5Click('v5ToggleSeries', el); return true; }
   if (act === 'v57SheetAct') { var sub = el.getAttribute('data-sub'); VamUI.closeModal(); if (sub && typeof handlePhase4Click === 'function') await handlePhase4Click(sub, el); return true; }
@@ -5969,7 +6051,7 @@ document.addEventListener('input', function (ev) {
 // =========================================================================
 
 var VamSeen = (function () {
-  var LS_MAP = 'vam_seen_ids_v1', LS_BASE = 'vam_seen_base_v1', WINDOW_MS = 24 * 3600000;
+  var LS_MAP = 'vam_seen_ids_v1', LS_BASE = 'vam_seen_base_v1', WINDOW_MS = 48 * 3600000;
   var map = {}, baseTs = 0, calChecked = false;
   try { map = JSON.parse(localStorage.getItem(LS_MAP) || '{}') || {}; } catch (e) { map = {}; }
   try { baseTs = parseInt(localStorage.getItem(LS_BASE) || '0', 10) || 0; } catch (e) { baseTs = 0; }
@@ -6009,7 +6091,7 @@ var VamSeen = (function () {
   function isNew(rec) {
     if (!rec || rec.status === 'TRASHED') return false;
     if (map[rec.id]) return false;
-    var ts = parseDateMs_(rec.createdAt);
+    var ts = Math.max(parseDateMs_(rec.createdAt), parseDateMs_(rec.updatedAt));
     if (!ts) return false;
     var cutoff = Math.max(Date.now() - WINDOW_MS, baseTs);
     return ts > cutoff;
@@ -6186,6 +6268,49 @@ function handleB3NewUxClick_(act, el) {
   return false;
 }
 
+function buildCourseEpSliceAndBar_(g, shownEps) {
+  var k = g.key, tot = shownEps.length;
+  var qRaw = (VamState.v5EpSearch && VamState.v5EpSearch[k]) || '', q = stripVN(qRaw).trim();
+  var list = q ? shownEps.filter(function (x) { return stripVN((x.r.title || '') + ' ' + (x.m5.cleanSum || '') + ' #' + (x.m5.epIdx || '')).indexOf(q) > -1; }) : shownEps;
+  var grpSize = 50, gCnt = Math.ceil(list.length / grpSize);
+  var selPg = (VamState.v5EpPage && VamState.v5EpPage[k]) ? parseInt(VamState.v5EpPage[k], 10) : 1;
+  if (selPg > gCnt) selPg = 1;
+  var finalSlice = (gCnt > 1 && selPg > 0) ? list.slice((selPg - 1) * grpSize, selPg * grpSize) : list;
+  var searchHtml = tot > 15 ? ('<input class="inp" style="padding:5px 9px;font-size:12px;margin-bottom:5px;" data-in="v5EpSearch" data-k="' + escapeHtml(k) + '" value="' + escapeHtml(qRaw) + '" placeholder="🔍 Tìm nhanh trong ' + tot + ' tập của khóa này (VD: #55, Kling, Sora)...">') : '';
+  var pgBar = '';
+  if (gCnt > 1) {
+    var btns = [];
+    for (var p = 1; p <= gCnt; p++) {
+      var a = (p - 1) * grpSize + 1, b = Math.min(list.length, p * grpSize);
+      btns.push('<button class="pill ' + (selPg === p ? 'active' : '') + '" style="font-size:11px;padding:3px 9px;" data-act="v5SetEpPage" data-k="' + escapeHtml(k) + '" data-pg="' + p + '">Tập ' + a + '–' + b + '</button>');
+    }
+    btns.push('<button class="pill ' + (selPg === 0 ? 'active' : '') + '" style="font-size:11px;padding:3px 9px;" data-act="v5SetEpPage" data-k="' + escapeHtml(k) + '" data-pg="0">Tất cả (' + list.length + ')</button>');
+    pgBar = '<div class="pill-bar" style="margin:0 0 6px 0;">' + btns.join('') + '</div>';
+  }
+  return { slice: finalSlice, topHtml: searchHtml + pgBar, totalMatched: list.length };
+}
+
+function renderThinVaultCardHtml_(r, m5, ckHtml, srcCls, isNewR, dtShort, showTags) {
+  var srcIc = { VIDEO: '🎬', BOOK: '📚', FORUM: '💬', FACEBOOK: '📘', GITHUB: '🐙', AI_APP: '📱' }[r.srcType] || '📄';
+  var subBits = [];
+  if (m5.channel) subBits.push('👤 ' + escapeHtml(m5.channel.substring(0, 22)));
+  if (m5.playlist) subBits.push('📚 ' + escapeHtml(m5.playlist.substring(0, 24)) + (m5.epIdx ? (' #' + m5.epIdx) : ''));
+  if (m5.durStr) subBits.push('⏱' + escapeHtml(m5.durStr));
+  if (dtShort) subBits.push(dtShort);
+  if (showTags && showTags.length) subBits.push('#' + escapeHtml(showTags[0]));
+  return '<div class="rec-card v5-card v10-thin-card ' + srcCls + (isNewR ? ' is-new-rec' : '') + (m5.studySt === 'MASTERED' ? ' is-mastered' : '') + '" data-swipe-id="' + escapeHtml(r.id) + '" data-act="openRecord" data-id="' + escapeHtml(r.id) + '">' +
+    '<div class="v10-thin-row1">' + ckHtml +
+      '<div class="v10-thin-main">' +
+        '<div class="v10-thin-tit">' + (isNewR ? '<span class="new-badge-live">NEW</span> ' : '') + '<span class="v10-src-ic">' + srcIc + '</span> ' + (r.pinned ? '📌 ' : '') + escapeHtml(r.title) + '</div>' +
+        '<div class="v10-thin-sub">' + subBits.join(' · ') + '</div>' +
+      '</div>' +
+      '<div class="v10-thin-acts" data-stop="1">' +
+        (m5.isDeep3m ? '<span class="badge b-ok" style="font-size:9.5px;padding:1px 5px;">3p</span>' : '') +
+        (typeof renderStudyPillHtml_ === 'function' ? renderStudyPillHtml_(r.id, m5.studySt) : '') +
+        '<button class="btn btn-sm" style="min-height:24px;padding:1px 6px;" data-act="openRecSheet" data-id="' + escapeHtml(r.id) + '">•••</button>' +
+      '</div></div></div>';
+}
+
 
 // =========================================================================
 // FILE: vam_vault_v5.js | VAM CLOUD PRO v5.1 PHASE 2 (BLD-20261216-VAM-V5.1)
@@ -6327,6 +6452,8 @@ function renderRichVaultCard_(r, plLookup) {
     return '<button class="v5-tag ' + (isC ? 'is-custom ' : '') + (actT ? 'active' : '') + '" data-act="v5PickTag" data-val="' + escapeHtml(tg) + '">' + (isC ? '⭐ #' : '#') + escapeHtml(tg) + '</button>';
   }).join('') + '</div>') : '';
 
+  var dtShort = escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : String(r.updatedAt || '').substring(0, 16));
+  if (VamState.v5Dense !== false && !isTrash && typeof renderThinVaultCardHtml_ === 'function') return renderThinVaultCardHtml_(r, m5, ckHtml, srcCls, isNewR, dtShort, showTags);
   return '<div class="rec-card v5-card ' + srcCls + (isNewR ? ' is-new-rec' : '') + (m5.studySt === 'MASTERED' ? ' is-mastered' : '') + '" data-swipe-id="' + escapeHtml(r.id) + '" data-act="openRecord" data-id="' + escapeHtml(r.id) + '">' +
     '<div style="display:flex;gap:8px;align-items:flex-start;">' + ckHtml +
       '<div style="min-width:0;flex:1;">' + metaRow +
@@ -6335,7 +6462,7 @@ function renderRichVaultCard_(r, plLookup) {
         tagsHtml +
       '</div></div>' +
     '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:7px;padding-top:6px;border-top:1px dashed var(--border);">' +
-      '<div style="font-size:11px;color:var(--muted);font-weight:700;">🕒 ' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : String(r.updatedAt || '').substring(0, 16)) + ' · ' + (typeof statusBadgeHtml_ === 'function' ? statusBadgeHtml_(getEffectiveRecStatus(r)) : '') + '</div>' +
+      '<div style="font-size:11px;color:var(--muted);font-weight:700;">🕒 ' + dtShort + ' · ' + (typeof statusBadgeHtml_ === 'function' ? statusBadgeHtml_(getEffectiveRecStatus(r)) : '') + '</div>' +
       '<div style="display:flex;gap:4px;flex-wrap:wrap;" data-stop="1">' +
         (isVidUrl && !isTrash ? '<button class="btn btn-sm btn-purple" style="min-height:26px;padding:2px 8px;" data-act="ngUpgrade3m" data-id="' + escapeHtml(r.id) + '" title="Bóc băng sâu từng mẻ 3 phút">🔬 3p</button>' : '') +
         (r.srcUrl ? '<a href="' + escapeHtml(r.srcUrl) + '" target="_blank" rel="noopener" class="btn btn-sm" style="min-height:26px;padding:2px 8px;">🔗 Nguồn</a>' : '') +
@@ -6386,12 +6513,13 @@ function renderVault4AxisFilterBar_(baseRecs, plLookup, advExtraHtml) {
   '</div>';
 
   // HANG 3 (PC): 1 dai loc nhanh duy nhat (Nguon + 6 Tag sach noi bat nhat)!
-  var quickSrcs = [['ALL', 'Tất cả'], ['VIDEO', '🎬 Video'], ['BOOK', '📚 Sách PDF'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GitHub'], ['AI_APP', '📱 AI App'], ['PINNED', '📌 Ghim']];
+  var quickSrcs = [['ALL', 'Tất cả'], ['NEW_ONLY', '🔴 Mới'], ['VIDEO', '🎬 Video'], ['BOOK', '📚 Sách PDF'], ['FORUM', '💬 Forum'], ['FACEBOOK', '📘 FB'], ['GITHUB', '🐙 GitHub'], ['AI_APP', '📱 AI App'], ['PINNED', '📌 Ghim']];
   var row3 = '<div class="v60-row3">' +
     quickSrcs.map(function (f) {
       return '<button class="pill ' + (VamState.recFilter === f[0] ? 'active' : '') + '" style="font-size:11.5px;padding:3px 9px;" data-act="recFilt" data-val="' + f[0] + '">' + f[1] + '</button>';
     }).join('') +
     '<button class="pill ' + (VamState.v5Study === 'DEEP3M' ? 'active' : '') + '" style="font-size:11.5px;padding:3px 9px;" data-act="v60ToggleDeep3m">🔬 Bóc 3p</button>' +
+    '<button class="pill ' + (VamState.v5Dense !== false ? 'active' : '') + '" style="font-size:11.5px;padding:3px 9px;" data-act="v10ToggleDense">' + (VamState.v5Dense !== false ? '☰ Gọn' : '🗂️ Đầy đủ') + '</button>' +
     (topTags.length ? '<span style="opacity:.35;margin:0 2px;">|</span>' : '') +
     topTags.map(function (tg) {
       var act = stripVN(VamState.v5Tag || '') === stripVN(tg), isC = !!cusCnt[tg];
@@ -6429,6 +6557,10 @@ function applyVault4AxisFilters_(recs, plLookup) {
   });
   if (sortBy === 'RATING') out.sort(function (a, b) { return (extractRecMeta5D_(b, plLookup).density || 0) - (extractRecMeta5D_(a, plLookup).density || 0); });
   else if (sortBy === 'EPISODE') out.sort(function (a, b) { return (extractRecMeta5D_(a, plLookup).epIdx || 9999) - (extractRecMeta5D_(b, plLookup).epIdx || 9999); });
+  else {
+    var gMs = function (r) { return (typeof VamSeen !== 'undefined') ? Math.max(VamSeen.parseDateMs(r.updatedAt), VamSeen.parseDateMs(r.createdAt)) : 0; };
+    out.sort(function (a, b) { var na = (typeof VamSeen !== 'undefined' && VamSeen.isNew(a)) ? 1 : 0, nb = (typeof VamSeen !== 'undefined' && VamSeen.isNew(b)) ? 1 : 0; return (nb - na) || (gMs(b) - gMs(a)); });
+  }
   return out;
 }
 
@@ -6436,9 +6568,11 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
   if (!filtered.length) {
     return '<div class="card" style="text-align:center;padding:24px;color:var(--muted);">Không có hồ sơ nào khớp bộ lọc hiện tại. <div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" data-act="v5ResetFilters">↺ Đặt lại bộ lọc</button><button class="btn btn-sm btn-green" data-act="goTab" data-val="step1">🟩 Sang Bước 1: Thu Hoạch</button></div></div>';
   }
-  var vMode = VamState.v5ViewMode || 'series', lim = VamState.vaultLimit || 25;
+  var totAll = (VamState.records || []).filter(function (x) { return x && x.status !== 'TRASHED'; }).length;
+  var chipBar = (typeof renderActiveFilterChipsBar_ === 'function') ? renderActiveFilterChipsBar_(filtered.length, totAll) : '';
+  var vMode = VamState.v5ViewMode || 'series', lim = VamState.vaultLimit || 35;
   if (vMode === 'flat' || VamState.recFilter === 'TRASHED') {
-    return filtered.slice(0, lim).map(function (r) { return renderRichVaultCard_(r, plLookup); }).join('') +
+    return chipBar + filtered.slice(0, lim).map(function (r) { return renderRichVaultCard_(r, plLookup); }).join('') +
       (filtered.length > lim ? renderVaultMorePager_(lim, filtered.length) : '');
   }
 
@@ -6487,7 +6621,8 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
     if (chBuckets[k].items.length >= 3) seriesArr.push(chBuckets[k]);
     else chBuckets[k].items.forEach(function (x) { singles.push(x.r); });
   });
-  seriesArr.sort(function (a, b) { return b.items.length - a.items.length; });
+  var serSort = VamState.v5Sort || 'NEWEST';
+  seriesArr.sort(function (a, b) { if (serSort === 'COUNT') return (b.items.length - a.items.length) || (b.latestMs - a.latestMs); return ((b.newCnt > 0 ? 1 : 0) - (a.newCnt > 0 ? 1 : 0)) || (b.latestMs - a.latestMs) || (b.items.length - a.items.length); });
 
   VamState._v5SeriesMeta = {};
   var seriesHtml = seriesArr.map(function (g) {
@@ -6503,7 +6638,8 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
       '<button class="pill ' + (epF === 'ALL' ? 'active' : '') + '" style="font-size:11px;padding:3px 9px;" data-act="v5SetEpFilt" data-k="' + escapeHtml(g.key) + '" data-val="ALL">Tất cả (' + g.items.length + ')</button>' +
       '<button class="pill ' + (epF === 'UNSTUDIED' ? 'active' : '') + '" style="font-size:11px;padding:3px 9px;" data-act="v5SetEpFilt" data-k="' + escapeHtml(g.key) + '" data-val="UNSTUDIED">⬜ Chưa xong (' + unStudCnt + ')</button>' +
       '<button class="pill ' + (epF === 'NEED3M' ? 'active' : '') + '" style="font-size:11px;padding:3px 9px;" data-act="v5SetEpFilt" data-k="' + escapeHtml(g.key) + '" data-val="NEED3M">🔬 Chưa bóc 3p (' + nonDeepN + ')</button></div>';
-    var epRows = open ? ('<div class="v5-ep-list">' + epFiltBar + shownEps.map(function (it, idx) {
+    var epPack = open && typeof buildCourseEpSliceAndBar_ === 'function' ? buildCourseEpSliceAndBar_(g, shownEps) : { slice: shownEps, topHtml: '' };
+    var epRows = open ? ('<div class="v5-ep-list">' + epFiltBar + epPack.topHtml + epPack.slice.map(function (it, idx) {
       var r = it.r, m5 = it.m5;
       return '<div class="v5-ep-row ' + (m5.studySt === 'MASTERED' ? 'is-mastered' : '') + '" data-act="openRecord" data-id="' + escapeHtml(r.id) + '" data-plk="' + escapeHtml(g.key) + '" data-plt="' + escapeHtml(g.title) + '">' +
         '<span class="badge b-ok" style="min-width:34px;text-align:center;">#' + (m5.epIdx || (idx + 1)) + '</span>' +
@@ -6519,21 +6655,15 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
     }).join('') + '</div>') : '';
 
     var isFavCo = (typeof VamFavB3 !== 'undefined') && VamFavB3.has('course', g.title);
-    var newBdg = g.newCnt ? '<span class="new-badge-live">NEW +' + g.newCnt + '</span>' : '';
+    var newBdg = g.newCnt ? '<span class="new-badge-live">NEW +' + g.newCnt + '</span> ' : '';
     return '<div class="v5-series-card src-vid ' + (open ? 'is-open' : '') + '">' +
       '<div class="v5-series-hd" data-act="v5ToggleSeries" data-k="' + escapeHtml(g.key) + '">' +
-        '<div style="flex:1;min-width:200px;">' +
-          '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-bottom:4px;">' +
-            newBdg +
-            '<span class="badge ' + g.domainMeta.cls + '">' + escapeHtml(g.domainMeta.lbl) + '</span>' +
-            (g.channel ? '<span class="v5-ch-pill">👤 ' + escapeHtml(g.channel) + '</span>' : '') +
-            '<span style="font-size:11px;font-weight:800;color:var(--muted);">🎬 ' + g.items.length + ' tập' + (g.durSum ? (' · ⏱ ' + fmtDurShort_(g.durSum)) : '') + (g.deepCnt ? (' · 🔬 ' + g.deepCnt + '/' + g.items.length) : '') + (g.latestStr ? (' · 🕒 ' + escapeHtml(g.latestStr)) : '') + '</span>' +
-          '</div>' +
-          '<div style="font-weight:900;font-size:14.5px;line-height:1.35;">' + escapeHtml(g.title) + '</div>' +
-          '<div style="display:flex;align-items:center;gap:8px;margin-top:6px;">' +
-            '<div class="ng-prog-track" style="flex:1;margin:0;"><div class="ng-prog-fill" style="width:' + Math.max(pctM ? 4 : 0, pctM) + '%;background:#16a34a;"></div></div>' +
-            '<small style="font-weight:800;color:#15803d;white-space:nowrap;">' + g.masteredCnt + '/' + g.items.length + ' (' + pctM + '%)</small>' +
-          '</div>' +
+        '<div style="flex:1;min-width:190px;">' +
+          '<div style="font-weight:900;font-size:13.5px;line-height:1.32;">' + newBdg + escapeHtml(g.title) + '</div>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:3px;font-size:11px;font-weight:700;color:var(--muted);">' +
+            (g.channel ? '<span style="color:#0369a1;font-weight:800;">👤 ' + escapeHtml(g.channel) + '</span> · ' : '') +
+            '<span>🎬 ' + g.items.length + ' tập' + (g.durSum ? (' · ⏱ ' + fmtDurShort_(g.durSum)) : '') + (g.deepCnt ? (' · 🔬 ' + g.deepCnt + '/' + g.items.length) : '') + (g.latestStr ? (' · 🕒 ' + escapeHtml(g.latestStr)) : '') + '</span></div>' +
+          '<div style="display:flex;align-items:center;gap:6px;margin-top:4px;"><div class="ng-prog-track" style="flex:1;margin:0;height:5px;"><div class="ng-prog-fill" style="width:' + Math.max(pctM ? 4 : 0, pctM) + '%;background:#16a34a;"></div></div><small style="font-weight:800;color:#15803d;white-space:nowrap;font-size:10.5px;">' + g.masteredCnt + '/' + g.items.length + ' (' + pctM + '%)</small></div>' +
         '</div>' +
         '<div style="display:flex;gap:5px;flex-wrap:wrap;flex-shrink:0;align-items:center;" data-stop="1">' +
           '<button class="btn btn-sm ' + (isFavCo ? 'btn-amber' : '') + '" data-act="b3ToggleFav" data-kind="course" data-val="' + escapeHtml(g.title) + '" data-lbl="' + escapeHtml(g.title) + '" title="Ghim khóa học thường dùng">' + (isFavCo ? '⭐' : '☆') + '</button>' +
@@ -6551,7 +6681,7 @@ function renderVaultSeriesOrFlat_(filtered, plLookup) {
   var singlesHdr = (seriesArr.length && singles.length) ? ('<div class="b3c-grid-full" style="font-size:12px;font-weight:900;color:var(--muted);margin:8px 0 2px;">📄 Hồ Sơ Lẻ Khác (' + singles.length + ' mục — App, GitHub, FB, Video lẻ)</div>') : '';
   var singlesHtml = singles.slice(0, lim).map(function (r) { return renderRichVaultCard_(r, plLookup); }).join('') +
     (singles.length > lim ? renderVaultMorePager_(lim, singles.length) : '');
-  return seriesHtml + singlesHdr + singlesHtml;
+  return chipBar + seriesHtml + singlesHdr + singlesHtml;
 }
 
 function renderVaultMorePager_(lim, total) {
@@ -6563,7 +6693,8 @@ async function handleVaultV5Click(act, el) {
   if (act === 'v60ToggleAdv') { VamState.v60AdvOpen = !VamState.v60AdvOpen; renderApp(); return true; }
   if (act === 'v60ToggleDeep3m') { VamState.v5Study = (VamState.v5Study === 'DEEP3M') ? 'ALL' : 'DEEP3M'; VamState.vaultLimit = 25; renderApp(); return true; }
   if (act === 'v5SetMode') { VamState.v5ViewMode = el.getAttribute('data-val') || 'series'; renderApp(); return true; }
-  if (act === 'v5SetEpFilt') { var fk = el.getAttribute('data-k'); if (fk) { VamState.v5EpFilt = VamState.v5EpFilt || {}; VamState.v5EpFilt[fk] = el.getAttribute('data-val') || 'ALL'; renderApp(); } return true; }
+  if (act === 'v5SetEpFilt') { var fk = el.getAttribute('data-k'); if (fk) { VamState.v5EpFilt = VamState.v5EpFilt || {}; VamState.v5EpFilt[fk] = el.getAttribute('data-val') || 'ALL'; if (VamState.v5EpPage) VamState.v5EpPage[fk] = 1; renderApp(); } return true; }
+  if (act === 'v5SetEpPage') { var pk = el.getAttribute('data-k'); if (pk) { VamState.v5EpPage = VamState.v5EpPage || {}; VamState.v5EpPage[pk] = parseInt(el.getAttribute('data-pg'), 10); renderApp(); } return true; }
   if (act === 'v5ToggleSeries') { var k = el.getAttribute('data-k'); if (k) { VamState.v5SeriesOpen = VamState.v5SeriesOpen || {}; VamState.v5SeriesOpen[k] = !VamState.v5SeriesOpen[k]; renderApp(); } return true; }
   if (act === 'v5PickChannel') { var c = el.getAttribute('data-val') || 'ALL'; VamState.v5Channel = (VamState.v5Channel === c) ? 'ALL' : c; VamState.vaultLimit = 25; renderApp(); return true; }
   if (act === 'v5PickTag') { var t = el.getAttribute('data-val') || ''; VamState.v5Tag = (stripVN(VamState.v5Tag || '') === stripVN(t)) ? '' : t; VamState.vaultLimit = 25; renderApp(); return true; }
@@ -6591,7 +6722,9 @@ async function handleVaultV5Click(act, el) {
 function handleVaultV5Change(target) {
   var k = target && target.getAttribute('data-chg');
   if (k === 'v5Domain' || k === 'v5Channel' || k === 'v5Study' || k === 'v5Sort') {
-    VamState[k] = target.value; VamState.vaultLimit = 25; renderApp(); return true;
+    VamState[k] = target.value; VamState.vaultLimit = 35; renderApp();
+    if (document.getElementById('v10MobFiltBody') && typeof openMobileFilterSheet_ === 'function') openMobileFilterSheet_();
+    return true;
   }
   return false;
 }
@@ -6894,7 +7027,7 @@ function renderB3CabinetDesktop_(allActive, finalFiltered, plLookup, cabs, b3Sub
         '<button class="b1-vsbtn ' + (vMode === 'flat' && _b3Cab.layout !== 'table' ? 'active' : '') + '" data-act="b3CabLayout" data-val="flat">📄 Phẳng</button>' +
       '</div>' +
       '<select class="inp" style="width:auto;min-height:32px;padding:3px 7px;font-size:11.5px;font-weight:800;" data-chg="v5Sort">' +
-        [['NEWEST', '🕒 Mới nhất'], ['RATING', '🔥 Điểm cao'], ['EPISODE', '🔢 Tập #1→N']].map(function (o) {
+        [['NEWEST', '🕒 Mới nhất (NEW đỉnh)'], ['COUNT', '📊 Nhiều tập nhất'], ['RATING', '🔥 Điểm cao'], ['EPISODE', '🔢 Tập #1→N']].map(function (o) {
           return '<option value="' + o[0] + '"' + (sortBy === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
         }).join('') +
       '</select>' +
@@ -7002,7 +7135,7 @@ function computeCrossScopeTags_(baseFiltered, plLookup) {
   var stamp = [baseFiltered.length, baseFiltered[0] ? baseFiltered[0].id : '', dom, ch, st, VamState.selCab, VamState.selDrawer, VamState.recFilter, VamState.recSearch || ''].join('|');
   if (_b3Pro.tagStamp === stamp) return _b3Pro.tagCache;
 
-  var cntMap = {}, cusSet = {};
+  var cntMap = Object.create(null), cusSet = Object.create(null);
   baseFiltered.forEach(function (r) {
     var m5 = (typeof extractRecMeta5D_ === 'function') ? extractRecMeta5D_(r, plLookup) : { domain: 'GENERAL', channel: '', studySt: 'NONE', tags: [], customTags: [] };
     if (dom !== 'ALL' && m5.domain !== dom) return;
@@ -7019,7 +7152,7 @@ function computeCrossScopeTags_(baseFiltered, plLookup) {
     return { tag: t, count: cntMap[t], isCustom: !!cusSet[t] };
   }).sort(function (a, b) {
     if (a.isCustom !== b.isCustom) return a.isCustom ? -1 : 1;
-    return b.count - a.count || a.tag.localeCompare(b.tag);
+    return (b.count - a.count) || String(a.tag || '').localeCompare(String(b.tag || ''));
   });
   if (typeof dedupeBilingualTags_ === 'function') { var keep = dedupeBilingualTags_(arr.map(function (x) { return x.tag; }), 10); var kSet = {}; keep.forEach(function (k) { kSet[k] = true; }); arr = arr.filter(function (x) { return kSet[x.tag]; }); }
   arr = arr.slice(0, 10);
@@ -11446,13 +11579,15 @@ async function handleExpiryClick(act, el) {
 function classifyNightError_(errTxt) {
   var s = String(errTxt || '').trim();
   if (!s) return { tier: 'OTHER', icon: '⚠️', label: 'Lỗi xử lý', cls: 'is-temp', retryable: true, hint: '' };
-  if (/available to this chann|members[- ]?only|member-only|join this channel|private video|video unavailable|deleted video|removed by|copyright|sign in to confirm your age|age[- ]?restricted|không tồn tại|riêng tư|hội viên|khóa quyền xem|khóa nguồn/i.test(s)) {
+  var isTruePerm = /available to this chann|members[- ]?only|member-only|join this channel|private video|deleted video|removed by|copyright|sign in to confirm your age|age[- ]?restricted/i.test(s);
+  var isFalseUnavail = /video unavailable|this content isn't available|not a bot/i.test(s) && !isTruePerm;
+  if (isTruePerm) {
     return {
       tier: 'PERM', icon: '🔒', label: 'Khóa nguồn / Hội viên', cls: 'is-perm', retryable: false,
       hint: 'Video YouTube bị khóa hội viên / riêng tư — bỏ qua, không cần chạy lại tốn quota!'
     };
   }
-  if (/not a bot|hạn chế truy cập gemini yt-direct|429|503|502|504|timeout|timed out|hết thời gian|quá hạn|quét quá|quota|rate limit|tạm|hạn mức|connection|reset|extract any player/i.test(s)) {
+  if (isFalseUnavail || /hạn chế truy cập gemini yt-direct|429|503|502|504|timeout|timed out|hết thời gian|quá hạn|quét quá|quota|rate limit|tạm|hạn mức|connection|reset|extract any player/i.test(s)) {
     return {
       tier: 'TEMP', icon: '⏳', label: 'Lỗi tạm / Nghẽn', cls: 'is-temp', retryable: true,
       hint: 'Lỗi tạm thời do nghẽn mạng / 429 / 503 — bấm Chạy Lại Lỗi để thử lại.'
@@ -13546,7 +13681,7 @@ async function executeCaptureDockDispatch_() {
       var src = _capDock.skipDup ? an.fresh : an.allParsed;
       var dupSkipped = _capDock.skipDup ? an.dups.length : 0;
       if (src.video.length) {
-        var rV = await VamApi.post({ mode: 'night', cmd: 'enqueueNightUrls', rawUrls: src.video.slice(0, 30).join('\n'), domainCode: _capDock.domain || 'VIBE_AI' }, 35000);
+        var rV = await VamApi.post({ mode: 'night', cmd: 'enqueueNightUrls', rawUrls: src.video.slice(0, 100).join('\n'), domainCode: _capDock.domain || 'VIBE_AI' }, 35000);
         if (rV && rV.status === 'ok') { if (rV.state) VamState.nightState = rV.state; rep.push('🎬 ' + Math.min(30, src.video.length) + ' Video→B2'); }
       }
       var drvAll = src.drive.concat(src.short);
@@ -13602,7 +13737,7 @@ function groupFbVideoQueue_(fbQ) {
     if (!byLbl[k]) byLbl[k] = { key: k, items: [] };
     byLbl[k].items.push(it);
   });
-  return Object.keys(byLbl).map(function (k) { return byLbl[k]; }).sort(function (a, b) { return b.items.length - a.items.length || a.key.localeCompare(b.key); });
+  return Object.keys(byLbl).map(function (k) { return byLbl[k]; }).sort(function (a, b) { return (b.items.length - a.items.length) || String(a.key || '').localeCompare(String(b.key || '')); });
 }
 
 function renderFbVideoQueueStrip_(fbQ) {
@@ -15392,7 +15527,7 @@ function buildFbSourceDirectory_(fbRecs) {
     if (lks.some(function (u) { return classifyLinkChip_(u).kind === 'DRIVE'; })) box.drv++;
     if (lks.some(function (u) { return classifyLinkChip_(u).kind === 'VIDEO'; })) box.vid++;
   });
-  var list = Object.keys(byKey).map(function (k) { return byKey[k]; }).sort(function (a, b) { return b.total - a.total || a.name.localeCompare(b.name); });
+  var list = Object.keys(byKey).map(function (k) { return byKey[k]; }).sort(function (a, b) { return (b.total - a.total) || String(a.name || '').localeCompare(String(b.name || '')); });
   list.forEach(function (s) { if (s.kind !== 'OTHER') kindCounts.ALL++; if (kindCounts[s.kind] !== undefined) kindCounts[s.kind]++; });
   return { list: list, kindCounts: kindCounts, byKey: byKey };
 }
@@ -16306,8 +16441,12 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
       return fixBar + ctrlBar + subTabs + chHtml;
     }
     var errBanner = (qSub === 'err' && vErr.length) ? '<div class="card" style="padding:9px 11px;margin-bottom:8px;background:#fef2f2;border:1.5px solid #fca5a5;font-size:12px;"><b>🚨 KHU CÁCH LY VIDEO LỖI / KHÓA RIÊNG (' + vErr.length + ' mục):</b> Hệ thống Xuyên Đêm 24/7 vẫn chạy liên tục các bài khác không dừng — riêng các bài bị 🔒 Khóa Hội Viên hoặc chặn IP Cloud (dùng <code>CHAY_VIDEO_10_KHOI_PC_EDGE_1_CLICK.bat</code> bằng IP nhà để vét 100%) được gom sạch về đây để bạn dễ quản lý!</div>' : ((qSub === 'done' && vDone.length) ? '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:7px 11px;margin-bottom:8px;border-radius:9px;background:#fef2f2;border:1.5px solid #fca5a5;font-size:12px;"><span style="color:#991b1b;font-weight:800;">✅ Đang có ' + vDone.length + ' tác vụ Đã Xong trong danh sách B2 (Hồ sơ 10 Khối trên Kho B3 &amp; Drive vẫn giữ nguyên 100%)</span><button class="btn btn-sm btn-red" style="font-weight:900;" data-act="ngClearDone" data-scope="VIDEO">🗑️ Xóa ALL Đã Xong (' + vDone.length + ')</button></div>' : '');
-    var listV = qSub === 'run' ? vRun : (qSub === 'err' ? vErr : (qSub === 'done' ? vDone : vWait));
-    var rowsV = listV.slice(0, 25).map(function (t) {
+    var rawListV = qSub === 'run' ? vRun : (qSub === 'err' ? vErr : (qSub === 'done' ? vDone : vWait));
+    var qVid = stripVN(VamState.b2VidSearch || '').trim();
+    var listV = qVid ? rawListV.filter(function (t) { return stripVN((t.title || '') + ' ' + (t.url || '') + ' ' + (t.stage || '')).indexOf(qVid) > -1; }) : rawListV;
+    var vidLim = VamState.b2VidLimit || 35;
+    var vidSearchBar = (rawListV.length > 6 || qVid) ? ('<div style="display:flex;gap:6px;align-items:center;margin-bottom:7px;"><input class="inp" style="flex:1;padding:6px 10px;font-size:12.5px;" data-in="b2VidSearch" value="' + escapeHtml(VamState.b2VidSearch || '') + '" placeholder="🔍 Tìm nhanh trong ' + rawListV.length + ' playlist / video (tên khóa, link ID)..."><span class="badge b-info" style="flex-shrink:0;">' + Math.min(vidLim, listV.length) + '/' + listV.length + '</span></div>') : '';
+    var rowsV = listV.slice(0, vidLim).map(function (t) {
       var isActLive = isLiveFn(t, hbV);
       var liveMatch = isActLive && hbV.online && hbV.isBusy && hbV.activeTaskId === t.id;
       var dDone = liveMatch && hbV.totalItems ? (hbV.doneItems || 0) : (t.doneItems || 0);
@@ -16329,14 +16468,15 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
             ? '<button class="btn btn-sm btn-primary" data-act="ngRetryTask" data-id="' + escapeHtml(t.id) + '">▶ Chạy Ngay</button>'
             : (((t.totalItems > 0 && (t.doneItems || 0) < t.totalItems) || t.errorMsg)
               ? (onlyPerm ? '<button class="btn btn-sm" data-act="ngRetryTask" data-id="' + escapeHtml(t.id) + '" title="Các lỗi còn lại đều là video khóa/hội viên — chỉ thử lại nếu kênh đã mở công khai">🔄 Thử Lại (Đã khóa)</button>' : '<button class="btn btn-sm btn-amber" style="font-weight:900;" data-act="ngRetryTask" data-id="' + escapeHtml(t.id) + '" title="Giữ nguyên bài đã xong, chỉ chạy lại đúng các video bị lỗi tạm">🔄 Chạy Lại ' + Math.max(1, (t.totalItems || 0) - (t.doneItems || 0)) + ' Video Lỗi</button>')
-              : '')) +
+              : (t.platform === 'YOUTUBE_PLAYLIST' && (t.totalItems || 0) >= 38 && (t.totalItems || 0) <= 45 ? '<button class="btn btn-sm btn-purple" style="font-weight:900;" data-act="ngRetryTask" data-id="' + escapeHtml(t.id) + '" title="Quét mở rộng Playlist từ video #41 đến #500 (giữ nguyên 40 bài đã xong 0s)">🔄 Quét Thêm &gt;40 Video</button>' : ''))) +
           '<button class="btn btn-sm" data-act="b2EditUrl" data-url="' + escapeHtml(t.url) + '" data-title="' + escapeHtml(t.title || '') + '">✏️ Sửa</button>' +
           '<button class="btn btn-sm btn-red" data-act="ngDelTask" data-id="' + escapeHtml(t.id) + '">🗑️ Xóa</button>' +
         '</div>' + (typeof renderPlaylistFullListHtml_ === 'function' ? renderPlaylistFullListHtml_(t) : '') + '</div>';
     }).join('') || ((qSub === 'run' && typeof renderB2BootOrLiveCard_ === 'function' && renderB2BootOrLiveCard_(hbV, vWait)) || '<div class="card" style="text-align:center;padding:18px;color:var(--muted);font-size:12.5px;">Trống! Dán link YouTube / TikTok ở Bước 1 phía trên rồi bấm <b>▶ Xếp Hàng &amp; Chạy Xuyên Đêm Ngay</b>.</div>');
+    var moreVBtn = listV.length > vidLim ? ('<button class="btn btn-primary" style="width:100%;margin-top:6px;font-weight:900;" data-act="b2VidMore">+ Xem thêm 35 mục (' + vidLim + '/' + listV.length + ')</button>') : '';
     var etaBar = (typeof renderB2QueueHealthEtaHtml_ === 'function') ? renderB2QueueHealthEtaHtml_(ns) : '';
     var upgBar = (typeof renderUpgradeAllPanelHtml_ === 'function') ? renderUpgradeAllPanelHtml_() : '';
-    return fixBar + ctrlBar + etaBar + upgBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(hbV) : '') + subTabs + errBanner + rowsV;
+    return fixBar + ctrlBar + etaBar + upgBar + (typeof renderNightLiveBoardHtml_ === 'function' ? renderNightLiveBoardHtml_(hbV) : '') + subTabs + errBanner + vidSearchBar + rowsV + moreVBtn;
   }
 
   // APP / GITHUB / DOC QUEUES — UNIFIED 4-STATE PIPELINE (Đang chạy | Đang chờ | Lỗi Riêng | Đã xong)
@@ -16392,7 +16532,8 @@ function renderB2Step3Queue_(tab, vidQ, appAll, repoAll, docAll, appInbCnt, ghIn
 async function handleB2StudioClick(act, el) {
   if (typeof handleB2BatchClick === 'function' && (await handleB2BatchClick(act, el))) return true;
   if (act === 'b2SetTab') { VamState.b2Sub = el.getAttribute('data-val') || 'video'; VamState.b2QSub = ''; renderApp(); if ((VamState.b2Sub === 'video' || VamState.b2Sub === 'book' || VamState.b2Sub === 'forum') && typeof loadNightState === 'function') loadNightState(false); return true; }
-  if (act === 'b2QSub') { VamState.b2QSub = el.getAttribute('data-val') || 'wait'; VamState.b2QueueLimit = 20; renderApp(); return true; }
+  if (act === 'b2QSub') { VamState.b2QSub = el.getAttribute('data-val') || 'wait'; VamState.b2QueueLimit = 20; VamState.b2VidLimit = 35; renderApp(); return true; }
+  if (act === 'b2VidMore') { VamState.b2VidLimit = (VamState.b2VidLimit || 35) + 35; renderApp(); return true; }
   if (act === 'b2ClearPaste') { VamState.b2Paste = ''; VamState.disUrl = ''; VamState.disTitle = ''; VamState.disUpgradeId = ''; renderApp(); return true; }
   if (act === 'b2EditUrl') { VamState.b2Paste = el.getAttribute('data-url') || ''; VamState.disTitle = el.getAttribute('data-title') || ''; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); return true; }
   if (act === 'b2VidMode') { VamState.b2VidMp4 = (el.getAttribute('data-val') === 'mp4'); renderApp(); return true; }
@@ -17475,6 +17616,8 @@ document.addEventListener('input', function (ev) {
   else if (k === 'b1Body') { VamState.b1Body = ev.target.value; if (typeof updateB1SmartHintsDom_ === 'function') updateB1SmartHintsDom_(); }
   else if (k === 'b2Paste') { VamState.b2Paste = ev.target.value; clearTimeout(window._b2pTid); window._b2pTid = setTimeout(function () { if (document.activeElement && document.activeElement.id === 'b2SmartTa') { var p = document.activeElement.selectionStart; renderApp(); var el2 = document.getElementById('b2SmartTa'); if (el2) { el2.focus(); try { el2.setSelectionRange(p, p); } catch (e) {} } } }, 380); }
   else if (k === 'ngPlSearch') { VamState.ngPlSearch = ev.target.value; renderApp(); }
+  else if (k === 'b2VidSearch') { VamState.b2VidSearch = ev.target.value; VamState.b2VidLimit = 35; renderApp(); }
+  else if (k === 'v5EpSearch') { var ek = ev.target.getAttribute('data-k'); if (ek) { VamState.v5EpSearch = VamState.v5EpSearch || {}; VamState.v5EpSearch[ek] = ev.target.value; renderApp(); } }
   else if (k === 'disUrl') VamState.disUrl = ev.target.value;
   else if (k === 'disTitle') VamState.disTitle = ev.target.value;
   else if (k === 'disNotes') VamState.disNotes = ev.target.value;

@@ -217,7 +217,7 @@ def run_pdf_book_task(
             except Exception as e_init_cp:
                 log(f"[BOOK INIT CP WARN] {e_init_cp}")
 
-            build_clean_pdf = not bool(cp.get("cleanPdfId"))
+            build_clean_pdf = (not bool(cp.get("cleanPdfId"))) and (real_mb <= 28.0)
             out_doc = fitz.open() if build_clean_pdf else None
             scan_dpi = 165 if book_mode == "EDU_LANG" else 150
             total_figs_acc = int(cp.get("figureCount") or 0)
@@ -323,10 +323,14 @@ def run_pdf_book_task(
                             sub_pages = [("FULL", pil_full, 0.0)]
 
                         for side, sub_im, sp_ratio in sub_pages:
-                            # Only run orientation RapidOCR check on first 2 pages or sideways pages (saves 50% CPU!)
+                            # Turbo CPU: skip slow deskew/orientation on upright pages when not rebuilding Clean PDF (Vision reads slight skew natively!)
                             need_orient = (p_num <= 2) or (sub_im.width > sub_im.height * 1.05)
-                            cleaned_im, clean_meta = clean_scan_page_image(sub_im, check_orientation=need_orient)
-                            ocr_lines = run_rapidocr_lines(cleaned_im, max_w=1150)
+                            if out_doc is not None or need_orient:
+                                cleaned_im, clean_meta = clean_scan_page_image(sub_im, check_orientation=need_orient)
+                            else:
+                                cleaned_im = sub_im.convert("RGB")
+                                clean_meta = {"coarseRot": 0, "deskewDeg": 0.0, "w": cleaned_im.width, "h": cleaned_im.height}
+                            ocr_lines = run_rapidocr_lines(cleaned_im, max_w=(1100 if out_doc is not None else 820))
                             if out_doc is not None:
                                 append_searchable_image_page(out_doc, cleaned_im, ocr_lines, dpi=scan_dpi, jpeg_quality=76)
                             ocr_blocks = [{"bbox": ln["bbox"], "text": ln["text"]} for ln in ocr_lines]
@@ -415,7 +419,7 @@ def run_pdf_book_task(
                     "taskId": tid, "vaultRelPath": vault_rel,
                     "batchIndex": b_idx, "batchName": f"batch_{b_idx:03d}.json",
                     "batchContent": json.dumps(batch_payload, ensure_ascii=False),
-                    "stateObj": cp, "status": "PARTIAL" if done_b < tot_batches else "PROCESSING",
+                    "stateObj": cp, "status": "PROCESSING",
                     "stage": stage_msg, "pct": pct_after, "errorMsg": "",
                 }, timeout=65)
                 if sv.get("status") != "ok":
@@ -500,37 +504,15 @@ def run_pdf_book_task(
             cp["masterFileId"] = master_fid
             cp["masterUrl"] = master_url
 
-        # AUTO DEEP DIGEST (3-5 PAGES ZERO-OMISSION + VERBATIM QUOTES) FOR EVERY NEW BOOK!
-        set_hb(isBusy=True, activeTaskId=tid, phase="🔬 Đang bóc sâu xuyên sách (3–5 trang/mẻ + trích dẫn nguyên văn)...", pct=89)
-        digest_obj, dg_need_chain = run_book_deep_digest(
-            master_obj, vault_rel, tid, cp, call_gas, set_hb, log, rem_sec, call_gemini_smart, is_standalone=False
-        )
-        if dg_need_chain or digest_obj is None:
-            return True
-
-        dg_stats = digest_obj.get("stats") or {}
-        digest_word_txt = build_digest_word_plain_text(title, digest_obj)
-
-        dg_chapters_for_10b = [
-            {
-                "idx": c["chapterIdx"], "title": c["chapterTitle"],
-                "startPage": (c["windows"][0]["startPage"] if c.get("windows") else 1),
-                "endPage": (c["windows"][-1]["endPage"] if c.get("windows") else 1),
-                "wordCount": sum(int(w.get("digestWords") or 0) for w in (c.get("windows") or [])),
-                "markdown": "\n\n".join(str(w.get("digestMd") or "") for w in (c.get("windows") or [])),
-            }
-            for c in (digest_obj.get("chapters") or [])
-        ] or chapters
-
-        set_hb(isBusy=True, activeTaskId=tid, phase="🧠 Groq đang tổng hợp 10 Khối Đa Ngành + Bản Word + NotebookLM...", pct=95)
-        summary_10b, sum_meta = generate_10_blocks_book_summary(title, book_mode, dg_chapters_for_10b, domains_cfg, call_gemini_smart, log)
+        # 2-STAGE INSTANT PUBLISH (v10.0): Publish full digitized book (Nguyên Văn + 10 Khối + Word + NLM + HTML)
+        # to B3 IMMEDIATELY so user can read right away, AND auto-enqueue standalone PDF_BOOK_DIGEST on Groq 8-Key Pool!
+        set_hb(isBusy=True, activeTaskId=tid, phase="🧠 Groq đang tổng hợp 10 Khối Đa Ngành + Bản Word + NotebookLM...", pct=92)
+        summary_10b, sum_meta = generate_10_blocks_book_summary(title, book_mode, chapters, domains_cfg, call_gemini_smart, log)
         word_plain = build_word_plain_text(title, chapters)
         nlm_pack = build_notebooklm_pack(title, book_mode, chapters, summary_10b)
         html_files, html_meta = build_book_html_bundle(title, book_mode, phys_pages, chapters, fig_url_map)
 
-        set_hb(isBusy=True, activeTaskId=tid, phase="☁️ Đang lưu 5 thành phẩm sách + Bản Bóc Sâu 3–5 Tr lên Kho 5TB...", pct=97)
-        r_dg = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_DEEP_DIGEST.json", "content": json.dumps(digest_obj, ensure_ascii=False)}, timeout=65)
-        r_dw = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "BOOK_DEEP_DIGEST_WORD.txt", "content": digest_word_txt}, timeout=65)
+        set_hb(isBusy=True, activeTaskId=tid, phase="☁️ Đang lưu Nguyên Văn + 10 Khối + Word + HTML lên Kho 5TB...", pct=95)
         r_w = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "WORD_PLAIN_CLEAN.txt", "content": word_plain}, timeout=65)
         r_n = call_gas("bookSaveTextFile", {"vaultRelPath": vault_rel, "fileName": "NOTEBOOKLM_PACK.md", "content": nlm_pack}, timeout=65)
 
@@ -548,13 +530,6 @@ def run_pdf_book_task(
         ]
         artifacts = {
             "masterFileId": master_fid, "masterUrl": master_url,
-            "digestFileId": str(r_dg.get("fileId") or ""), "digestUrl": str(r_dg.get("fileUrl") or ""),
-            "digestWordFileId": str(r_dw.get("fileId") or ""), "digestWordUrl": str(r_dw.get("fileUrl") or ""),
-            "digestVer": 3, "digestHasCritique": True,
-            "digestWindowCount": int(dg_stats.get("totalWindows") or 0),
-            "digestQuoteCount": int(dg_stats.get("totalQuotes") or 0),
-            "digestWords": int(dg_stats.get("digestWords") or 0),
-            "digestRetentionPct": float(dg_stats.get("retentionPct") or 0.0),
             "wordFileId": str(r_w.get("fileId") or ""), "wordUrl": str(r_w.get("fileUrl") or ""),
             "nlmFileId": str(r_n.get("fileId") or ""), "nlmUrl": str(r_n.get("fileUrl") or ""),
             "htmlFileId": html_index_id, "htmlUrl": html_index_url,
@@ -565,12 +540,13 @@ def run_pdf_book_task(
             "translateReady": True,
         }
 
-        set_hb(isBusy=True, activeTaskId=tid, phase="🗄️ Đang đẩy trọn bộ sách vào Tủ Hồ Sơ B3...", pct=99)
+        set_hb(isBusy=True, activeTaskId=tid, phase="🗄️ Đang xuất bản sách lên B3 & tự xếp Bóc Sâu Phản Biện (Groq 8-Key)...", pct=98)
         push_res = call_gas("bookPushFinal", {
             "taskId": tid, "title": title, "bookMode": book_mode, "srcUrl": task.get("url", ""),
             "summary10b": summary_10b, "oneLiner": sum_meta.get("oneLiner", ""),
             "totalPages": phys_pages, "totalWords": total_words, "figureCount": len(fig_url_map),
             "chaptersIndex": chapters_index, "artifacts": artifacts, "wordPreview": word_plain[:28000],
+            "enqueueDigest": True,
         }, timeout=65)
 
         rec_id = str(push_res.get("recordId") or "")
@@ -578,7 +554,7 @@ def run_pdf_book_task(
             "currentPhase": "DONE_100", "doneBatches": tot_batches, "donePages": phys_pages,
             "resultRecId": rec_id, "translateReady": True, "artifacts": artifacts,
         })
-        fin_stage = f"✅ HOÀN TẤT 100%: {phys_pages} tr · {len(chapters)} ch · 🔬 {dg_stats.get('totalWindows', 0)} mẻ bóc sâu · 💬 {dg_stats.get('totalQuotes', 0)} trích dẫn gốc!"
+        fin_stage = f"✅ XONG SỐ HÓA ({phys_pages} tr · {len(chapters)} ch · {total_words:,} từ) — Đã mở đọc B3 & tự xếp Bóc Sâu Phản Biện!"
         call_gas("bookSaveCheckpoint", {
             "taskId": tid, "vaultRelPath": vault_rel, "stateObj": cp,
             "status": "DONE", "stage": fin_stage, "pct": 100, "resultRecId": rec_id, "errorMsg": "",

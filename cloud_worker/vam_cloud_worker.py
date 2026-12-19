@@ -43,7 +43,7 @@ if WORKER_LANE not in ("VIDEO", "BOOK", "FORUM", "ALL"):
     WORKER_LANE = "ALL"
 LANE_WORKFLOW_MAP = {"VIDEO": "vam-lane-video.yml", "BOOK": "vam-lane-book.yml", "FORUM": "vam-lane-forum.yml", "ALL": "vam-cloud-worker.yml"}
 START_TS = time.time()
-PERM_LOCKED_RX = re.compile(r"available to this chann|members[- ]?only|member-only|join this channel|private video|video unavailable|deleted video|removed by the uploader|copyright claim|this live event will begin|sign in to confirm your age|video hội viên|khóa quyền xem", re.I)
+PERM_LOCKED_RX = re.compile(r"available to this chann|members[- ]?only|member-only|join this channel|private video|deleted video|removed by the uploader|copyright claim|this live event will begin|sign in to confirm your age|video hội viên|khóa quyền xem", re.I)
 
 GEMINI_KEYS: List[str] = []
 GROQ_KEYS_RAW: List[str] = []
@@ -56,6 +56,7 @@ GROQ_RR = 0
 LIVE_DEEP_MODELS: List[str] = []
 LIVE_STT_MODELS: List[str] = []
 LIVE_GROQ_CHAT_MODELS: List[str] = []
+LIVE_GROQ_VISION_MODELS: List[str] = []
 LIVE_GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
 DOMAINS_CFG: Dict[str, Dict[str, str]] = {}
 COOKIE_PATH: Optional[str] = None
@@ -257,7 +258,7 @@ def probe_live_keys_and_models() -> None:
     LIVE_DEEP_MODELS = ordered[:10]
     LIVE_STT_MODELS = [m for m in ordered if not m.startswith("gemma-")][:6] or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
     # Soi song song toan bo dan Groq Keys (/openai/v1/models) & tu do model song!
-    global LIVE_GROQ_KEYS, LIVE_GROQ_CHAT_MODELS, LIVE_GROQ_WHISPER_MODEL
+    global LIVE_GROQ_KEYS, LIVE_GROQ_CHAT_MODELS, LIVE_GROQ_VISION_MODELS, LIVE_GROQ_WHISPER_MODEL
     LIVE_GROQ_KEYS = []
     groq_found: List[str] = []
     g_lock = threading.Lock()
@@ -289,6 +290,8 @@ def probe_live_keys_and_models() -> None:
     LIVE_GROQ_CHAT_MODELS = [m for m in g_prefs if m in g_chat_cands] + [m for m in g_chat_cands if m not in g_prefs]
     if not LIVE_GROQ_CHAT_MODELS:
         LIVE_GROQ_CHAT_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
+    gv_prefs = ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"]
+    LIVE_GROQ_VISION_MODELS = [m for m in gv_prefs if m in groq_found] or [m for m in groq_found if "llama-4" in m.lower() or "vision" in m.lower()]
     if "whisper-large-v3-turbo" in groq_found:
         LIVE_GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
     elif "whisper-large-v3" in groq_found:
@@ -397,6 +400,61 @@ def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> 
             except Exception as eg:
                 last_g = f"groq/{gmod}: {str(eg)[:50]}"
     return False, last_g, ""
+
+
+
+def call_groq_vision_pool(parts: List[Dict[str, Any]], max_tokens: int = 4096) -> Tuple[bool, str, str]:
+    """Multimodal Groq Vision fallback (Llama-4 Scout/Maverick across 8 Groq keys) when Gemini Vision hits daily 429!"""
+    global GROQ_RR
+    if not LIVE_GROQ_KEYS or not LIVE_GROQ_VISION_MODELS:
+        return False, "Chưa có Groq Vision model sống", ""
+    content_arr: List[Dict[str, Any]] = []
+    for p in (parts or []):
+        if not isinstance(p, dict):
+            continue
+        if "text" in p:
+            content_arr.append({"type": "text", "text": str(p["text"])[:14000]})
+        elif "inline_data" in p and isinstance(p["inline_data"], dict):
+            mime = str(p["inline_data"].get("mime_type") or "image/jpeg")
+            b64 = str(p["inline_data"].get("data") or "")
+            if mime.startswith("image/") and b64:
+                content_arr.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+    if not any(x.get("type") == "image_url" for x in content_arr):
+        return False, "Không có ảnh để gọi Groq Vision", ""
+    gn = len(LIVE_GROQ_KEYS)
+    last_gv = "Groq Vision chạm hạn mức"
+    for vmod in LIVE_GROQ_VISION_MODELS[:2]:
+        with AI_LOCK:
+            g_off = GROQ_RR
+            GROQ_RR = (GROQ_RR + 1) % max(1, gn)
+        g_order, _ = build_lane_key_order(gn, WORKER_LANE, "GROQ", g_off)
+        for gi in g_order:
+            with AI_LOCK:
+                if gi in DEAD_GROQ_IDXS or GROQ_KEY_CD.get((gi, vmod), 0) > time.time():
+                    continue
+            try:
+                rv = requests.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={"Authorization": f"Bearer {LIVE_GROQ_KEYS[gi]}", "Content-Type": "application/json"},
+                    json={"model": vmod, "messages": [{"role": "user", "content": content_arr}], "temperature": 0.1, "max_tokens": min(4096, max_tokens)},
+                    timeout=90,
+                )
+                if rv.status_code == 200:
+                    vtxt = str((((rv.json().get("choices") or [{}])[0].get("message") or {}).get("content")) or "").strip()
+                    if vtxt:
+                        return True, vtxt, f"groq-vis#{gi+1}/{vmod.split('/')[-1]}"
+                elif rv.status_code == 429:
+                    with AI_LOCK:
+                        GROQ_KEY_CD[(gi, vmod)] = time.time() + 60
+                    last_gv = f"groq-vis#{gi+1} 429"
+                elif rv.status_code in (401, 403):
+                    with AI_LOCK:
+                        DEAD_GROQ_IDXS.add(gi)
+                else:
+                    last_gv = f"groq-vis HTTP {rv.status_code}"
+            except Exception as egv:
+                last_gv = f"groq-vis: {str(egv)[:50]}"
+    return False, last_gv, ""
 
 
 def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_tokens: int = 8192, prefer_groq: bool = False, prefer_strong: bool = False) -> Tuple[bool, str, str]:
@@ -525,7 +583,12 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     last_err = f"Tất cả {n} Gemini Key sống đều đã bị thu hồi/403 thực sự — kiểm tra KeyHub!"
                 break
             break
-    if kind == "DEEP" and LIVE_GROQ_KEYS and not prefer_groq:
+    if kind == "DEEP" and has_media and LIVE_GROQ_KEYS and LIVE_GROQ_VISION_MODELS:
+        ok_gv, txt_gv, mod_gv = call_groq_vision_pool(parts, max_tokens=min(4096, max_tokens))
+        if ok_gv:
+            return True, txt_gv, mod_gv
+        last_err = f"{last_err} | {txt_gv}"
+    if kind == "DEEP" and not has_media and LIVE_GROQ_KEYS and not prefer_groq:
         ok_g2, txt_g2, mod_g2 = call_groq_chat_pool(parts, max_tokens=min(6144, max_tokens))
         if ok_g2:
             return True, txt_g2, mod_g2
@@ -735,7 +798,7 @@ def probe_entries(url: str, max_items: int = 40) -> Tuple[str, str, List[Dict[st
         yt_extra += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={POT_URL}"]
     try:
         cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--flat-playlist", "--playlist-end", str(max_items), "-J", "--socket-timeout", "20"] + yt_extra + [probe_u]
-        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=55)
+        p = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=(95 if max_items > 60 else 55))
         parsed = _parse_yt_probe_json((p.stdout or "").strip(), probe_u, max_items)
         if parsed and parsed[2]:
             return parsed
@@ -1421,7 +1484,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                     ok_m2, txt_m2, mod_m2 = call_gemini_smart([part_vid, {"text": mp_deep}], kind="YT_DIRECT", max_tokens=7168, prefer_groq=False, prefer_strong=True)
                     if ok_m2 and len(txt_m2.strip()) > len(txt_m.strip()):
                         txt_m, mod_m = txt_m2, mod_m2
-                if ok_m and len(txt_m.strip()) > 80:
+                if ok_m and (len(txt_m.strip()) >= 35 or "[00:" in txt_m):
                     chunk_store[wkey] = txt_m.strip()
                     if mod_m and mod_m not in used_models:
                         used_models.append(mod_m)
@@ -1430,7 +1493,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                 else:
                     last_direct_err = str(txt_m or mod_m or "thất bại")[:95]
                     log(f"[MAP WARN] {vtitle[:30]} win {wi+1}/{n_win}: {last_direct_err}")
-                    if re.search(r"riêng tư|hạn chế|private|unavailable", last_direct_err, re.I):
+                    if re.search(r"riêng tư|private video|deleted video", last_direct_err, re.I):
                         break
             if paused_mid_video:
                 return "PARTIAL", "", f"⏳ Đã lưu Checkpoint {len(chunk_store)}/{n_win} cửa sổ 9p — nối tiếp ở phiên sau!"
@@ -1731,7 +1794,8 @@ def run_task(task: Dict[str, Any]) -> bool:
         set_hb(isBusy=True, activeTaskId=tid, phase=f"🔬 Bóc sâu 3p cả khóa ({len(entries)} tập)...", pct=5, activeSlots=[], pendingPreview=[], recentResults=[])
     else:
         set_hb(isBusy=True, activeTaskId=tid, phase=f"🔍 Đang quét danh sách: {url[:45]}...", pct=5, activeSlots=[], pendingPreview=[], recentResults=[])
-        pl_title, pl_ch, entries = probe_entries(url, max_items=40)
+        is_pl_url = (str(task.get("platform") or "") == "YOUTUBE_PLAYLIST") or ("list=" in url.lower()) or ("/playlist" in url.lower())
+        pl_title, pl_ch, entries = probe_entries(url, max_items=(500 if is_pl_url else 100))
     if not entries:
         call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "Không quét được video nào (timeout/bị chặn)", "errorMsg": "Link trống, playlist bị chặn hoặc quét quá 55s — bấm Sửa để kiểm tra link", "pct": 0})
         return False
@@ -1794,9 +1858,12 @@ def run_task(task: Dict[str, Any]) -> bool:
         set_hb(isBusy=True, activeTaskId=tid, activeTaskTitle=pl_title[:120], phase=ph, pct=pct, doneItems=done_cnt, totalItems=total, errItems=err_cnt,
                activeSlots=slots, pendingPreview=pend, recentResults=recent_res[:12])
         if push_sheet:
-            cp["doneIds"] = list(done_ids)[-400:]
-            cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
+            cp["doneIds"] = list(done_ids)[-600:]
+            its_s = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:500]
+            cp["items"] = ([{"idx": x.get("idx"), "id": x.get("id"), "title": str(x.get("title") or "")[:42], "recId": x.get("recId") or ""} for x in its_s] if len(its_s) > 120 else its_s)
             cp["failedItems"] = sorted(failed_map.values(), key=lambda x: int(x.get("idx") or 9999))[:120]
+            if len(json.dumps(cp, ensure_ascii=False)) > 38000:
+                cp["items"] = cp["items"][-120:]
             call_gas("updateTask", {
                 "taskId": tid, "status": "PROCESSING", "title": pl_title, "stage": ph, "pct": pct,
                 "doneItems": done_cnt, "totalItems": total, "checkpoint": cp,
@@ -1863,9 +1930,12 @@ def run_task(task: Dict[str, Any]) -> bool:
         concurrent.futures.wait(futs)
 
     final_st = "PARTIAL" if need_chain else ("ERROR" if done_cnt == 0 and err_cnt > 0 else "DONE")
-    cp["doneIds"] = list(done_ids)[-400:]
-    cp["items"] = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:200]
+    cp["doneIds"] = list(done_ids)[-600:]
+    its_f = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:500]
+    cp["items"] = ([{"idx": x.get("idx"), "id": x.get("id"), "title": str(x.get("title") or "")[:42], "recId": x.get("recId") or ""} for x in its_f] if len(its_f) > 120 else its_f)
     cp["failedItems"] = sorted(failed_map.values(), key=lambda x: int(x.get("idx") or 9999))[:120]
+    if len(json.dumps(cp, ensure_ascii=False)) > 38000:
+        cp["items"] = cp["items"][-120:]
     real_pct = int((done_cnt / max(1, total)) * 100) if total > 0 else 100
     real_err_cnt = max(0, err_cnt - locked_cnt)
     if need_chain:

@@ -219,7 +219,7 @@ def classify_page_triage(
     return {
         "tier": tier,
         "needVision": True,
-        "visionBatchCap": 1 if is_ultra_dense else (2 if is_heavy else 3),
+        "visionBatchCap": 1 if is_ultra_dense else (2 if is_heavy else 4),
         "needSahi": bool(book_mode == "EDU_LANG" and is_ultra_dense),
         "isMulticol": is_multicol,
         "hasIpa": has_ipa,
