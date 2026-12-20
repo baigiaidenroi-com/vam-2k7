@@ -238,12 +238,9 @@ def probe_live_keys_and_models() -> None:
             for res in ex.map(test_one_key, GEMINI_KEYS):
                 if res:
                     LIVE_KEYS.append(res)
-    # Xep Key 200 OK (rank 0) LEN DAU, tach han 14 Key dang RPM (rank 2) xuong cuoi!
+    # v11.0: Xep Key 200 OK (rank 0) LEN DAU nhung GIU NGUYEN tat ca Key rank 2 (dang RPM tam 60s)
+    # de sau 1 phut hoi phuc la tang gap doi/gap ba luong chay xuyen dem!
     LIVE_KEYS.sort(key=lambda x: int(x.get("rank", 2)))
-    # Neu da co it nhat 2 Key 200 OK -> giu Key rank <= 1 len dau, tranh mat thoi gian go vao 14 Key RPM 0/7
-    ready_cnt = sum(1 for x in LIVE_KEYS if int(x.get("rank", 2)) == 0)
-    if ready_cnt >= 2:
-        LIVE_KEYS = [x for x in LIVE_KEYS if int(x.get("rank", 2)) <= 1]
 
     # Uu tien Workhorse 500 RPD & 14.4K RPD cho lo Video SLL thay vi dot 20 RPD cua 4-Hydro!
     preferred = [
@@ -403,24 +400,26 @@ def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> 
 
 
 
-def call_groq_vision_pool(parts: List[Dict[str, Any]], max_tokens: int = 4096) -> Tuple[bool, str, str]:
-    """Multimodal Groq Vision fallback (Llama-4 Scout/Maverick across 8 Groq keys) when Gemini Vision hits daily 429!"""
+def _shrink_b64_img_for_groq(b64_str: str, max_w: int = 1024, quality: int = 72) -> str:
+    """Keep every base64 image compact (< 650 KB) so Groq Vision NEVER hits HTTP 413/400 payload limit!"""
+    if len(b64_str) <= 680000:
+        return b64_str
+    try:
+        import io as _io
+        from PIL import Image as _PilImg
+        im = _PilImg.open(_io.BytesIO(base64.b64decode(b64_str))).convert("RGB")
+        if im.width > max_w:
+            nh = max(64, int(round(im.height * (max_w / float(im.width)))))
+            im = im.resize((max_w, nh), _PilImg.LANCZOS)
+        buf = _io.BytesIO()
+        im.save(buf, format="JPEG", quality=quality, optimize=True)
+        return base64.b64encode(buf.getvalue()).decode("ascii")
+    except Exception:
+        return b64_str
+
+
+def _call_groq_vision_single(content_arr: List[Dict[str, Any]], max_tokens: int = 4096) -> Tuple[bool, str, str]:
     global GROQ_RR
-    if not LIVE_GROQ_KEYS or not LIVE_GROQ_VISION_MODELS:
-        return False, "Chưa có Groq Vision model sống", ""
-    content_arr: List[Dict[str, Any]] = []
-    for p in (parts or []):
-        if not isinstance(p, dict):
-            continue
-        if "text" in p:
-            content_arr.append({"type": "text", "text": str(p["text"])[:14000]})
-        elif "inline_data" in p and isinstance(p["inline_data"], dict):
-            mime = str(p["inline_data"].get("mime_type") or "image/jpeg")
-            b64 = str(p["inline_data"].get("data") or "")
-            if mime.startswith("image/") and b64:
-                content_arr.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
-    if not any(x.get("type") == "image_url" for x in content_arr):
-        return False, "Không có ảnh để gọi Groq Vision", ""
     gn = len(LIVE_GROQ_KEYS)
     last_gv = "Groq Vision chạm hạn mức"
     for vmod in LIVE_GROQ_VISION_MODELS[:2]:
@@ -451,10 +450,57 @@ def call_groq_vision_pool(parts: List[Dict[str, Any]], max_tokens: int = 4096) -
                     with AI_LOCK:
                         DEAD_GROQ_IDXS.add(gi)
                 else:
-                    last_gv = f"groq-vis HTTP {rv.status_code}"
+                    last_gv = f"groq-vis HTTP {rv.status_code}: {rv.text[:60]}"
             except Exception as egv:
                 last_gv = f"groq-vis: {str(egv)[:50]}"
     return False, last_gv, ""
+
+
+def call_groq_vision_pool(parts: List[Dict[str, Any]], max_tokens: int = 4096) -> Tuple[bool, str, str]:
+    """Safe Multimodal Groq Vision fallback: auto-splits >2 images into <=2-img chunks (< 2.4MB) to guarantee 0 HTTP 413!"""
+    if not LIVE_GROQ_KEYS or not LIVE_GROQ_VISION_MODELS:
+        return False, "Chưa có Groq Vision model sống", ""
+    prompt_txt = ""
+    img_b64s: List[Tuple[str, str]] = []
+    for p in (parts or []):
+        if not isinstance(p, dict):
+            continue
+        if "text" in p:
+            prompt_txt += str(p["text"])
+        elif "inline_data" in p and isinstance(p["inline_data"], dict):
+            mime = str(p["inline_data"].get("mime_type") or "image/jpeg")
+            b64 = str(p["inline_data"].get("data") or "")
+            if mime.startswith("image/") and b64:
+                img_b64s.append((mime, _shrink_b64_img_for_groq(b64)))
+    if not img_b64s:
+        return False, "Không có ảnh để gọi Groq Vision", ""
+
+    if len(img_b64s) <= 2:
+        c_arr: List[Dict[str, Any]] = [{"type": "text", "text": prompt_txt[:14000]}]
+        for mime, b64 in img_b64s:
+            c_arr.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+        return _call_groq_vision_single(c_arr, max_tokens=max_tokens)
+
+    page_lbls = re.findall(r"<<<PAGE:([^>]+)>>>", prompt_txt)
+    base_pr = re.sub(r"-\s*Bạn đang nhận\s+\d+\s+trang liên tiếp\.[\s\S]*?(?=\n-\s*Trang|\nChỉ trả về|$)", "", prompt_txt).strip()
+    stitched: List[str] = []
+    used_mod = ""
+    for ci in range(0, len(img_b64s), 2):
+        sub_imgs = img_b64s[ci : ci + 2]
+        sub_lbls = page_lbls[ci : ci + len(sub_imgs)] if len(page_lbls) >= ci + len(sub_imgs) else []
+        sub_pr = base_pr[:11000]
+        if sub_lbls:
+            markers = "\n".join(f"<<<PAGE:{l}>>>" for l in sub_lbls)
+            sub_pr += f"\n- Bạn đang nhận {len(sub_imgs)} trang liên tiếp. BẮT BUỘC mở đầu mỗi trang bằng đúng thẻ:\n{markers}\nChỉ trả về nội dung đã số hóa."
+        c_sub: List[Dict[str, Any]] = [{"type": "text", "text": sub_pr}]
+        for mime, b64 in sub_imgs:
+            c_sub.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+        ok_s, txt_s, mod_s = _call_groq_vision_single(c_sub, max_tokens=min(4096, max_tokens))
+        if not ok_s:
+            return False, txt_s, ""
+        stitched.append(txt_s)
+        used_mod = mod_s
+    return True, "\n\n".join(stitched), used_mod
 
 
 def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_tokens: int = 8192, prefer_groq: bool = False, prefer_strong: bool = False) -> Tuple[bool, str, str]:
@@ -689,8 +735,9 @@ def is_tiktok(u: str) -> bool:
 
 
 def normalize_probe_url(u: str) -> Tuple[str, str, str]:
-    """Chuan hoa link YouTube watch?v=...&list=... de tranh treo yt-dlp --flat-playlist."""
-    raw = str(u or "").strip()
+    """Chuan hoa link YouTube watch?v=...&list=... & tu va loi thieu dau ? (playlistlist= -> playlist?list=)."""
+    raw = re.sub(r"youtube\.com/playlistlist=", "youtube.com/playlist?list=", str(u or "").strip(), flags=re.I)
+    raw = re.sub(r"youtube\.com/watchv=", "youtube.com/watch?v=", raw, flags=re.I)
     if not re.search(r"youtube\.com|youtu\.be", raw, re.I):
         return raw, "", ""
     try:
@@ -719,6 +766,7 @@ def _parse_yt_probe_json(s: str, fallback_url: str, max_items: int) -> Optional[
         d = json.loads(s[jp:])
         pl_t = str(d.get("title") or fallback_url)[:140]
         pl_ch = str(d.get("uploader") or d.get("channel") or "YouTube")
+        pl_ch_url = str(d.get("uploader_url") or d.get("channel_url") or "")
         if isinstance(d.get("entries"), list) and d["entries"]:
             arr = []
             for i, e in enumerate(d["entries"][:max_items]):
@@ -729,12 +777,17 @@ def _parse_yt_probe_json(s: str, fallback_url: str, max_items: int) -> Optional[
                 if not vurl.startswith("http") and vid:
                     vurl = f"https://www.youtube.com/watch?v={vid}"
                 vt = str(e.get("title") or f"Video #{i+1}")
+                e_ch_url = str(e.get("uploader_url") or e.get("channel_url") or pl_ch_url)
+                if not e_ch_url and e.get("channel_id"):
+                    e_ch_url = f"https://www.youtube.com/channel/{e.get('channel_id')}"
                 if vurl and vt not in ("[Private video]", "[Deleted video]"):
-                    arr.append({"id": vid or hashlib.md5(vurl.encode()).hexdigest()[:11], "url": vurl, "title": vt[:150], "channel": str(e.get("uploader") or pl_ch), "duration": int(e.get("duration") or 0), "playlist_title": pl_t})
+                    arr.append({"id": vid or hashlib.md5(vurl.encode()).hexdigest()[:11], "url": vurl, "title": vt[:150], "channel": str(e.get("uploader") or e.get("channel") or pl_ch), "channel_url": e_ch_url, "duration": int(e.get("duration") or 0), "playlist_title": pl_t})
             if arr:
                 return pl_t, pl_ch, arr
         vid = str(d.get("id") or hashlib.md5(fallback_url.encode()).hexdigest()[:11])
-        return pl_t, pl_ch, [{"id": vid, "url": str(d.get("webpage_url") or fallback_url), "title": pl_t, "channel": pl_ch, "duration": int(d.get("duration") or 0), "playlist_title": ""}]
+        if not pl_ch_url and d.get("channel_id"):
+            pl_ch_url = f"https://www.youtube.com/channel/{d.get('channel_id')}"
+        return pl_t, pl_ch, [{"id": vid, "url": str(d.get("webpage_url") or fallback_url), "title": pl_t, "channel": pl_ch, "channel_url": pl_ch_url, "duration": int(d.get("duration") or 0), "playlist_title": ""}]
     except Exception:
         return None
 
@@ -988,7 +1041,7 @@ def fetch_yt_innertube_captions(vid: str) -> str:
 
 def fetch_yt_rich_meta_html(vid: str) -> Dict[str, Any]:
     """Doc truc tiep lengthSeconds, shortDescription, chapters & link tai nguyen sach tu YouTube Watch HTML (~0.4s)."""
-    out: Dict[str, Any] = {"duration": 0, "description": "", "chapters": [], "links": []}
+    out: Dict[str, Any] = {"duration": 0, "description": "", "chapters": [], "links": [], "channelName": "", "channelUrl": ""}
     if not vid or len(vid) != 11:
         return out
     try:
@@ -1001,6 +1054,13 @@ def fetch_yt_rich_meta_html(vid: str) -> Dict[str, Any]:
         if r.status_code != 200 or not r.text:
             return out
         html = r.text
+        m_au = re.search(r'"ownerChannelName"\s*:\s*"([^"]{2,90})"', html) or re.search(r'"author"\s*:\s*"([^"]{2,90})"', html)
+        if m_au: out["channelName"] = m_au.group(1).strip()
+        m_cu = re.search(r'"ownerProfileUrl"\s*:\s*"(https?://[^"]+)"', html)
+        if m_cu: out["channelUrl"] = m_cu.group(1).replace("\\/", "/").strip()
+        else:
+            m_cid = re.search(r'"channelId"\s*:\s*"(UC[a-zA-Z0-9_-]{18,30})"', html)
+            if m_cid: out["channelUrl"] = f"https://www.youtube.com/channel/{m_cid.group(1)}"
         m1 = re.search(r'"lengthSeconds"\s*:\s*"(\d+)"', html)
         if m1 and int(m1.group(1)) > 0:
             out["duration"] = int(m1.group(1))
@@ -1298,6 +1358,31 @@ def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, d
     return pass_a, pass_b
 
 
+
+def fetch_yt_subs_fast_ytdlp(vurl: str, wdir: str) -> str:
+    """Fast subtitle-only pass (--skip-download) across tv/android_vr/web to unlock Groq 8-Key text pipeline (0 Gemini YT-Direct burn!)."""
+    out_t = os.path.join(wdir, "sub_fast.%(ext)s")
+    for prof in ("tv,android_vr", "ios,web"):
+        try:
+            cmd = get_ytdlp_cmd() + [
+                "--no-warnings", "--ignore-errors", "--skip-download",
+                "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*",
+                "--extractor-args", f"youtube:player_client={prof}", "-o", out_t
+            ]
+            if POT_ALIVE and not LOCAL_EDGE_MODE:
+                cmd += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={POT_URL}"]
+            cmd.append(vurl)
+            subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=35)
+            for sf in glob.glob(os.path.join(wdir, "sub_fast*.vtt")) + glob.glob(os.path.join(wdir, "sub_fast*.srt")):
+                t_sub = clean_vtt(Path(sf).read_text(encoding="utf-8", errors="ignore"))
+                if len(t_sub.split()) >= 30:
+                    log(f"[FAST-SUB OK] {prof} -> {len(t_sub.split())} words (Groq 8-Key ready!)")
+                    return t_sub
+        except Exception:
+            continue
+    return ""
+
+
 def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, channel_id: str, on_stage, slot_id: int = 1, ep_idx: int = 0, pl_title: str = "", upgrade_rec_id: str = "", task_id: str = "") -> Tuple[str, str, str]:
     vurl, vid, vtitle, ch = entry["url"], entry["id"], entry["title"], entry.get("channel") or "Video"
     wdir = tempfile.mkdtemp(prefix="vam_v_")
@@ -1318,6 +1403,8 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             transcript = fetch_yt_transcript_fast(vid)
             if len(transcript.split()) < 30:
                 transcript = fetch_yt_innertube_captions(vid) or transcript
+            if len(transcript.split()) < 30 and not save_mp4:
+                transcript = fetch_yt_subs_fast_ytdlp(vurl, wdir) or transcript
 
         media_file = ""
         need_dl = save_mp4 or is_tiktok(vurl) or len(transcript.split()) < 30
@@ -1601,7 +1688,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
         on_stage("💾 Lưu hồ sơ vào Drive 5TB")
         sv = call_gas("push10Block", {
             "platform": "TIKTOK" if is_tiktok(vurl) else "YOUTUBE",
-            "title": vtitle, "srcUrl": vurl, "channelName": ch, "domainCode": domain_code,
+            "title": vtitle, "srcUrl": vurl, "channelName": (ch if ch and ch != "YouTube" and ch != "Video" else (yt_rich.get("channelName") or ch)), "channelUrl": str(entry.get("channel_url") or yt_rich.get("channelUrl") or ""), "domainCode": domain_code,
             "playlistTitle": pl_title or str(entry.get("playlist_title") or ""),
             "episodeIdx": ep_idx, "durationSec": dur_sec,
             "densityScore": meta_ai.get("densityScore") or 0,
@@ -1842,8 +1929,14 @@ def run_task(task: Dict[str, Any]) -> bool:
             except Exception as ex_lk:
                 log(f"[LINK BATCH WARN] {ex_lk}")
 
-    err_cnt, locked_cnt, last_rec_id, last_err_msg = 0, 0, "", ""
+    if pl_ch and pl_ch != "YouTube" and not cp.get("channelName"):
+        cp["channelName"] = pl_ch
+    first_cu = str((entries[0] or {}).get("channel_url") or "")
+    if first_cu and not cp.get("channelUrl"):
+        cp["channelUrl"] = first_cu
+    err_cnt, locked_cnt, quota_err_consec, last_rec_id, last_err_msg = 0, 0, 0, "", ""
     need_chain = False
+    quota_break = False
     active_map: Dict[int, Dict[str, Any]] = {}
     recent_res: List[Dict[str, Any]] = [{"idx": it["idx"], "title": (items_map.get(it["vid"], {}).get("title") or it["vid"])[:55], "ok": True, "info": "♻️ Đã làm ở playlist khác — liên kết 0s!", "recId": it["recId"]} for it in to_link_batch[:6]]
     next_ptr = 0
@@ -1871,9 +1964,11 @@ def run_task(task: Dict[str, Any]) -> bool:
             })
 
     def worker_fn(slot_id: int) -> None:
-        nonlocal next_ptr, done_cnt, err_cnt, locked_cnt, last_rec_id, last_err_msg, need_chain
+        nonlocal next_ptr, done_cnt, err_cnt, locked_cnt, quota_err_consec, last_rec_id, last_err_msg, need_chain, quota_break
         while True:
             with TASK_LOCK:
+                if quota_break:
+                    return
                 if rem_sec() < 360:
                     need_chain = True
                     return
@@ -1894,6 +1989,7 @@ def run_task(task: Dict[str, Any]) -> bool:
             with TASK_LOCK:
                 active_map.pop(slot_id, None)
                 if st_res == "OK":
+                    quota_err_consec = 0
                     done_ids.add(entry["id"])
                     failed_map.pop(str(entry["id"]), None)
                     items_map[str(entry["id"])] = {"idx": idx, "id": str(entry["id"]), "title": entry["title"][:95], "recId": rec_id, "info": info[:45]}
@@ -1912,6 +2008,17 @@ def run_task(task: Dict[str, Any]) -> bool:
                         todo.append((idx, e_retry))
                         log(f"[AUTO-RETRY QUEUED] #{idx} {entry['title'][:45]} ({info[:55]})")
                     else:
+                        is_q429 = bool(re.search(r"HTTP 429|exceeded your current quota|resource_exhausted|hết hạn mức", info, re.I))
+                        if is_q429:
+                            quota_err_consec += 1
+                            if quota_err_consec >= 3 or (total <= 3 and quota_err_consec >= 1):
+                                quota_break = True
+                                last_err_msg = info
+                                log(f"[QUOTA BREAKTIME] Phat hien 429 lien tiep ({quota_err_consec}) -> tam nghi 50p bao ve hang doi!")
+                                sync_board(False)
+                                return
+                        else:
+                            quota_err_consec = 0
                         err_cnt += 1
                         if info.startswith("🔒") or PERM_LOCKED_RX.search(info):
                             locked_cnt += 1
@@ -1929,7 +2036,14 @@ def run_task(task: Dict[str, Any]) -> bool:
         futs = [ex.submit(worker_fn, s) for s in range(1, workers_n + 1)]
         concurrent.futures.wait(futs)
 
-    final_st = "PARTIAL" if need_chain else ("ERROR" if done_cnt == 0 and err_cnt > 0 else "DONE")
+    if quota_break:
+        resume_ts = int((time.time() + 50 * 60) * 1000)
+        cp["resumeAfterMs"] = resume_ts
+        t_vn = time.strftime("%H:%M", time.gmtime(time.time() + 50 * 60 + 7 * 3600))
+        final_st = "PAUSED_QUOTA"
+    else:
+        cp.pop("resumeAfterMs", None)
+        final_st = "PARTIAL" if need_chain else ("ERROR" if done_cnt == 0 and err_cnt > 0 else "DONE")
     cp["doneIds"] = list(done_ids)[-600:]
     its_f = sorted(items_map.values(), key=lambda x: int(x.get("idx") or 9999))[:500]
     cp["items"] = ([{"idx": x.get("idx"), "id": x.get("id"), "title": str(x.get("title") or "")[:42], "recId": x.get("recId") or ""} for x in its_f] if len(its_f) > 120 else its_f)
@@ -1938,7 +2052,10 @@ def run_task(task: Dict[str, Any]) -> bool:
         cp["items"] = cp["items"][-120:]
     real_pct = int((done_cnt / max(1, total)) * 100) if total > 0 else 100
     real_err_cnt = max(0, err_cnt - locked_cnt)
-    if need_chain:
+    if quota_break:
+        final_pct = min(95, max(5, real_pct))
+        final_stage = f"🌙 Nghỉ giải tỏa Quota 50p (tự chạy tiếp lúc {t_vn} · đã giữ {done_cnt}/{total} bài)"
+    elif need_chain:
         final_pct = min(95, real_pct)
         final_stage = f"⏳ Bàn giao phiên kế tiếp ({done_cnt}/{total})"
     elif done_cnt == 0 and err_cnt > 0 and locked_cnt == err_cnt:
@@ -1958,6 +2075,8 @@ def run_task(task: Dict[str, Any]) -> bool:
         "resultRecId": last_rec_id, "errorMsg": last_err_msg if err_cnt else ""
     })
     set_hb(activeSlots=[], pendingPreview=[], recentResults=recent_res[:12])
+    if quota_break:
+        return "QUOTA_BREAK"
     return need_chain
 
 
@@ -2028,6 +2147,7 @@ def main() -> None:
     log(f"=== VAM CLOUD WORKER v9.5.0 [LANE={WORKER_LANE}] ({PARALLEL_WORKERS} LUONG) | GeminiKeys={len(GEMINI_KEYS)} | Groq={'CO' if GROQ_API_KEY else 'KHONG'} | POT={'ON' if POT_ALIVE else 'OFF'} | Cookie={'CO' if COOKIE_PATH else 'KHONG'} ===")
     threading.Thread(target=hb_loop, daemon=True).start()
     need_chain = False
+    quota_hits_run = 0
     try:
         while rem_sec() > 380:
             cl = call_gas("claimNext", {"lane": WORKER_LANE, "includeError": True} if LOCAL_EDGE_MODE else {"lane": WORKER_LANE})
@@ -2035,7 +2155,15 @@ def main() -> None:
                 set_hb(isWarmStandby=False)
                 t_cur = cl["task"]
                 try:
-                    if run_task(t_cur):
+                    rt_res = run_task(t_cur)
+                    if rt_res == "QUOTA_BREAK":
+                        quota_hits_run += 1
+                        if quota_hits_run >= 2:
+                            log("[QUOTA BREAKTIME STOP] 2 tac vu lien tiep cham 429 -> dung phien sach, Watchdog tu danh thuc sau 50p!")
+                            break
+                        continue
+                    quota_hits_run = 0
+                    if rt_res:
                         need_chain = True
                         break
                 except Exception as ex_t:
@@ -2072,7 +2200,7 @@ def main() -> None:
                 break
     finally:
         # CHOT AN TOAN XUYEN DEM: Neu thoat vong lap do can gio (<=280s) nhung van con bai PENDING/PARTIAL -> BAT BUOC noi phien!
-        if not need_chain and not LOCAL_EDGE_MODE:
+        if not need_chain and quota_hits_run < 2 and not LOCAL_EDGE_MODE:
             try:
                 chk_p = call_gas("hasPending", {"lane": WORKER_LANE}, timeout=20)
                 if chk_p.get("hasPending"):

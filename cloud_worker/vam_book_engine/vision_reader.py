@@ -241,9 +241,16 @@ def read_scan_pages_with_vision(
                 quota_err_box[0] = qe
                 raise
             except Exception as e_v:
-                log(f"[VISION WARN] {labels}: {e_v} -> fallback RapidOCR")
+                log(f"[VISION WARN] {labels}: {e_v} -> lazy RapidOCR fallback")
                 for g in grp:
-                    local_out[g["key"]] = {"text": str(g.get("ocrPreview") or ""), "model": "rapidocr_fallback", "usedSahi": False}
+                    fb_txt = str(g.get("ocrPreview") or "").strip()
+                    if not fb_txt and g.get("image") is not None:
+                        try:
+                            from vam_book_engine.preprocess import run_rapidocr_lines
+                            fb_txt = "\n".join(ln["text"] for ln in run_rapidocr_lines(g["image"], max_w=1050))
+                        except Exception:
+                            fb_txt = ""
+                    local_out[g["key"]] = {"text": fb_txt, "model": "rapidocr_fallback", "usedSahi": False}
 
         with done_lock:
             done_pages[0] += len(grp)

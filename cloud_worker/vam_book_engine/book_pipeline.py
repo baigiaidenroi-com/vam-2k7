@@ -330,7 +330,8 @@ def run_pdf_book_task(
                             else:
                                 cleaned_im = sub_im.convert("RGB")
                                 clean_meta = {"coarseRot": 0, "deskewDeg": 0.0, "w": cleaned_im.width, "h": cleaned_im.height}
-                            ocr_lines = run_rapidocr_lines(cleaned_im, max_w=(1100 if out_doc is not None else 820))
+                            # GD2 TURBO CPU: Skip slow pre-Vision RapidOCR when not rebuilding Clean PDF (Vision reads raw scan directly; RapidOCR runs lazily ONLY if Vision fails!)
+                            ocr_lines = run_rapidocr_lines(cleaned_im, max_w=1050) if out_doc is not None else []
                             if out_doc is not None:
                                 append_searchable_image_page(out_doc, cleaned_im, ocr_lines, dpi=scan_dpi, jpeg_quality=76)
                             ocr_blocks = [{"bbox": ln["bbox"], "text": ln["text"]} for ln in ocr_lines]
@@ -564,11 +565,14 @@ def run_pdf_book_task(
 
     except QuotaExhaustedError as qe:
         log(f"[BOOK PAUSED_QUOTA] {tid}: {qe}")
+        resume_ms_b = int((time.time() + 60 * 60) * 1000)
+        t_vn_b = time.strftime("%H:%M", time.gmtime(time.time() + 60 * 60 + 7 * 3600))
         cp["currentPhase"] = "PAUSED_QUOTA"
+        cp["resumeAfterMs"] = resume_ms_b
         try:
             call_gas("bookSaveCheckpoint", {
                 "taskId": tid, "vaultRelPath": vault_rel, "stateObj": cp, "status": "PAUSED_QUOTA",
-                "stage": f"🌙 Hết hạn mức ngày Gemini tại Mẻ {cp.get('doneBatches', 0)}/{cp.get('totalBatches', 0)} — Ngủ đông bảo vệ 2.000p Actions, tự chạy lại sau 5h!",
+                "stage": f"🌙 Nghỉ giải tỏa Quota 60p tại Mẻ {cp.get('doneBatches', 0)}/{cp.get('totalBatches', 0)} (tự chạy tiếp lúc {t_vn_b})",
                 "pct": min(86, int(int(cp.get("doneBatches") or 0) * 82 / max(1, int(cp.get("totalBatches") or 1)))),
                 "errorMsg": str(qe)[:200],
             }, timeout=55)

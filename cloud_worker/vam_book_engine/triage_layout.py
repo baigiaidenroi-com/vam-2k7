@@ -341,12 +341,16 @@ def extract_scan_figures(
     small = np.asarray(pil_img.convert("RGB").resize((sw, sh), Image.BILINEAR))
     gray = cv2.cvtColor(small, cv2.COLOR_RGB2GRAY)
 
-    # Detect non-background visual regions (ink or colored illustrations)
+    # Detect non-background visual regions; when ocr_lines is empty (Turbo Vision mode),
+    # rely on color_mask ONLY so black-and-white prose text is NEVER mis-cropped as a figure!
     hsv = cv2.cvtColor(small, cv2.COLOR_RGB2HSV)
-    color_mask = ((hsv[:, :, 1] > 35) & (hsv[:, :, 2] < 245)).astype(np.uint8) * 255
+    color_mask = ((hsv[:, :, 1] > 38) & (hsv[:, :, 2] < 242)).astype(np.uint8) * 255
     edges = cv2.Canny(gray, 50, 150)
-    dark = (gray < 190).astype(np.uint8) * 255
-    mask = cv2.bitwise_or(color_mask, cv2.bitwise_or(edges, dark))
+    if ocr_lines:
+        dark = (gray < 190).astype(np.uint8) * 255
+        mask = cv2.bitwise_or(color_mask, cv2.bitwise_or(edges, dark))
+    else:
+        mask = color_mask
 
     # Subtract detected text lines so pure prose paragraphs are excluded
     for ln in ocr_lines:
@@ -373,7 +377,7 @@ def extract_scan_figures(
         # Require visual richness (edges or color density inside box)
         roi_edge = float(edges[cy : cy + ch, cx : cx + cw].mean())
         roi_col = float(color_mask[cy : cy + ch, cx : cx + cw].mean())
-        if roi_edge < 6.0 and roi_col < 18.0:
+        if (not ocr_lines and roi_col < 22.0) or (ocr_lines and roi_edge < 6.0 and roi_col < 18.0):
             continue
         cands.append([cx / scale, cy / scale, (cx + cw) / scale, (cy + ch) / scale])
 
