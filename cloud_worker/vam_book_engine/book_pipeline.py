@@ -573,7 +573,7 @@ def run_pdf_book_task(
             call_gas("bookSaveCheckpoint", {
                 "taskId": tid, "vaultRelPath": vault_rel, "stateObj": cp, "status": "PAUSED_QUOTA",
                 "stage": f"🌙 Nghỉ giải tỏa Quota 60p tại Mẻ {cp.get('doneBatches', 0)}/{cp.get('totalBatches', 0)} (tự chạy tiếp lúc {t_vn_b})",
-                "pct": min(86, int(int(cp.get("doneBatches") or 0) * 82 / max(1, int(cp.get("totalBatches") or 1)))),
+                "pct": min(96, int(int(cp.get("doneBatches") or 0) * 100 / max(1, int(cp.get("totalBatches") or 1)))),
                 "errorMsg": str(qe)[:200],
             }, timeout=55)
         except Exception:

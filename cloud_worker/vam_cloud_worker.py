@@ -288,7 +288,9 @@ def probe_live_keys_and_models() -> None:
     if not LIVE_GROQ_CHAT_MODELS:
         LIVE_GROQ_CHAT_MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"]
     gv_prefs = ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"]
-    LIVE_GROQ_VISION_MODELS = [m for m in gv_prefs if m in groq_found] or [m for m in groq_found if "llama-4" in m.lower() or "vision" in m.lower()]
+    LIVE_GROQ_VISION_MODELS = [m for m in gv_prefs if m in groq_found] + [m for m in groq_found if m not in gv_prefs and re.search(r"llama-4|vision|vl|pixtral|llava|multimodal", m, re.I)]
+    if not LIVE_GROQ_VISION_MODELS and LIVE_GROQ_KEYS:
+        LIVE_GROQ_VISION_MODELS = ["meta-llama/llama-4-scout-17b-16e-instruct"]
     if "whisper-large-v3-turbo" in groq_found:
         LIVE_GROQ_WHISPER_MODEL = "whisper-large-v3-turbo"
     elif "whisper-large-v3" in groq_found:
@@ -475,11 +477,27 @@ def call_groq_vision_pool(parts: List[Dict[str, Any]], max_tokens: int = 4096) -
     if not img_b64s:
         return False, "Không có ảnh để gọi Groq Vision", ""
 
-    if len(img_b64s) <= 2:
-        c_arr: List[Dict[str, Any]] = [{"type": "text", "text": prompt_txt[:14000]}]
-        for mime, b64 in img_b64s:
-            c_arr.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+    if len(img_b64s) == 1:
+        c_arr: List[Dict[str, Any]] = [{"type": "text", "text": prompt_txt[:14000]}, {"type": "image_url", "image_url": {"url": f"data:{img_b64s[0][0]};base64,{img_b64s[0][1]}"}}]
         return _call_groq_vision_single(c_arr, max_tokens=max_tokens)
+    if len(img_b64s) == 2:
+        c_arr2: List[Dict[str, Any]] = [{"type": "text", "text": prompt_txt[:14000]}]
+        for mime, b64 in img_b64s:
+            c_arr2.append({"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}})
+        ok2, t2, m2 = _call_groq_vision_single(c_arr2, max_tokens=max_tokens)
+        if ok2 or "429" in t2:
+            return ok2, t2, m2
+        # Auto-fallback to 1 image per call if 2-image payload rejected (HTTP 400/413)!
+        lbls2 = re.findall(r"<<<PAGE:([^>]+)>>>", prompt_txt)
+        out2, mod2 = [], ""
+        for idx2, (mime, b64) in enumerate(img_b64s):
+            p1 = prompt_txt[:10000] + (f"\n<<<PAGE:{lbls2[idx2]}>>>" if idx2 < len(lbls2) else "")
+            ok1, t1, m1 = _call_groq_vision_single([{"type": "text", "text": p1}, {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64}"}}], max_tokens=min(4096, max_tokens))
+            if not ok1:
+                return False, t1, ""
+            out2.append((f"<<<PAGE:{lbls2[idx2]}>>>\n" if idx2 < len(lbls2) and "<<<PAGE:" not in t1 else "") + t1)
+            mod2 = m1
+        return True, "\n\n".join(out2), mod2
 
     page_lbls = re.findall(r"<<<PAGE:([^>]+)>>>", prompt_txt)
     base_pr = re.sub(r"-\s*Bạn đang nhận\s+\d+\s+trang liên tiếp\.[\s\S]*?(?=\n-\s*Trang|\nChỉ trả về|$)", "", prompt_txt).strip()
@@ -518,7 +536,10 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
         models = [m for m in strong_pref if m in models] + [m for m in models if m not in strong_pref]
     has_media = any(("inline_data" in p or "file_data" in p) for p in (parts or []) if isinstance(p, dict))
     if has_media:
-        models = [m for m in models if not m.startswith("gemma-")] or ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+        # Drop text-only gemma-* and ultra-low 20-RPD gemini-4-hydrogen from Vision; prioritize high-RPD Flash models!
+        vis_pref = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-3-flash-preview"]
+        med_cands = [m for m in models if not m.startswith("gemma-") and "hydrogen" not in m.lower()]
+        models = [m for m in vis_pref if m in med_cands] + [m for m in med_cands if m not in vis_pref] or ["gemini-2.5-flash-lite", "gemini-2.5-flash"]
     pool = LIVE_KEYS
     n = len(pool)
     has_v1beta = any(e.get("mode") != "vertex" for e in pool)

@@ -202,6 +202,19 @@ def read_scan_pages_with_vision(
                     slice_texts.append(t_s)
                     used_mod = m_s
                 except QuotaExhaustedError as qe:
+                    # ZERO-FREEZE FALLBACK: Try local RapidOCR CPU (later polished by Groq 8-Key Text Pool!)
+                    fb_s = str(cur.get("ocrPreview") or "").strip()
+                    if not fb_s and cur.get("image") is not None:
+                        try:
+                            from vam_book_engine.preprocess import run_rapidocr_lines
+                            fb_s = "\n".join(ln["text"] for ln in run_rapidocr_lines(cur["image"], max_w=1150))
+                        except Exception:
+                            fb_s = ""
+                    if len(fb_s.split()) >= 10:
+                        log(f"[VISION QUOTA -> RAPIDOCR+GROQ] {cur['key']}: Vision 429 -> dung RapidOCR ({len(fb_s.split())}w) + Groq 8-Key Polish!")
+                        slice_texts = [fb_s]
+                        used_mod = "rapidocr_quota_fallback"
+                        break
                     quota_err_box[0] = qe
                     raise
                 except Exception as e_s:
@@ -238,8 +251,24 @@ def read_scan_pages_with_vision(
                         txt_g = str(g["ocrPreview"])
                     local_out[g["key"]] = {"text": txt_g, "model": mod_used, "usedSahi": False}
             except QuotaExhaustedError as qe:
-                quota_err_box[0] = qe
-                raise
+                # ZERO-FREEZE FALLBACK: Both Gemini & Groq Vision hit 429 -> use local CPU RapidOCR + Groq 8-Key Text Polish!
+                fb_ok = 0
+                for g in grp:
+                    fb_txt = str(g.get("ocrPreview") or "").strip()
+                    if not fb_txt and g.get("image") is not None:
+                        try:
+                            from vam_book_engine.preprocess import run_rapidocr_lines
+                            fb_txt = "\n".join(ln["text"] for ln in run_rapidocr_lines(g["image"], max_w=1150))
+                        except Exception:
+                            fb_txt = ""
+                    if len(fb_txt.split()) >= 10:
+                        fb_ok += 1
+                    local_out[g["key"]] = {"text": fb_txt, "model": "rapidocr_quota_fallback", "usedSahi": False}
+                if fb_ok > 0:
+                    log(f"[VISION QUOTA -> RAPIDOCR+GROQ] {labels}: Vision 429 -> cuu {fb_ok}/{len(grp)} trang bang RapidOCR + Groq 8-Key Polish!")
+                else:
+                    quota_err_box[0] = qe
+                    raise
             except Exception as e_v:
                 log(f"[VISION WARN] {labels}: {e_v} -> lazy RapidOCR fallback")
                 for g in grp:
