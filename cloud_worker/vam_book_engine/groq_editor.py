@@ -37,8 +37,11 @@ def stitch_and_polish_batch_groq(
     # v10.1 SPEED GUARD: Gemini/Groq Vision already outputs clean Vietnamese Markdown & IPA.
     # Only run Groq OCR-repair polish when a batch contains raw RapidOCR fallback pages!
     needs_polish = any(
-        (p.get("triage") or {}).get("tier", "").startswith("SCAN")
-        and (not p.get("visionModel") or "rapidocr" in str(p.get("visionModel") or "").lower())
+        p.get("needsGroqPolish")
+        or (
+            (p.get("triage") or {}).get("tier", "").startswith("SCAN")
+            and (not p.get("visionModel") or "rapidocr" in str(p.get("visionModel") or "").lower())
+        )
         for p in pages
     )
     if not needs_polish:

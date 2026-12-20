@@ -349,8 +349,11 @@ def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> 
         return False, "Chưa có Groq Key sống", ""
     txt_p = "\n\n".join(str(p.get("text") or "") for p in parts if "text" in p).strip()
     gn, last_g = len(LIVE_GROQ_KEYS), "Groq chạm hạn mức"
-    for gmod in LIVE_GROQ_CHAT_MODELS[:5]:
-        # Gioi han prompt vua khop TPM free tier Groq (12K TPM -> ~18.000 ky tu an toan!)
+    max_g_rounds = 2 if WORKER_LANE == "BOOK" else 1
+    for g_rnd in range(max_g_rounds):
+      soonest_g = 9999999999.0
+      saw_g_rl = False
+      for gmod in LIVE_GROQ_CHAT_MODELS[:5]:
         cap_chars = 16000 if "70b" in gmod or "120b" in gmod else 22000
         with AI_LOCK:
             g_off = GROQ_RR
@@ -361,8 +364,13 @@ def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> 
                 g_dead = gi in DEAD_GROQ_IDXS
                 g_cd = GROQ_KEY_CD.get((gi, gmod), 0)
             if pos_g >= g_home_cnt and not g_dead and g_cd <= time.time():
-                time.sleep(random.uniform(0.6, 1.4))
-            if g_dead or g_cd > time.time():
+                time.sleep(random.uniform(0.5, 1.1))
+            if g_dead:
+                continue
+            if g_cd > time.time():
+                saw_g_rl = True
+                if g_cd < soonest_g:
+                    soonest_g = g_cd
                 continue
             try:
                 rg = requests.post(
@@ -383,8 +391,11 @@ def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> 
                             wait_s = min(300, max(35, ra + 3))
                     except Exception:
                         pass
+                    saw_g_rl = True
                     with AI_LOCK:
                         GROQ_KEY_CD[(gi, gmod)] = time.time() + wait_s
+                    if (time.time() + wait_s) < soonest_g:
+                        soonest_g = time.time() + wait_s
                 elif rg.status_code == 413:
                     # Request too large for this model's TPM -> thu model khac
                     with AI_LOCK:
@@ -398,6 +409,13 @@ def call_groq_chat_pool(parts: List[Dict[str, Any]], max_tokens: int = 6144) -> 
                 last_g = f"groq#{gi+1}/{gmod} HTTP {rg.status_code}"
             except Exception as eg:
                 last_g = f"groq/{gmod}: {str(eg)[:50]}"
+      if g_rnd == 0 and max_g_rounds > 1 and saw_g_rl and soonest_g < 9999999999.0 and rem_sec() > 160:
+        w_g = max(3.0, min(42.0, soonest_g - time.time() + 1.5))
+        if w_g <= 42.0:
+          log(f"[GROQ RPM WAIT] Cho {w_g:.0f}s giai toa RPM tren 8 Key Groq...")
+          time.sleep(w_g)
+          continue
+      break
     return False, last_g, ""
 
 
@@ -638,6 +656,8 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                             return False, f"Video bị riêng tư/hạn chế ({err_snip})", ""
                     except Exception as e:
                         last_err = f"{mod}: {str(e)[:60]}"
+            if rnd == 0 and has_media and WORKER_LANE == "BOOK":
+                break
             if rnd == 0 and saw_rate_limit and soonest_cd < 9999999999.0 and rem_sec() > 160:
                 wait_s = max(5.0, min(68.0, soonest_cd - time.time() + 2.0))
                 if wait_s <= 68.0:

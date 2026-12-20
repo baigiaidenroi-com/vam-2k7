@@ -302,6 +302,7 @@ def run_pdf_book_task(
                         batch_pages_data.append({
                             "key": f"p{p_num:04d}_FULL", "physPage": p_num, "side": "FULL",
                             "triage": triage, "matterKind": matter["kind"], "text": page_txt, "figures": fig_refs,
+                            "needsGroqPolish": bool(broken),
                         })
                     else:
                         # ZERO RE-OCR ON CHAINED RUNS: For already-completed batches, copy original page in 1ms!
