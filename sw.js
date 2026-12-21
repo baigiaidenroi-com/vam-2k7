@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vam-cloud-BLD-20261221-VAM-V12.1.1';
+const CACHE_NAME = 'vam-cloud-BLD-20261221-VAM-V12.1.2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', (e) => {
   self.skipWaiting();

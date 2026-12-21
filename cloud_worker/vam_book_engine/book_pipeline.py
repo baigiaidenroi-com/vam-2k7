@@ -217,7 +217,7 @@ def run_pdf_book_task(
             except Exception as e_init_cp:
                 log(f"[BOOK INIT CP WARN] {e_init_cp}")
 
-            build_clean_pdf = (not bool(cp.get("cleanPdfId"))) and (real_mb <= 28.0)
+            build_clean_pdf = (not bool(cp.get("cleanPdfId"))) and (real_mb <= 18.0)
             out_doc = fitz.open() if build_clean_pdf else None
             scan_dpi = 165 if book_mode == "EDU_LANG" else 150
             total_figs_acc = int(cp.get("figureCount") or 0)
@@ -338,9 +338,11 @@ def run_pdf_book_task(
                             ocr_blocks = [{"bbox": ln["bbox"], "text": ln["text"]} for ln in ocr_lines]
                             triage = classify_page_triage(True, book_mode, ocr_blocks, 0, 1, [], float(cleaned_im.width), float(cleaned_im.height))
                             sahi_boxes = plan_sahi_horizontal_slices(cleaned_im.width, cleaned_im.height) if triage["needSahi"] else []
-                            figs_sc = extract_scan_figures(cleaned_im, ocr_lines, p_num)
+                            figs_sc = extract_scan_figures(cleaned_im, ocr_lines, p_num)[:2]
                             fig_refs_sc = []
                             for fg in figs_sc:
+                                if len(assets_to_upload) >= 10:
+                                    break
                                 key_id = f"{fg['id']}_{side.lower()}" if side != "FULL" else fg["id"]
                                 fn_sc = f"{key_id}.jpg"
                                 assets_to_upload.append({
@@ -388,9 +390,11 @@ def run_pdf_book_task(
                 batch_pages_data, groq_mod = stitch_and_polish_batch_groq(batch_pages_data, book_mode, call_gemini_smart, log)
 
                 fig_id_map: Dict[str, str] = {}
+                if assets_to_upload:
+                    set_hb(isBusy=True, activeTaskId=tid, phase=f"🖼️ Mẻ {b_idx}/{tot_batches} — Lưu {len(assets_to_upload)} hình minh họa lên 5TB...", pct=pct_now + 5)
                 for k0 in range(0, len(assets_to_upload), 6):
                     try:
-                        r_up = call_gas("bookUploadAssets", {"items": assets_to_upload[k0 : k0 + 6]}, timeout=65)
+                        r_up = call_gas("bookUploadAssets", {"items": assets_to_upload[k0 : k0 + 6]}, timeout=45)
                         for res_it in (r_up.get("results") or []):
                             if res_it.get("ok") and res_it.get("fileId"):
                                 fig_id_map[str(res_it["key"])] = str(res_it["fileId"])

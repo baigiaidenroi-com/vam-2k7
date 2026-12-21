@@ -64,6 +64,7 @@ CF_PROXY_URL: str = (os.environ.get("VAM_CF_PROXY_URL") or "").strip()
 CF_PROXY_POOL: List[str] = [x.strip() for x in re.split(r"[\r\n]+", CF_PROXY_URL) if len(x.strip()) > 8]
 CF_PROXY_RR = 0
 CF_PROXY_DEAD: set = set()
+AZURE_BOT_BLOCKED: bool = False
 GROQ_COOLDOWN_UNTIL = 0.0
 KEY_COOLDOWN: Dict[Tuple[int, str], float] = {}
 RR_IDX = 0
@@ -569,7 +570,11 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
             tried_any = False
             saw_rate_limit = False
             yt_403_keys = set()
+            book_vis_tries = 0
+            book_vis_cap = 6 if (has_media and WORKER_LANE == "BOOK") else 999
             for mod in models:
+                if book_vis_tries >= book_vis_cap:
+                    break
                 is_gemma = mod.startswith("gemma-")
                 with AI_LOCK:
                     k_off = RR_IDX
@@ -594,7 +599,11 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                         continue
                     if kind == "YT_DIRECT" and entry.get("mode") == "vertex" and has_v1beta:
                         continue
+                    if book_vis_tries >= book_vis_cap:
+                        break
                     tried_any = True
+                    if has_media and WORKER_LANE == "BOOK":
+                        book_vis_tries += 1
                     send_parts = parts
                     if is_gemma:
                         send_parts = [{"text": str(p["text"])[:17500]} if ("text" in p and len(str(p["text"])) > 17500) else p for p in parts]
@@ -605,7 +614,7 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     try:
                         if kind == "YT_DIRECT":
                             time.sleep(random.uniform(0.5, 1.2))
-                        r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=(165 if kind == "YT_DIRECT" else 95))
+                        r = requests.post(gemini_endpoint_for_entry(entry, mod), json=body, timeout=(165 if kind == "YT_DIRECT" else (45 if (has_media and WORKER_LANE == "BOOK") else 95)))
                         if r.status_code == 200:
                             pts = (((r.json().get("candidates") or [{}])[0].get("content") or {}).get("parts")) or []
                             txt = "".join(str(p.get("text") or "") for p in pts if not p.get("thought")).strip()
@@ -1075,6 +1084,32 @@ def fetch_yt_innertube_captions(vid: str) -> str:
                     return out_h
     except Exception:
         pass
+    # Tang 2: Dung Cloudflare Worker Proxy (ne IP Azure GitHub Actions!)
+    if CF_PROXY_POOL:
+        for p_raw in CF_PROXY_POOL[:3]:
+            try:
+                sep_p = "&" if "?" in p_raw else "?"
+                pw_u = f"{p_raw}{sep_p}url={urllib.parse.quote(f'https://www.youtube.com/watch?v={vid}', safe='')}"
+                rcf = requests.get(pw_u, timeout=14)
+                if rcf.status_code == 200 and '"captionTracks":[' in rcf.text:
+                    m_cf = re.search(r'"captionTracks"\s*:\s*(\[\{.*?\}\])', rcf.text)
+                    if m_cf:
+                        out_cf = _download_yt_caption_tracks(json.loads(m_cf.group(1)))
+                        if out_cf:
+                            log(f"[CF-PROXY CAPTIONS OK] {vid} ({len(out_cf.split())} words)")
+                            return out_cf
+            except Exception:
+                continue
+    # Tang 3: Google Apps Script Caption Relay (chay tren IP Google -> 0 bot-check, doc duoc ca video UNLISTED!)
+    if GAS_URL and SYNC_SECRET and not LOCAL_EDGE_MODE:
+        try:
+            rg_cap = call_gas("fetchYtCaptions", {"vid": vid}, timeout=24)
+            tr_g = str(rg_cap.get("transcript") or "").strip() if rg_cap.get("status") == "ok" and rg_cap.get("found") else ""
+            if len(tr_g.split()) >= 25:
+                log(f"[GAS-RELAY CAPTIONS OK] {vid} ({len(tr_g.split())} words, lang={rg_cap.get('lang', '')}) -> Groq 8-Key ready!")
+                return tr_g
+        except Exception:
+            pass
     return ""
 
 
@@ -1426,9 +1461,17 @@ def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, d
 
 
 def fetch_yt_subs_fast_ytdlp(vurl: str, wdir: str) -> str:
-    """Fast subtitle-only pass (--skip-download) across tv/android_vr/web to unlock Groq 8-Key text pipeline (0 Gemini YT-Direct burn!)."""
+    """Fast subtitle-only pass (--skip-download) with tv_embedded + Cookie support to unlock Groq 8-Key text pipeline!"""
     out_t = os.path.join(wdir, "sub_fast.%(ext)s")
-    for prof in ("tv,android_vr", "ios,web"):
+    sub_runs: List[Tuple[str, bool]] = []
+    if COOKIE_PATH and os.path.isfile(COOKIE_PATH) and AZURE_BOT_BLOCKED:
+        sub_runs.append(("web,mweb", True))
+    sub_runs.append(("tv_embedded,tv", False))
+    if not AZURE_BOT_BLOCKED:
+        sub_runs.append(("android_vr,ios", False))
+    if COOKIE_PATH and os.path.isfile(COOKIE_PATH) and not AZURE_BOT_BLOCKED:
+        sub_runs.append(("web,mweb", True))
+    for prof, use_ck in sub_runs:
         try:
             cmd = get_ytdlp_cmd() + [
                 "--no-warnings", "--ignore-errors", "--skip-download",
@@ -1437,6 +1480,8 @@ def fetch_yt_subs_fast_ytdlp(vurl: str, wdir: str) -> str:
             ]
             if POT_ALIVE and not LOCAL_EDGE_MODE:
                 cmd += ["--extractor-args", f"youtubepot-bgutilhttp:base_url={POT_URL}"]
+            if use_ck and COOKIE_PATH and os.path.isfile(COOKIE_PATH):
+                cmd += ["--cookies", COOKIE_PATH]
             cmd.append(vurl)
             subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=35)
             for sf in glob.glob(os.path.join(wdir, "sub_fast*.vtt")) + glob.glob(os.path.join(wdir, "sub_fast*.srt")):
@@ -1505,10 +1550,14 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                 else:
                     # Chuan MedFlow tren GitHub Actions: thu android + android_vr + ios + PO Token KHONG COOKIE truoc
                     # (tranh Cookie cu het han lam YouTube tra 'Video unavailable'!), chi dung Cookie o tang cuoi!
-                    time.sleep(random.uniform(0.7, 1.8))
-                    profiles = [("android", False), ("android_vr", False), ("ios,web_safari", False), ("mweb,web", False)]
-                    if COOKIE_PATH and os.path.isfile(COOKIE_PATH):
-                        profiles.append(("web,mweb", True))
+                    time.sleep(random.uniform(0.5, 1.2))
+                    if AZURE_BOT_BLOCKED:
+                        # IP Azure dang bi bot-check -> uu tien Cookie & tv_embedded ngay lap tuc, bo qua 4 profile vo ich!
+                        profiles = ([("web,mweb", True)] if (COOKIE_PATH and os.path.isfile(COOKIE_PATH)) else []) + [("tv_embedded,tv", False)]
+                    else:
+                        profiles = [("tv_embedded,tv", False), ("android_vr", False), ("ios,web_safari", False)]
+                        if COOKIE_PATH and os.path.isfile(COOKIE_PATH):
+                            profiles.append(("web,mweb", True))
                 for prof, use_ck in profiles:
                     cmd = get_ytdlp_cmd() + ["--no-warnings", "--ignore-errors", "--write-subs", "--write-auto-subs", "--sub-langs", "vi,en,vi.*,en.*", "-f", fmt, "-o", out_t]
                     if prof:
@@ -1527,6 +1576,8 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                         for ln in reversed(p.stderr.strip().splitlines()):
                             if "ERROR:" in ln:
                                 last_yt_err = ln.replace("ERROR:", "").strip()[:110]
+                                if not LOCAL_EDGE_MODE and not use_ck and re.search(r"Sign in to confirm you.?re not a bot", last_yt_err, re.I):
+                                    globals()["AZURE_BOT_BLOCKED"] = True
                                 break
                     for sf in glob.glob(os.path.join(wdir, "*.vtt")) + glob.glob(os.path.join(wdir, "*.srt")):
                         t_sub = clean_vtt(Path(sf).read_text(encoding="utf-8", errors="ignore"))
@@ -1651,6 +1702,8 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             if paused_mid_video:
                 return "PARTIAL", "", f"⏳ Đã lưu Checkpoint {len(chunk_store)}/{n_win} cửa sổ 9p — nối tiếp ở phiên sau!"
             if not chunk_store:
+                if re.search(r"403|hạn chế truy cập", last_direct_err, re.I) and re.search(r"not a bot|Sign in|chặn IP", last_yt_err or "", re.I):
+                    return "ERR", "", f"🔒 Chặn IP Cloud / Unlisted (cần Cookie mới hoặc chạy PC .bat) [{vid}]"
                 return "ERR", "", f"Gemini YT-Direct: {last_direct_err or 'thất bại'} (yt-dlp: {(last_yt_err or 'chặn IP')[:60]})"
             transcript = f"(Đã bóc chi tiết từng {slice_min} phút qua {len(chunk_store)}/{n_win} cửa sổ Gemini Native Video Engine)"
         else:
@@ -1961,6 +2014,9 @@ def run_task(task: Dict[str, Any]) -> bool:
         set_hb(isBusy=True, activeTaskId=tid, phase=f"🔬 Bóc sâu 3p cả khóa ({len(entries)} tập)...", pct=5, activeSlots=[], pendingPreview=[], recentResults=[])
     else:
         set_hb(isBusy=True, activeTaskId=tid, phase=f"🔍 Đang quét danh sách: {url[:45]}...", pct=5, activeSlots=[], pendingPreview=[], recentResults=[])
+        if re.search(r"youtube\.com/watch\?v=[A-Za-z0-9_-]{1,10}(?:&|$)", url, re.I) and "list=" not in url.lower():
+            call_gas("updateTask", {"taskId": tid, "status": "ERROR", "stage": "🔒 Link YouTube bị cắt cụt (< 11 ký tự)", "errorMsg": "Link YouTube bị cắt cụt (< 11 ký tự — hãy xóa hoặc dán lại đủ link 11 ký tự)!", "pct": 0})
+            return False
         is_pl_url = (str(task.get("platform") or "") == "YOUTUBE_PLAYLIST") or ("list=" in url.lower()) or ("/playlist" in url.lower())
         pl_title, pl_ch, entries = probe_entries(url, max_items=(500 if is_pl_url else 100))
     if not entries:
