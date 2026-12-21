@@ -626,14 +626,12 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                                 with AI_LOCK:
                                     DEAD_KEY_IDXS.add(ki)
                             elif kind == "YT_DIRECT":
-                                # KHONG BAO GIO giet Key khi YT_DIRECT bi 403 PERMISSION_DENIED (do YouTube/video chan truy cap!)
-                                if entry.get("mode") == "vertex":
-                                    with AI_LOCK:
-                                        KEY_COOLDOWN[(ki, "__YT_DIRECT__")] = time.time() + 3600
-                                else:
-                                    yt_403_keys.add(ki)
-                                    if len(yt_403_keys) >= min(2, max(1, sum(1 for e2 in pool if e2.get("mode") != "vertex"))):
-                                        return False, f"YouTube hạn chế truy cập Gemini YT-Direct (403 trên {mod} — dàn Key vẫn sống!)", ""
+                                # KHONG BAO GIO khoa 1 gio toan bo dan Key (ke ca Vertex AQ.) khi 1 video YouTube tra 403!
+                                # Thu toi da 2 Key -> fail-fast cho RIENG video nay de 16 Key con lai & video ke tiep chay 100%!
+                                yt_403_keys.add(ki)
+                                avail_pool_n = sum(1 for e2 in pool if e2.get("mode") != "vertex") if has_v1beta else len(pool)
+                                if len(yt_403_keys) >= min(2, max(1, avail_pool_n)):
+                                    return False, f"YouTube hạn chế truy cập Gemini YT-Direct (403 trên {mod} — dàn Key vẫn sống!)", ""
                             else:
                                 with AI_LOCK:
                                     KEY_COOLDOWN[(ki, mod)] = time.time() + 1200
@@ -1627,7 +1625,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                 if we > ws and n_win > 1:
                     part_vid["videoMetadata"] = {"startOffset": f"{ws}s", "endOffset": f"{we}s"}
                 ok_m, txt_m, mod_m = call_gemini_smart([part_vid, {"text": mp}], kind="YT_DIRECT", max_tokens=6144, prefer_groq=False)
-                if not ok_m and "videoMetadata" in part_vid:
+                if not ok_m and "videoMetadata" in part_vid and not re.search(r"403|429|hạn chế truy cập|exceeded your current quota|riêng tư|private|deleted", str(txt_m or ""), re.I):
                     part_vid2 = {"fileData": {"fileUri": yt_canonical, "mimeType": "video/mp4"}}
                     ok_m, txt_m, mod_m = call_gemini_smart([part_vid2, {"text": mp}], kind="YT_DIRECT", max_tokens=6144, prefer_groq=False)
                 if ok_m and progressive_mode and ("[HET_VIDEO]" in txt_m.upper() or (wi > 0 and str(wi - 1) in chunk_store and txt_m.strip()[:120] == chunk_store[str(wi - 1)][:120])):
@@ -1648,7 +1646,7 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
                 else:
                     last_direct_err = str(txt_m or mod_m or "thất bại")[:95]
                     log(f"[MAP WARN] {vtitle[:30]} win {wi+1}/{n_win}: {last_direct_err}")
-                    if re.search(r"riêng tư|private video|deleted video", last_direct_err, re.I):
+                    if re.search(r"riêng tư|private video|deleted video|403|hạn chế truy cập|429|exceeded your current quota", last_direct_err, re.I):
                         break
             if paused_mid_video:
                 return "PARTIAL", "", f"⏳ Đã lưu Checkpoint {len(chunk_store)}/{n_win} cửa sổ 9p — nối tiếp ở phiên sau!"
@@ -1695,7 +1693,8 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
         short_vid = bool(is_tiktok(vurl) or (0 < dur_sec <= 300 and len(deep_k2_md) < 3500))
         digest_md = build_hierarchical_digest(deep_k2_md, max_chars=52000)
         desc_block = f"TÀI NGUYÊN & CHAPTERS TỪ YOUTUBE DESCRIPTION:\n{desc_hint_str}" if desc_hint_str else ""
-        prefer_groq_red = (len(LIVE_KEYS) == 0)
+        # Dung 8 Key Groq xanh cho Reduce text-only de giam 45% tai Gemini & danh 100% Gemini cho YT_DIRECT Map!
+        prefer_groq_red = bool(LIVE_GROQ_KEYS) or (len(LIVE_KEYS) == 0)
         p_a, p_b = build_reduce_prompts_v3(vtitle, ch, pl_title or "", dur_sec, dom_lbl, str(dom.get("blocks") or ""), digest_md, desc_block, short_vid)
 
         if short_vid:
@@ -1984,6 +1983,11 @@ def run_task(task: Dict[str, Any]) -> bool:
             except Exception as ex_chk:
                 log(f"[DEDUPE WARN] {ex_chk}")
 
+    def _is_perm_err_txt(s: str) -> bool:
+        t = str(s or "")
+        return bool(t.startswith("🔒") or PERM_LOCKED_RX.search(t))
+
+    perm_locked_ids = {fid for fid, fv in failed_map.items() if _is_perm_err_txt(fv.get("err") or "")}
     to_link_batch: List[Dict[str, Any]] = []
     for idx, e in enumerate(entries, 1):
         if len(entries) == 1 and not e.get("duration") and cp_dur_single > 0:
@@ -1991,6 +1995,9 @@ def run_task(task: Dict[str, Any]) -> bool:
         eid = str(e.get("id") or "")
         if eid in done_ids:
             done_cnt += 1
+        elif eid in perm_locked_ids:
+            # Khong bao gio chay lai video khoa hoi vien / rieng tu / da xoa qua cac phien noi tiep!
+            continue
         elif eid in existing_vault and not save_mp4:
             hit = existing_vault[eid]
             rid_ex = str(hit.get("recId") or "")
@@ -2015,7 +2022,9 @@ def run_task(task: Dict[str, Any]) -> bool:
     first_cu = str((entries[0] or {}).get("channel_url") or "")
     if first_cu and not cp.get("channelUrl"):
         cp["channelUrl"] = first_cu
-    err_cnt, locked_cnt, quota_err_consec, last_rec_id, last_err_msg = 0, 0, 0, "", ""
+    err_cnt = len(failed_map)
+    locked_cnt = sum(1 for fv in failed_map.values() if _is_perm_err_txt(fv.get("err") or ""))
+    quota_err_consec, last_rec_id, last_err_msg = 0, "", ""
     need_chain = False
     quota_break = False
     active_map: Dict[int, Dict[str, Any]] = {}
@@ -2023,8 +2032,10 @@ def run_task(task: Dict[str, Any]) -> bool:
     next_ptr = 0
 
     def sync_board(push_sheet: bool = False) -> None:
-        finished = done_cnt + err_cnt
-        pct = min(98, int(5 + (finished / max(1, total)) * 93))
+        nonlocal err_cnt, locked_cnt
+        err_cnt = len(failed_map)
+        locked_cnt = sum(1 for fv in failed_map.values() if _is_perm_err_txt(fv.get("err") or ""))
+        pct = min(99, max(1 if done_cnt == 0 else 0, int((done_cnt / max(1, total)) * 100)))
         slots = [dict(v) for _, v in sorted(active_map.items())]
         pend = [{"idx": idx2, "title": e2["title"][:55]} for idx2, e2 in todo[next_ptr:next_ptr + 8]]
         real_err_now = max(0, err_cnt - locked_cnt)
@@ -2117,6 +2128,8 @@ def run_task(task: Dict[str, Any]) -> bool:
         futs = [ex.submit(worker_fn, s) for s in range(1, workers_n + 1)]
         concurrent.futures.wait(futs)
 
+    err_cnt = len(failed_map)
+    locked_cnt = sum(1 for fv in failed_map.values() if _is_perm_err_txt(fv.get("err") or ""))
     if quota_break:
         resume_ts = int((time.time() + 50 * 60) * 1000)
         cp["resumeAfterMs"] = resume_ts
