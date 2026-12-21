@@ -1336,8 +1336,33 @@ def find_missing_blocks(md_text: str) -> List[int]:
     return [n for n in (1, 3, 4, 5, 6, 7, 8, 9, 10) if n not in present]
 
 
+def detect_video_adaptive_rule(vtitle: str, dom_lbl: str, digest_md: str) -> str:
+    """#9 Adaptive Template for Videos: Match output style to true video genre."""
+    blob = (vtitle + " " + dom_lbl + " " + digest_md[:1800]).lower()
+    if re.search(r"ipa|tiếng anh|ngữ âm|phát âm|ielts|english|grammar|từ vựng", blob):
+        return "KHUNG NGÔN NGỮ: Giữ 100% câu ví dụ tiếng Anh, phiên âm IPA (/.../) & bảng so sánh lỗi học sinh hay sai chuẩn dán MS Word."
+    if re.search(r"nuôi con|song ngữ|giáo dục sớm|bật âm|mầm non|chậm nói|trẻ", blob):
+        return "KHUNG NUÔI DẠY CON: Bắt buộc nêu rõ độ tuổi áp dụng, lịch thực hành từng ngày & kịch bản câu thoại mẫu ('Nên nói' vs 'Tránh nói')."
+    if re.search(r"claude|gemini|vibe|code|github|cursor|prompt|n8n|api|app|automation|ai agent", blob):
+        return "KHUNG CÔNG NGHỆ/VIBE CODE: Trích nguyên văn câu lệnh, prompt, tech stack (0đ vs trả phí), kiến trúc luồng dữ liệu & điểm gãy rate limit."
+    return "KHUNG THỰC HÀNH CHUYÊN SÂU: Chú trọng số liệu thật, quy trình Nếu–Thì, case study cụ thể & phản biện sắc bén cho bối cảnh Việt Nam."
+
+
+def check_video_evidence_gate(md_text: str) -> Tuple[bool, str]:
+    """#2 Concrete-Only Evidence Gate for 10-Block Videos."""
+    txt = str(md_text or "").strip()
+    if len(txt.split()) < 650:
+        return False, "mong_duoi_650_tu"
+    if not re.search(r"\|.+\|.+\||Nếu.{3,80}thì|```|Nên nói", txt, re.I):
+        return False, "thieu_bang_hoac_SOP_cu_the"
+    if len(re.findall(r"(?:Câu\s*\d+|Hỏi\s*:|Bẫy|Đáp\s*:|\*\*Hỏi)", txt, re.I)) < 3:
+        return False, "thieu_Active_Recall_Khoi_10"
+    return True, "ok"
+
+
 def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, dom_lbl: str, dom_blocks: str, digest_md: str, desc_block: str, short_mode: bool) -> Tuple[str, str]:
     hdr = f'TIÊU ĐỀ: "{vtitle}" | KÊNH: {ch} | KHÓA/PLAYLIST: {pl_title or "Video lẻ"} | THỜI LƯỢNG: {format_ts(dur_sec) if dur_sec else "N/A"} | LĨNH VỰC: {dom_lbl}'
+    adapt_rule = detect_video_adaptive_rule(vtitle, dom_lbl, digest_md)
     fmt_strict = (
         "LUẬT ĐỊNH DẠNG BẮT BUỘC (KHÔNG ĐƯỢC VI PHẠM): "
         "(a) Mỗi hàng bảng Markdown BẮT BUỘC xuống dòng riêng (`\n`), tuyệt đối KHÔNG viết bảng trên 1 dòng; "
@@ -1378,8 +1403,9 @@ def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, d
         "BẮT BUỘC ĐỦ ĐÚNG 3 TIÊU ĐỀ SAU (mỗi khối viết sâu 250–500 từ, dẫn mốc giờ [MM:SS]):",
         "## KHỐI 1: TÓM TẮT 30 GIÂY & MA TRẬN CHẤM ĐIỂM 4 TIÊU CHÍ — Chấm bảng 4 tiêu chí /10 (Độ thực chiến · Mật độ kiến thức mới · Độ sâu chuyên môn · Khả năng áp dụng 0đ/ngay) + Điểm tổng + Nêu rõ bài toán gốc, đối tượng nên xem & giá trị cốt lõi nhất.",
         fmt_strict,
-        "## KHỐI 3: KHO TÀI NGUYÊN, CÔNG CỤ, CODE, LỆNH & LINK ĐÃ BÓC — Liệt kê ĐẦY ĐỦ 100% công cụ, thư viện, repo, URL thật (ưu tiên lấy chuẩn từ Mô tả YouTube & Map), snippet code/prompt/câu lệnh/câu thoại nguyên văn kèm mốc [MM:SS] & công dụng (dùng bảng Markdown khi >= 3 công cụ).",
-        "## KHỐI 4: KẾ HOẠCH HÀNH ĐỘNG TỪNG BƯỚC ÁP DỤNG NGAY — Chia lộ trình 3–5 bước thực thi cụ thể (Làm ngay trong 15 phút đầu -> Triển khai hoàn chỉnh -> Cách kiểm chứng kết quả), kèm mốc [MM:SS] tham chiếu.",
+        f"LƯU Ý CHUYÊN BIỆT: {adapt_rule}",
+        "## KHỐI 3: KHO TÀI SẢN DÙNG NGAY (COPY-READY ASSETS) — Gom ĐẦY ĐỦ 100% công cụ, thư viện, URL thật (từ Mô tả & Map), đoạn Code/Prompt/Câu lệnh/Câu thoại mẫu ('Nên nói' vs 'Tránh nói')/Ví dụ IPA dùng được ngay kèm mốc [MM:SS] (dùng bảng Markdown khi >= 3 công cụ).",
+        "## KHỐI 4: QUY TRÌNH THỰC THI TỪNG BƯỚC (SOP NẾU–THÌ) — Viết 5–7 bước hành động chi tiết dạng: `Bước N -> Thao tác/Lệnh cụ thể -> Kết quả kiểm chứng -> Nếu gặp lỗi/tình huống X thì xử lý Y`, kèm mốc [MM:SS].",
         "CUỐI CÙNG, chèn đúng 1 khối JSON chuẩn ở dòng cuối:",
         '<VAM_META_JSON>{"densityScore": 8.5, "oneLiner": "1 câu kết luận sắc bén nhất (<=160 ký tự, không có chữ KHỐI 1)", "tagsVi": ["TagTiengViet1", "TagTiengViet2", "TagTiengViet3", "TagTiengViet4"], "tagsEn": ["EnglishTag1", "EnglishTag2", "EnglishTag3", "EnglishTag4"]}</VAM_META_JSON>',
         "\n=== BẢN PHÂN TÍCH PHÁP Y TỪNG MẺ 3 PHÚT ===\n" + digest_md
@@ -1393,7 +1419,8 @@ def build_reduce_prompts_v3(vtitle: str, ch: str, pl_title: str, dur_sec: int, d
         "- Mỗi khối từ KHỐI 5 đến KHỐI 10 viết sâu 250–450 từ, bám sát chứng cứ từ video (gắn mốc giờ [MM:SS]), trích nguyên văn Code/Prompt/Câu thoại/Bảng so sánh dùng được ngay (Copy-Ready), KHÔNG nói lý thuyết sáo rỗng.",
         "- " + fmt_strict,
         "- " + critique_5_lenses,
-        "- KHỐI 10 phải trình bày thực chiến, kèm tối thiểu 4 cặp `Hỏi -> Đáp ngắn -> Bẫy hay nhầm` chuẩn ôn tập Active Recall / Flashcard.",
+        f"- {adapt_rule}",
+        "- KHỐI 10 phải trình bày thực chiến, bắt buộc ĐÚNG 5 cặp Active Recall theo khuôn: `**Câu N:** [Tình huống thực tế] => **Đáp án chuẩn:** [...] | **⚠️ Bẫy 90% hay sai:** [...]`.",
         "\n=== BẢN PHÂN TÍCH PHÁP Y TỪNG MẺ 3 PHÚT (CHÚ Ý CÁC MỤC ⑤ DẤU VẾT PHẢN BIỆN) ===\n" + digest_md
     ])
     return pass_a, pass_b
@@ -1720,6 +1747,19 @@ def process_one_video(entry: Dict[str, Any], domain_code: str, save_mp4: bool, c
             if ok_rep and len(txt_rep.strip()) > 120:
                 clean_rep, _ = extract_meta_and_clean_md(txt_rep)
                 md_10 = (md_10 + "\n\n" + clean_rep).strip()
+
+        # #2 CONCRETE-ONLY EVIDENCE GATE: Auto-deepen Pass B once if too generic/thin!
+        if not short_vid and not find_missing_blocks(md_10) and rem_sec() > 420:
+            ev_ok, ev_why = check_video_evidence_gate(md_10)
+            if not ev_ok:
+                on_stage(f"🔬 Đào sâu kiểm định ({ev_why})")
+                p_ev = p_b + f"\n\n[CẢNH BÁO KIỂM ĐỊNH]: Bản nháp trước bị {ev_why}. BẮT BUỘC bổ sung ví dụ cụ thể có số liệu/câu lệnh/câu thoại, bảng Markdown 2 cột & đủ 5 cặp Active Recall!"
+                ok_ev, raw_ev, _ = call_gemini_smart([{"text": p_ev}], kind="DEEP", max_tokens=6144, prefer_groq=prefer_groq_red, prefer_strong=True)
+                if ok_ev and len(raw_ev.strip()) > 300:
+                    clean_ev, _ = extract_meta_and_clean_md(raw_ev)
+                    m5 = re.search(r"(?m)^#{1,3}\s*KHỐI\s*5\b", md_10)
+                    if m5:
+                        md_10 = (md_10[:m5.start()].strip() + "\n\n" + clean_ev).strip()
 
         final_missing = find_missing_blocks(md_10)
         blocks_done = 10 - len(final_missing)

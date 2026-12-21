@@ -261,6 +261,52 @@ def build_notebooklm_pack(book_title: str, book_mode: str, chapters: List[Dict[s
     return "\n".join(parts).strip() + "\n"
 
 
+def detect_book_adaptive_template(book_title: str, book_mode: str, sample_text: str) -> Tuple[str, str]:
+    """#9 Adaptive Template: Tailor Khối 5-9 structure to true book genre instead of rigid boilerplate."""
+    blob = (book_title + " " + book_mode + " " + sample_text[:2500]).lower()
+    if book_mode == "EDU_LANG" or re.search(r"ipa|ngữ âm|phát âm|tiếng anh|grammar|ielts|vocabulary|đánh vần", blob):
+        return (
+            "NGON_NGU_GIAO_AN",
+            "BẮT BUỘC giữ nguyên 100% câu ví dụ tiếng Anh, phiên âm IPA (/.../), quy tắc phát âm & đáp án; "
+            "Khối 6 xuất BẢNG TỪ VỰNG/QUY TẮC chuẩn dán MS Word; Khối 9 là Giáo án thực chiến 15 phút."
+        )
+    if book_mode == "PARENTING" or re.search(r"nuôi con|thai giáo|trẻ em|0-6 tuổi|tuần khủng hoảng|song ngữ|giáo dục sớm", blob):
+        return (
+            "TAM_LY_NUOI_DAY_CON",
+            "Khối 6 phân tích nguyên lý tâm lý/sinh học theo ĐÚNG độ tuổi/tuần; Khối 7 là Lịch trình thực hành từng ngày/tuần; "
+            "Khối 8 có Kịch bản câu thoại mẫu ('Nên nói' vs 'Tránh nói') + Phản biện 5 Lăng Kính."
+        )
+    if re.search(r"code|python|ai|prompt|api|app|automation|github|framework|workflow|tool", blob):
+        return (
+            "KY_THUAT_CONG_CU",
+            "Khối 5 phân tích Kiến trúc & Tech Stack (0đ vs trả phí); Khối 6 nêu luồng vận hành; "
+            "Khối 7 trích Prompt/Code/Script Copy-Ready trong block ```; Khối 8 Phản biện 5 Lăng Kính."
+        )
+    return (
+        "THUC_HANH_CHUYEN_SAU",
+        "Khối 5 phân tích mô hình cốt lõi có sơ đồ mũi tên =>; Khối 6 giải phẫu cơ chế TẠI SAO; "
+        "Khối 7 phân tích Case Study có số liệu/tình huống thật kèm [Tr.X]; Khối 8 Phản biện 5 Lăng Kính."
+    )
+
+
+def check_concrete_evidence_gate(md_text: str) -> Tuple[bool, str]:
+    """#2 Concrete-Only Evidence Gate: Reject generic fluff lacking page/time cites, numbers, tables, or actionable steps."""
+    txt = str(md_text or "").strip()
+    words = len(txt.split())
+    if words < 750:
+        return False, f"qua_ngan ({words}w < 750w)"
+    has_cite = bool(re.search(r"\[(?:Tr\.?|Trang|Ch\.?)\s*\d+|\[\d{1,2}:\d{2}|Trang\s+\d+", txt, re.I))
+    has_struct = bool(re.search(r"\|.+\|.+\||\bNếu\b.{3,80}\bthì\b|=>|```|Nên nói|Tránh nói", txt, re.I))
+    has_recall = len(re.findall(r"(?:Câu\s*\d+|Hỏi\s*:|Bẫy|Đáp\s*:|\*\*Hỏi)", txt, re.I)) >= 3
+    if not has_cite:
+        return False, "thieu_dan_chung_trang_moc"
+    if not has_struct:
+        return False, "thieu_bang_hoac_SOP_cu_the"
+    if not has_recall:
+        return False, "thieu_Active_Recall_Khoi_10"
+    return True, "ok"
+
+
 def generate_10_blocks_book_summary(
     book_title: str,
     book_mode: str,
@@ -269,6 +315,7 @@ def generate_10_blocks_book_summary(
     call_gemini_smart: Callable[..., Tuple[bool, str, str]],
     log: Callable[[str], None],
 ) -> Tuple[str, Dict[str, Any]]:
+    """v12.0 2-Pass Deep Reduce + Adaptive Template + Concrete Evidence Gate (Groq 8-Key Pool!)."""
     dom_info = domains_cfg.get(book_mode) or domains_cfg.get("GENERAL") or {}
     dom_lbl = str(dom_info.get("lbl") or book_mode)
     dom_blocks = str(dom_info.get("blocks") or (
@@ -276,42 +323,74 @@ def generate_10_blocks_book_summary(
         "8. Sai lầm & góc nhìn phản biện | 9. Checklist áp dụng 7 ngày | 10. Câu hỏi tự vấn & thẻ ôn Active Recall"
     ))
 
+    # Richer chapter digests (up to 450 words/chapter preserving exact page refs, quotes, tables & IPA!)
     digests: List[str] = []
     for ch in chapters:
         ch_md = re.sub(r"<!--.*?-->|\[\[FIG:[^\]]+\]\]", "", str(ch.get("markdown") or "")).strip()
-        if len(ch_md) <= 2200:
-            digests.append(f"[Chương {ch['idx']}: {ch['title']}]\n{ch_md}")
+        p_span = f"Tr.{ch.get('startPage', 1)}–{ch.get('endPage', 1)}"
+        if len(ch_md) <= 2800:
+            digests.append(f"[Chương {ch['idx']}: {ch['title']} ({p_span})]\n{ch_md}")
         else:
             p_map = (
-                f"Rút gọn cực súc tích (tối đa 250 từ, tiếng Việt, KHÔNG dịch mất ví dụ tiếng Anh/IPA) "
-                f"ý chính, quy tắc, bảng cốt lõi của chương sau:\n\nChương {ch['idx']}: {ch['title']}\n\n{ch_md[:12000]}"
+                f"Trích xuất CỐT LÕI CHI TIẾT (300–450 từ, tiếng Việt, KHÔNG dịch mất ví dụ tiếng Anh/IPA, giữ nguyên số liệu, câu thoại mẫu và ghi mốc [{p_span}]): "
+                f"ý chính, quy tắc, ví dụ thật, lỗi sai tác giả cảnh báo.\n\nChương {ch['idx']}: {ch['title']} ({p_span})\n\n{ch_md[:14000]}"
             )
-            ok_m, txt_m, _ = call_gemini_smart([{"text": p_map}], kind="DEEP", max_tokens=1024, prefer_groq=True, prefer_strong=False)
-            digests.append(f"[Chương {ch['idx']}: {ch['title']}]\n{(txt_m if ok_m else ch_md[:1800])}")
+            ok_m, txt_m, _ = call_gemini_smart([{"text": p_map}], kind="DEEP", max_tokens=1536, prefer_groq=True, prefer_strong=False)
+            digests.append(f"[Chương {ch['idx']}: {ch['title']} ({p_span})]\n{(txt_m if ok_m else ch_md[:2400])}")
 
-    combined_digest = "\n\n".join(digests)[:28000]
-    reduce_prompt = (
-        f"Bạn là chuyên gia đóng gói tri thức sách tiếng Việt cho hệ thống VAM Cloud Pro.\n"
-        f"Cuốn sách: {book_title}\nLĩnh vực: {dom_lbl}\n\n"
-        f"Hãy viết TRỌN BỘ 10 KHỐI TRI THỨC SÂU SẮC (bằng tiếng Việt; nếu là sách tiếng Anh giữ nguyên ví dụ tiếng Anh & phiên âm IPA):\n"
-        f"## KHỐI 1 — BẢN CHẤT & THÔNG ĐIỆP CỐT LÕI (30 GIÂY)\n"
-        f"## KHỐI 2 — BẢN ĐỒ CẤU TRÚC & LUẬN ĐIỂM TỪNG CHƯƠNG\n"
-        f"## KHỐI 3 — BỘ CÔNG CỤ, QUY TẮC & HÀNH ĐỘNG ÁP DỤNG NGAY\n"
-        f"## KHỐI 4 — PHẢN BIỆN, GIỚI HẠN & BẪY CẦN TRÁNH\n"
-        f"Và 6 khối chuyên ngành tương ứng:\n{dom_blocks}\n"
-        f"(Mỗi khối bắt buộc mở đầu đúng tiêu đề ## KHỐI N — ... từ KHỐI 1 đến KHỐI 10).\n\n"
-        f"NỘI DUNG CÁC CHƯƠNG:\n{combined_digest}"
-    )
-    ok_r, txt_r, mod_r = call_gemini_smart([{"text": reduce_prompt}], kind="DEEP", max_tokens=6144, prefer_groq=True, prefer_strong=False)
-    if not ok_r or len(txt_r.strip()) < 200:
-        log(f"[BOOK 10-BLOCK WARN] AI summary fallback: {txt_r[:120]}")
+    combined_digest = "\n\n".join(digests)[:36000]
+    tpl_key, tpl_rule = detect_book_adaptive_template(book_title, book_mode, combined_digest)
+
+    # PASS A: KHỐI 1–4 (Foundation + Chapter Map + Copy-Ready Assets + If-Then SOP!)
+    prompt_a = "\n".join([
+        f"Bạn là Kiến Trúc Sư Tri Thức Thực Chiến (PASS A — KHỐI 1 ĐẾN KHỐI 4). Sách: '{book_title}' | Lĩnh vực: {dom_lbl} | Khung: {tpl_key}.",
+        "LUẬT CỐT TỬ: CẤM nói chung chung sáo rỗng! Mọi luận điểm phải có dẫn chứng cụ thể kèm [Tr.X], số liệu, ví dụ thực tế hoặc câu thoại/lệnh thật. 100% tiếng Việt có dấu (KHÔNG lời chào, CHỈ viết đúng Khối 1 đến Khối 4):",
+        "## KHỐI 1: BẢN CHẤT & MA TRẬN CHẤM ĐIỂM 4 TIÊU CHÍ (30 GIÂY) — Bảng Markdown chấm 4 tiêu chí /10 (Thực chiến · Mật độ mới · Độ sâu · Áp dụng ngay tại VN) + Tổng điểm + Vấn đề gốc sách giải quyết & Ai nên đọc.",
+        "## KHỐI 2: BẢN ĐỒ CẤU TRÚC & LUẬN ĐIỂM SÂU TỪNG CHƯƠNG — Đi qua TẤT CẢ các chương (ghi rõ [Tr.X–Y], luận điểm lõi, dẫn chứng/số liệu đắt nhất từng chương).",
+        "## KHỐI 3: KHO TÀI SẢN DÙNG NGAY (COPY-READY ASSETS) — Gom sạch toàn bộ nguyên liệu copy dùng được liền: quy tắc vàng, bảng tra cứu, câu thoại mẫu ('Nên nói' vs 'Tránh nói') hoặc bảng IPA/ví dụ tiếng Anh/Prompt nguyên văn.",
+        "## KHỐI 4: QUY TRÌNH THỰC THI TỪNG BƯỚC (SOP NẾU–THÌ) — Viết 5–7 bước hành động cụ thể dạng: `Bước N -> Thao tác cụ thể -> Dấu hiệu đạt -> Nếu gặp tình huống/lỗi X thì xử lý Y` (kèm [Tr.X]).",
+        f"LƯU Ý CHUYÊN BIỆT: {tpl_rule}",
+        "\n=== DỮ LIỆU CHƯƠNG ĐÃ BÓC ===\n" + combined_digest[:22000],
+    ])
+
+    # PASS B: KHỐI 5–10 (6 Deep Domain Blocks + 5-Lens Critique + 5 Active Recall + Traps!)
+    prompt_b = "\n".join([
+        f"Bạn là Chuyên Gia Đầu Ngành & Nhà Phản Biện Độc Lập (PASS B — KHỐI 5 ĐẾN KHỐI 10). Sách: '{book_title}' | Lĩnh vực: {dom_lbl} | Khung: {tpl_key}.",
+        f"BẮT BUỘC viết đủ ĐÚNG 6 KHỐI từ `## KHỐI 5:` đến `## KHỐI 10:` theo khung: {dom_blocks}",
+        "YÊU CẦU ĐỘ SÂU TUYỆT ĐỐI (KHÔNG lặp Khối 1–4, mỗi khối 280–500 từ, dẫn mốc [Tr.X], CẤM viết sáo rỗng):",
+        f"- {tpl_rule}",
+        "- RIÊNG KHỐI 8 (PHẢN BIỆN 5 LĂNG KÍNH): Phân tích sắc bén qua ĐÚNG 5 lăng kính (gắn nhãn `[Sách @Tr.X]` vs `[Phản biện chuyên gia]`): (1) Điều kiện ngầm/chi phí ẩn; (2) Ngoại lệ & đối tượng KHÔNG phù hợp; (3) Thiên kiến tác giả/bối cảnh cũ; (4) Độ vênh khi áp dụng tại Việt Nam; (5) Bảng Markdown 2 cột `Sách đề xuất` vs `Phương án thực dụng hơn tại VN`.",
+        "- RIÊNG KHỐI 10 (ACTIVE RECALL & BẪY HAY NHẦM): Viết ĐÚNG 5 cặp tình huống ôn tập thực chiến theo đúng khuôn: `**Câu N:** [Tình huống thực tế] => **Đáp án chuẩn:** [...] | **⚠️ Bẫy 90% hay sai:** [...]`.",
+        "\n=== DỮ LIỆU CHƯƠNG ĐÃ BÓC ===\n" + combined_digest[:22000],
+    ])
+
+    ok_a, txt_a, mod_a = call_gemini_smart([{"text": prompt_a}], kind="DEEP", max_tokens=6144, prefer_groq=True, prefer_strong=False)
+    ok_b, txt_b, mod_b = call_gemini_smart([{"text": prompt_b}], kind="DEEP", max_tokens=6144, prefer_groq=True, prefer_strong=False)
+
+    parts_ok = [x.strip() for x in (txt_a if ok_a else "", txt_b if ok_b else "") if x and len(x.strip()) > 120]
+    txt_r = "\n\n".join(parts_ok).strip()
+    mod_r = " + ".join(dict.fromkeys([m for m in (mod_a, mod_b) if m])) or "groq"
+
+    # #2 Concrete-Only Evidence Gate: 1 reinforcement retry on Pass B if generic/thin!
+    if txt_r:
+        gate_ok, gate_reason = check_concrete_evidence_gate(txt_r)
+        if not gate_ok:
+            log(f"[BOOK EVIDENCE GATE] Can dao sau them ({gate_reason}) -> bo sung Pass B...")
+            p_fix = prompt_b + f"\n\n[CẢNH BÁO CHẤT LƯỢNG]: Bản nháp trước bị {gate_reason}. BẮT BUỘC bổ sung mốc [Tr.X], bảng Markdown 2 cột so sánh & đủ 5 cặp Active Recall (Câu 1..5 -> Đáp án -> Bẫy sai)!"
+            ok_b2, txt_b2, mod_b2 = call_gemini_smart([{"text": p_fix}], kind="DEEP", max_tokens=6144, prefer_groq=True, prefer_strong=True)
+            if ok_b2 and len(txt_b2.strip()) > len(txt_b.strip() if ok_b else ""):
+                txt_r = "\n\n".join([x.strip() for x in (txt_a if ok_a else "", txt_b2) if x and len(x.strip()) > 120]).strip()
+                mod_r = f"{mod_a}+{mod_b2}" if mod_a else mod_b2
+
+    if not txt_r or len(txt_r) < 250:
+        log(f"[BOOK 10-BLOCK WARN] AI summary fallback: {(txt_a if not ok_a else txt_b)[:120]}")
         toc_md = "\n".join(f"- Chương {c['idx']}: {c['title']} (Tr.{c['startPage']}–{c['endPage']})" for c in chapters)
         txt_r = (
-            f"## KHỐI 1 — BẢN CHẤT & THÔNG ĐIỆP CỐT LÕI\nSách đã được số hóa trọn vẹn {len(chapters)} chương.\n\n"
-            f"## KHỐI 2 — BẢN ĐỒ CẤU TRÚC TỪNG CHƯƠNG\n{toc_md}\n\n"
-            f"## KHỐI 3 — HÀNH ĐỘNG ÁP DỤNG NGAY\nMở Tab Đọc Sách hoặc nút Copy Bản Word Sạch để sử dụng ngay toàn văn."
+            f"## KHỐI 1: BẢN CHẤT & THÔNG ĐIỆP CỐT LÕI\nSách đã được số hóa trọn vẹn {len(chapters)} chương.\n\n"
+            f"## KHỐI 2: BẢN ĐỒ CẤU TRÚC TỪNG CHƯƠNG\n{toc_md}\n\n"
+            f"## KHỐI 3: KHO TÀI SẢN & HÀNH ĐỘNG ÁP DỤNG NGAY\nMở Tab Đọc Sách hoặc nút Copy Bản Word Sạch để sử dụng ngay toàn văn."
         )
         mod_r = "fallback_toc"
 
-    one_liner = f"Sách tiếng Việt ({len(chapters)} chương · {sum(c['wordCount'] for c in chapters):,} từ) đã số hóa hoàn chỉnh, có bản đọc Mobile, bản dán MS Word & gói NotebookLM."
-    return txt_r.strip(), {"model": mod_r, "oneLiner": one_liner}
+    one_liner = f"Sách tiếng Việt ({len(chapters)} chương · {sum(c['wordCount'] for c in chapters):,} từ · 10 Khối 2-Pass Sâu) đã số hóa hoàn chỉnh, có bản đọc Mobile, bản dán MS Word & gói NotebookLM."
+    return txt_r.strip(), {"model": mod_r, "oneLiner": one_liner, "template": tpl_key}
