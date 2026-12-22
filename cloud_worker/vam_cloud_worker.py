@@ -13,6 +13,7 @@ VAM CLOUD PRO v8.3 — PARALLEL 3-WORKER OVERNIGHT ENGINE (YT + TikTok + 10-Bloc
 import base64
 import concurrent.futures
 import glob
+import html
 import hashlib
 import json
 import mimetypes
@@ -91,11 +92,16 @@ def rem_sec() -> float:
     return MAX_RUNTIME_SEC - (time.time() - START_TS)
 
 
+_GAS_LOCK_RETRY_RX = re.compile(r"đang ghi dữ liệu|vui lòng thử lại|lock|busy|too many times|timed out|service error|internal error", re.I)
+
+
 def call_gas(cmd: str, extra: Optional[Dict[str, Any]] = None, timeout: int = 65) -> Dict[str, Any]:
     body: Dict[str, Any] = {"mode": "nightWorker", "cmd": cmd, "syncSecret": SYNC_SECRET}
     if extra:
         body.update(extra)
-    for att in range(1, 4):
+    max_att = 6 if cmd in ("bookSaveCheckpoint", "bookPushDigest", "bookPushFinal", "push10Block", "updateTask") else 4
+    last_resp: Dict[str, Any] = {"status": "error", "message": "GAS timeout"}
+    for att in range(1, max_att + 1):
         try:
             r = requests.post(
                 GAS_URL,
@@ -105,12 +111,19 @@ def call_gas(cmd: str, extra: Optional[Dict[str, Any]] = None, timeout: int = 65
                 allow_redirects=True,
             )
             if r.status_code == 200:
-                return r.json()
+                j = r.json()
+                if isinstance(j, dict) and j.get("status") == "error" and _GAS_LOCK_RETRY_RX.search(str(j.get("message") or "")) and att < max_att:
+                    last_resp = j
+                    time.sleep(random.uniform(2.0, 3.2) * att)
+                    continue
+                return j
+            last_resp = {"status": "error", "message": f"GAS HTTP {r.status_code}"}
         except Exception as e:
-            if att == 3:
-                return {"status": "error", "message": str(e)}
-        time.sleep(2 * att)
-    return {"status": "error", "message": "GAS timeout"}
+            last_resp = {"status": "error", "message": str(e)}
+            if att == max_att:
+                return last_resp
+        time.sleep(min(15.0, random.uniform(1.8, 2.8) * att))
+    return last_resp
 
 
 def set_hb(**kw: Any) -> None:
@@ -671,6 +684,9 @@ def call_gemini_smart(parts: List[Dict[str, Any]], kind: str = "DEEP", max_token
                     log(f"[COOLDOWN WAIT] {kind}: tạm nghỉ {wait_s:.0f}s chờ giải tỏa RPM 429/503 rồi thử lại...")
                     time.sleep(wait_s)
                     continue
+            if not tried_any and saw_rate_limit:
+                last_err = f"Tất cả {n} Gemini Key đang chờ hồi Quota ngày (HTTP 429 / RPD)"
+                break
             if not tried_any and not saw_rate_limit:
                 alive_now = sum(1 for idx_k in range(n) if idx_k not in DEAD_KEY_IDXS)
                 if alive_now == 0:
@@ -1005,31 +1021,40 @@ def _download_yt_caption_tracks(tracks: List[Dict[str, Any]]) -> str:
         if not base_u:
             continue
         sep = "&" if "?" in base_u else "?"
-        try:
-            rc = requests.get(base_u + sep + "fmt=json3", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}, timeout=14)
-            if rc.status_code != 200:
-                continue
-            events = (rc.json() or {}).get("events") or []
-            lines: List[str] = []
-            last_sec = -99
-            for ev in events:
-                segs = ev.get("segs") or []
-                txt = "".join(str(s.get("utf8") or "") for s in segs).replace("\n", " ").strip()
-                if not txt:
+        for cand_u in (base_u + sep + "fmt=json3", base_u, base_u + sep + "fmt=srv3"):
+            try:
+                rc = requests.get(cand_u, headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}, timeout=14)
+                if rc.status_code != 200 or not rc.text.strip():
                     continue
-                sec = int(int(ev.get("tStartMs") or 0) // 1000)
-                if sec - last_sec >= 20:
-                    lines.append(f"[{format_ts(sec)}] {txt}")
-                    last_sec = sec
-                elif lines:
-                    lines[-1] = lines[-1] + " " + txt
+                raw_c = rc.text.strip()
+                lines: List[str] = []
+                last_sec = -99
+                def _add_seg(sec_v: int, txt_v: str) -> None:
+                    nonlocal last_sec
+                    t_c = html.unescape(re.sub(r"<[^>]+>", " ", txt_v)).replace("\n", " ")
+                    t_c = re.sub(r"\s+", " ", t_c).strip()
+                    if not t_c:
+                        return
+                    if sec_v - last_sec >= 20 or not lines:
+                        lines.append(f"[{format_ts(sec_v)}] {t_c}")
+                        last_sec = sec_v
+                    else:
+                        lines[-1] = lines[-1] + " " + t_c
+                if raw_c.startswith("{"):
+                    for ev in ((rc.json() or {}).get("events") or []):
+                        segs = ev.get("segs") or []
+                        _add_seg(int(int(ev.get("tStartMs") or 0) // 1000), "".join(str(s.get("utf8") or "") for s in segs))
                 else:
-                    lines.append(f"[{format_ts(sec)}] {txt}")
-            out = "\n".join(lines).strip()
-            if len(out.split()) >= 25:
-                return out
-        except Exception:
-            continue
+                    for m_x in re.finditer(r'<text[^>]*start="([\d.]+)"[^>]*>([\s\S]*?)</text>', raw_c, re.I):
+                        _add_seg(int(float(m_x.group(1) or 0)), m_x.group(2))
+                    if not lines:
+                        for m_p in re.finditer(r'<p[^>]*t="(\d+)"[^>]*>([\s\S]*?)</p>', raw_c, re.I):
+                            _add_seg(int(int(m_p.group(1) or 0) // 1000), m_p.group(2))
+                out = "\n".join(lines).strip()
+                if len(out.split()) >= 25:
+                    return out
+            except Exception:
+                continue
     return ""
 
 
@@ -1074,10 +1099,31 @@ def fetch_yt_innertube_captions(vid: str) -> str:
             cookies={"CONSENT": "YES+cb.20240101-01-p0.en+FX+999"},
             timeout=12,
         )
+        def _extract_tracks_bal(ht: str) -> List[Dict[str, Any]]:
+            ix = ht.find('"captionTracks":[')
+            if ix < 0:
+                return []
+            s0 = ht.find('[', ix)
+            dep, in_s, esc = 0, False, False
+            for pos in range(s0, min(len(ht), s0 + 45000)):
+                ch = ht[pos]
+                if esc:
+                    esc = False; continue
+                if ch == '\\':
+                    esc = True; continue
+                if ch == '"':
+                    in_s = not in_s; continue
+                if not in_s:
+                    if ch == '[': dep += 1
+                    elif ch == ']':
+                        dep -= 1
+                        if dep == 0:
+                            try: return json.loads(ht[s0:pos + 1])
+                            except Exception: return []
+            return []
         if rw.status_code == 200 and '"captionTracks":[' in rw.text:
-            m_ct = re.search(r'"captionTracks"\s*:\s*(\[\{.*?\}\])', rw.text)
-            if m_ct:
-                tr_list = json.loads(m_ct.group(1))
+            tr_list = _extract_tracks_bal(rw.text)
+            if tr_list:
                 out_h = _download_yt_caption_tracks(tr_list)
                 if out_h:
                     log(f"[HTML CAPTIONS OK] {vid} ({len(out_h.split())} words)")
@@ -1092,9 +1138,9 @@ def fetch_yt_innertube_captions(vid: str) -> str:
                 pw_u = f"{p_raw}{sep_p}url={urllib.parse.quote(f'https://www.youtube.com/watch?v={vid}', safe='')}"
                 rcf = requests.get(pw_u, timeout=14)
                 if rcf.status_code == 200 and '"captionTracks":[' in rcf.text:
-                    m_cf = re.search(r'"captionTracks"\s*:\s*(\[\{.*?\}\])', rcf.text)
-                    if m_cf:
-                        out_cf = _download_yt_caption_tracks(json.loads(m_cf.group(1)))
+                    tr_cf = _extract_tracks_bal(rcf.text)
+                    if tr_cf:
+                        out_cf = _download_yt_caption_tracks(tr_cf)
                         if out_cf:
                             log(f"[CF-PROXY CAPTIONS OK] {vid} ({len(out_cf.split())} words)")
                             return out_cf
@@ -2309,7 +2355,9 @@ def main() -> None:
                     if rt_res == "QUOTA_BREAK":
                         quota_hits_run += 1
                         if quota_hits_run >= 2:
-                            log("[QUOTA BREAKTIME STOP] 2 tac vu lien tiep cham 429 -> dung phien sach, Watchdog tu danh thuc sau 50p!")
+                            log("[QUOTA BREAKTIME STOP] 2 tac vu lien tiep cham 429 -> bat Khoa Nghi Lan 50p (khong dot phut GitHub & khong khoa them playlist khac)!")
+                            if not LOCAL_EDGE_MODE:
+                                call_gas("setLaneQuotaCooldown", {"lane": WORKER_LANE, "minutes": 50, "reason": "18 Gemini Key chạm RPD — tự chạy lại sau 50p"}, timeout=20)
                             break
                         continue
                     quota_hits_run = 0
