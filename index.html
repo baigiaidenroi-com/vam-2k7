@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="manifest" href="./manifest.json">
-<title>VAM CLOUD PRO v12.1.4 — KHO HỒ SƠ & MỔ XẺ AI</title>
+<title>VAM CLOUD PRO v13.1.0 — KHO HỒ SƠ & MỔ XẺ AI</title>
 <style>
 /* =========================================================================
    FILE: vam_theme.css | VAM CLOUD PRO v3.4 (BLD-20261215-VAM-V3.4)
@@ -2390,12 +2390,23 @@ body.dark .chc-orphan-bar { background: rgba(22,163,74,0.14); border-color: #16a
 .chc-virt-badge { display: inline-block; padding: 0 5px; border-radius: 5px; background: #ede9fe; color: #6d28d9; font-size: 10px; font-weight: 900; border: 1px solid #c4b5fd; }
 .chc-bench-tbl th, .chc-bench-tbl td { font-size: 11.5px !important; padding: 6px 8px !important; }
 
+/* === v13.1.0: DUAL DATE & FRESHNESS BADGES (✍️ VIẾT FB vs 💾 LƯU VAM) === */
+.fb-dt-wrap { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.fb-dt-pill { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: 6px; font-size: 10.5px; font-weight: 700; border: 1px solid var(--border); background: var(--surface-alt); color: var(--muted); white-space: nowrap; }
+.fb-dt-pill.is-post { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+.fb-dt-pill.is-fresh { background: #f0fdf4; border-color: #86efac; color: #15803d; font-weight: 900; }
+.fb-dt-pill.is-old6m { background: #fffbeb; border-color: #fcd34d; color: #b45309; font-weight: 900; }
+.fb-dt-pill.is-old1y { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; font-weight: 900; }
+body.dark .fb-dt-pill.is-post { background: rgba(37,99,235,0.2); color: #93c5fd; }
+body.dark .fb-dt-pill.is-old6m { background: rgba(217,119,6,0.22); color: #fde68a; }
+body.dark .fb-dt-pill.is-old1y { background: rgba(220,38,38,0.22); color: #fecaca; }
+
 </style>
 </head>
 <body data-step="home">
 <div id="vamToast" class="toast"></div>
 <div id="vamExpBanner" class="exp-banner hidden"></div><div id="vamUpdateBar" class="update-bar hidden"></div><div id="vamNightBar" class="cln-mini ng-mini hidden"></div><div id="vamB2BatchBar" class="cln-mini b2b-mini hidden"></div>
-<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v12.1.4</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="open3LanePopup" title="Xem & điều khiển Đa Nhiệm 3 Làn LIVE (Video · Sách PDF · Forum)"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 <span class="step-short">Chủ</span><span class="step-long">TRANG CHỦ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 <span class="step-short">B1 Thu</span><span class="step-long">B1: THU HOẠCH</span></button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 <span class="step-short">B2 Mổ</span><span class="step-long">B2: MỔ XẺ &amp; AI</span></button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 <span class="step-short">B3 Kho</span><span class="step-long">B3: KHO HỒ SƠ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 <span class="step-short">B4 Ý Tưởng</span><span class="step-long">B4: Ý TƯỞNG</span></button></nav><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔<span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞<span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫<span class="w-lbl"> Gọn</span></button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:10.5px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
+<header class="topbar"><div class="brand-wrap"><span class="brand-logo" data-act="goTab" data-val="home">⚡ VAM<span class="hide-mob"> PRO</span></span><button id="vamVerPill" class="ver-pill" data-act="openVerModal" title="Xem tính năng mới & kiểm tra cập nhật">v13.1.0</button><button id="vamCloudPill" class="cloud-hd-pill hidden" data-act="open3LanePopup" title="Xem & điều khiển Đa Nhiệm 3 Làn LIVE (Video · Sách PDF · Forum)"></button><span id="vamSyncPill" class="sync-badge hidden">🔄 Đồng bộ...</span></div><nav class="pc-stepbar"><button class="pc-step-btn act-home" data-act="goTab" data-val="home">🏠 <span class="step-short">Chủ</span><span class="step-long">TRANG CHỦ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step1">🟩 <span class="step-short">B1 Thu</span><span class="step-long">B1: THU HOẠCH</span></button><button class="pc-step-btn" data-act="goTab" data-val="step2">🟪 <span class="step-short">B2 Mổ</span><span class="step-long">B2: MỔ XẺ &amp; AI</span></button><button class="pc-step-btn" data-act="goTab" data-val="step3">🟦 <span class="step-short">B3 Kho</span><span class="step-long">B3: KHO HỒ SƠ</span></button><button class="pc-step-btn" data-act="goTab" data-val="step4">🟧 <span class="step-short">B4 Ý Tưởng</span><span class="step-long">B4: Ý TƯỞNG</span></button></nav><div class="top-actions"><button id="vamCaptureBtn" class="cap-hd-btn" data-act="openCaptureDock" title="Cửa Nạp Thông Minh + Soi trùng 0ms">+<span class="cap-lbl"> Nạp</span></button><button id="vamActBtn" class="act-btn" data-act="hdrPop" data-kind="act" title="Xem nhanh Nhật ký hoạt động">🔔<span id="vamActCnt">0</span></button><button id="vamLogBtn" class="log-btn" data-act="hdrPop" data-kind="log" title="Xem nhanh lỗi kỹ thuật">🐞<span id="vamLogCnt">0</span></button><button class="icon-btn" data-act="openGlobalSearch" title="Tìm kiếm toàn cầu">🔍</button><button id="vamWidthBtn" class="icon-btn hide-mob w-toggle-btn" data-act="togglePcWidth" title="Đổi Full-Width PC / Khung gọn">◫<span class="w-lbl"> Gọn</span></button><button class="icon-btn hide-mob" data-act="toggleDark" title="Đổi Sáng / Tối">🌗</button><button id="vamTechBtn" class="icon-btn" data-act="hdrPop" data-kind="tech" title="Xem nhanh KeyHub & Hệ thống">⚙️<span id="vamKeyDot" class="key-dot dot-warn"></span><span id="vamKeyCnt" class="hide-xs" style="font-size:10.5px;">0</span></button></div></header><div id="vamHdrPop" class="hdr-pop hidden"></div>
 <div class="shell"><main id="vamMain"></main></div>
 <button id="vamBttBtn" class="btt-btn" data-act="scrollTopNow" title="Lên đầu trang">↑</button>
 <nav class="bottom-nav"><button class="bnav-item act-home" data-act="goTab" data-val="home"><span style="font-size:18px;">🏠</span><span>Trang Chủ</span></button><button class="bnav-item" data-act="goTab" data-val="step1"><span style="font-size:18px;">📥</span><span>B1 Thu</span></button><button class="bnav-item" data-act="goTab" data-val="step2"><span style="font-size:18px;">🔬</span><span>B2 Mổ AI</span></button><button class="bnav-item" data-act="goTab" data-val="step3"><span style="font-size:18px;">🗄️</span><span>B3 Kho</span></button><button class="bnav-item" data-act="goTab" data-val="step4"><span style="font-size:18px;">🧱</span><span>B4 Ý Tưởng</span></button></nav>
@@ -2410,10 +2421,10 @@ body.dark .chc-orphan-bar { background: rgba(22,163,74,0.14); border-color: #16a
 // =========================================================================
 var VAM_CFG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbybl-3F5O38PpyA8g0hepGwlBtuw8Zl_wtaqQYbP4ZMtgAkF-KVmAB32gf4mAvpI6Pl/exec',
-  BUILD_ID: 'BLD-20261223-VAM-V12.1.4',
-  VERSION: 'v12.1.4',
-  RELEASE_DATE: '21/12/2026',
-  PHASE_LABEL: 'v12.1.0 SMART CHANNEL MASTER — Quản Lý Kênh Thông Minh 10 Ý Tưởng Thực Chiến (Hạng S/A/B/C, Phân Loại 3 Tầng, Khóa Ảo, Benchmark, Xuất Não Kênh)',
+  BUILD_ID: 'BLD-20261223-VAM-V13.1.0',
+  VERSION: 'v13.1.0',
+  RELEASE_DATE: '23/12/2026',
+  PHASE_LABEL: 'v13.0.0 STANDARDIZED & SCALE-UP MASTER — 8 Living Docs + QA 9 Cổng + Modular Video Engine + Soi GAS 500KB + Giảm 45KB index.html',
   WHATS_NEW: [
     '🔗 v11.2.0 WEB SHORTCUT UPLOAD (0 CẦN .BAT!) + BẤM MỞ TỪNG MẺ DRIVE: (1) Kéo-thả 10–200 file Windows Shortcut (.lnk 2KB) TRỰC TIẾP lên ô Upload trên Web App — trình duyệt tự đọc nhị phân .lnk giải mã tiếng Việt, khớp với Thư mục PDF gốc đã gắn 1 lần (File System Access API + IndexedDB) và tự bơm thẳng tất cả file PDF thật (<= 350 MB) lên Kho 5 TB; (2) Mỗi ô Mẻ M1..M72 nay là link bấm trực tiếp mở đúng tệp Google Drive 5TB tương ứng (batch_XXX.json / Digest) để đối chiếu cắt mẻ chuẩn xác; (3) Vá luôn lỗi mật khẩu/syncSecret nếu dùng tool PC!',
     '🛡️ v11.1.0 ZERO-OVERLAP & UNSTOPPABLE PDF + PLAYLIST PEEK: (1) Sách PDF bất tử (0 treo ở M22/23 vì 429): bỏ model 20-RPD gemini-4-hydrogen khỏi Vision, mở rộng Groq Vision + tự chia 1 ảnh, và khi cả 2 Vision 429 thì tự chạy RapidOCR CPU + Groq 8-Key Text Polish hoàn tất ngay trong 25s; (2) Soi Playlist chờ chuẩn 100% (YouTube XML Feed + HTML ytInitialData): tự hiện Tên Playlist + Tên Kênh có link ↗ + Ngày Tạo & Ngày Quét + nút 📂 Xổ DS Link xem toàn bộ video bên trong ngay cả khi đang PENDING + tự dọn link trùng playlistlist=; (3) Khóa Topbar CSS Grid 3 cột mỏng 46px PC / 42px Mobile — 0% chồng chéo trên mọi màn hình laptop 1366px & điện thoại 320px!',
@@ -6600,7 +6611,9 @@ function renderThinVaultCardHtml_(r, m5, ckHtml, srcCls, isNewR, dtShort, showTa
   else if (m5.playlist) subBits.push('📚 ' + escapeHtml(m5.playlist.substring(0, 24)));
   if (rTime) subBits.push(rTime);
   else if (m5.durStr) subBits.push('⏱' + escapeHtml(m5.durStr));
-  if (dtShort) subBits.push(dtShort);
+  var dd3 = (typeof getRecDualDates_ === 'function') ? getRecDualDates_(r) : null;
+  if (dd3 && dd3.postDateStr) subBits.push('✍️' + escapeHtml(dd3.postDateStr.substring(0, 10)) + (dd3.freshLbl ? (' ' + dd3.freshLbl) : ''));
+  if (dtShort) subBits.push('💾' + dtShort);
   if (hasMyN) subBits.push('📝 Ghi chú');
   if (rPct >= 5 && rPct < 98) subBits.push('📖 ' + rPct + '%');
   var progBar = (rPct >= 5 && rPct < 98) ? ('<div class="v12-read-track"><div class="v12-read-fill" style="width:' + rPct + '%;"></div></div>') : '';
@@ -7773,7 +7786,6 @@ var V5_TECH_PATTERNS = [
   ['GitHub', /\bgithub\b/i], ['Automation', /automat|\bn8n\b|zapier|workflow/i],
   ['Tiếng Anh', /tieng\s*anh|english|ielts|\bipa\b|phat\s*am/i], ['Y Khoa', /y\s*khoa|bac\s*si|lam\s*sang|phac\s*do/i]
 ];
-
 function buildNightPlaylistLookup_() {
   var map = {}, q = (VamState.nightState && VamState.nightState.queue) || [];
   q.forEach(function (t) {
@@ -7792,7 +7804,6 @@ function buildNightPlaylistLookup_() {
   });
   return map;
 }
-
 function fmtDurShort_(sec) {
   var s = parseInt(sec, 10) || 0; if (s <= 0) return '';
   var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
@@ -7941,7 +7952,7 @@ function renderVault4AxisFilterBar_(baseRecs, plLookup, advExtraHtml) {
     '</div>' +
     '<button class="btn btn-sm ' + (advOpen || advCnt ? 'btn-primary' : '') + '" style="min-height:36px;" data-act="v60ToggleAdv">🎛️ Bộ Lọc' + (advCnt ? (' (' + advCnt + ')') : '') + ' ' + (advOpen ? '▲' : '▾') + '</button>' +
     '<select class="sel v60-sort-sel" data-chg="v5Sort">' +
-      [['NEWEST', '🕒 Mới nhất'], ['RATING', '🔥 Điểm cao'], ['EPISODE', '🔢 Tập #1→#N']].map(function (o) {
+      [['NEWEST', '📥 Mới lưu (NEW)'], ['POST_DESC', '✍️ Viết FB: Mới→Cũ'], ['POST_ASC', '🕰️ Viết FB: Cũ→Mới'], ['RATING', '⭐ Điểm cao'], ['UNREAD', '🎯 Chưa học'], ['EPISODE', '🔢 Tập #1→N'], ['AZ', '🔤 A→Z']].map(function (o) {
         return '<option value="' + o[0] + '"' + ((VamState.v5Sort || 'NEWEST') === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
       }).join('') + '</select>' +
     (hasAnyFilt ? '<button class="btn btn-sm btn-red" style="min-height:36px;" data-act="v5ResetFilters" title="Xóa tất cả bộ lọc">✕</button>' : '') +
@@ -7990,15 +8001,16 @@ function applyVault4AxisFilters_(recs, plLookup) {
     if (tg && !m5.tags.some(function (x) { return stripVN(x) === tg; }) && stripVN(r.title + ' ' + r.tags).indexOf(tg) === -1) return false;
     return true;
   });
-  if (sortBy === 'RATING') out.sort(function (a, b) { return (extractRecMeta5D_(b, plLookup).density || 0) - (extractRecMeta5D_(a, plLookup).density || 0); });
+  var gMs = function (r) { return (typeof VamSeen !== 'undefined') ? Math.max(VamSeen.parseDateMs(r.updatedAt), VamSeen.parseDateMs(r.createdAt)) : 0; }, gPost = function (r) { return (typeof getRecDualDates_ === 'function') ? (getRecDualDates_(r).postDateMs || 0) : 0; };
+  if (sortBy === 'RATING') out.sort(function (a, b) { return ((extractRecMeta5D_(b, plLookup).density || 0) - (extractRecMeta5D_(a, plLookup).density || 0)) || (gMs(b) - gMs(a)); });
+  else if (sortBy === 'POST_DESC') out.sort(function (a, b) { var pa = gPost(a), pb = gPost(b); return ((pb > 0 ? 1 : 0) - (pa > 0 ? 1 : 0)) || (pb - pa) || (gMs(b) - gMs(a)); });
+  else if (sortBy === 'POST_ASC') out.sort(function (a, b) { return ((gPost(a) || 9e15) - (gPost(b) || 9e15)) || (gMs(a) - gMs(b)); });
+  else if (sortBy === 'UNREAD') out.sort(function (a, b) { return ((VamState.studyMap && VamState.studyMap[b.id] === 'MASTERED' ? 0 : 1) - (VamState.studyMap && VamState.studyMap[a.id] === 'MASTERED' ? 0 : 1)) || (gMs(b) - gMs(a)); });
+  else if (sortBy === 'AZ') out.sort(function (a, b) { return String(a.title || '').localeCompare(String(b.title || ''), 'vi'); });
   else if (sortBy === 'EPISODE') out.sort(function (a, b) { return (extractRecMeta5D_(a, plLookup).epIdx || 9999) - (extractRecMeta5D_(b, plLookup).epIdx || 9999); });
-  else {
-    var gMs = function (r) { return (typeof VamSeen !== 'undefined') ? Math.max(VamSeen.parseDateMs(r.updatedAt), VamSeen.parseDateMs(r.createdAt)) : 0; };
-    out.sort(function (a, b) { var na = (typeof VamSeen !== 'undefined' && VamSeen.isNew(a)) ? 1 : 0, nb = (typeof VamSeen !== 'undefined' && VamSeen.isNew(b)) ? 1 : 0; return (nb - na) || (gMs(b) - gMs(a)); });
-  }
+  else out.sort(function (a, b) { var na = (typeof VamSeen !== 'undefined' && VamSeen.isNew(a)) ? 1 : 0, nb = (typeof VamSeen !== 'undefined' && VamSeen.isNew(b)) ? 1 : 0; return (nb - na) || (gMs(b) - gMs(a)); });
   return out;
 }
-
 function renderVaultSeriesOrFlat_(filtered, plLookup) {
   if (!filtered.length) {
     return '<div class="card" style="text-align:center;padding:24px;color:var(--muted);">Không có hồ sơ nào khớp bộ lọc hiện tại. <div style="margin-top:10px;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><button class="btn btn-sm btn-primary" data-act="v5ResetFilters">↺ Đặt lại bộ lọc</button><button class="btn btn-sm btn-green" data-act="goTab" data-val="step1">🟩 Sang Bước 1: Thu Hoạch</button></div></div>';
@@ -8465,7 +8477,7 @@ function renderB3CabinetDesktop_(allActive, finalFiltered, plLookup, cabs, b3Sub
         '<button class="b1-vsbtn ' + (vMode === 'flat' && _b3Cab.layout !== 'table' ? 'active' : '') + '" data-act="b3CabLayout" data-val="flat">📄 Phẳng</button>' +
       '</div>' +
       '<select class="inp" style="width:auto;min-height:32px;padding:3px 7px;font-size:11.5px;font-weight:800;" data-chg="v5Sort">' +
-        [['NEWEST', '🕒 Mới nhất (NEW đỉnh)'], ['COUNT', '📊 Nhiều tập nhất'], ['RATING', '🔥 Điểm cao'], ['EPISODE', '🔢 Tập #1→N']].map(function (o) {
+        [['NEWEST', '📥 Mới lưu App (NEW đỉnh)'], ['POST_DESC', '✍️ Ngày viết FB: Mới→Cũ'], ['POST_ASC', '🕰️ Ngày viết FB: Cũ→Mới'], ['RATING', '⭐ Điểm cao nhất'], ['UNREAD', '🎯 Chưa học trước'], ['COUNT', '📊 Nhiều tập nhất'], ['EPISODE', '🔢 Tập #1→N'], ['AZ', '🔤 Tên A→Z']].map(function (o) {
           return '<option value="' + o[0] + '"' + (sortBy === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
         }).join('') +
       '</select>' +
@@ -10488,8 +10500,11 @@ async function unpackVamZipBuffer_(arrayBuf) {
     var en = entries[k];
     var rel = prefix && en.rawName.indexOf(prefix) === 0 ? en.rawName.slice(prefix.length) : en.rawName;
     if (!rel || rel.slice(-1) === '/') continue;
-    var isGuide = /^HUONG_DAN_UPDATE_VAM_.*\.txt$/i.test(rel);
-    if (!wantMap[rel] && !isGuide) continue;
+    var isAutoKeep = /^HUONG_DAN_UPDATE_VAM_.*\.txt$/i.test(rel) ||
+      /^cloud_worker\/.*\.py$/i.test(rel) || /^\.github\/workflows\/.*\.yml$/i.test(rel) ||
+      rel === 'pc_bridge/CAI_CAU_NOI_SHORTCUT_NGAM_1_LAN.bat' || rel === 'GEMINI.md' ||
+      /^docs\/.*\.md$/i.test(rel) || rel === 'HANDOFF_CHAT_MOI_VAM_CLOUD_PRO.md' || rel === 'SPEC_VAM_CLOUD.md';
+    if (!wantMap[rel] && !isAutoKeep) continue;
     var bytes = await readEntryU8(en);
     if (isGuide) { guideText = td.decode(bytes); guideName = rel; continue; }
     if (rel === 'version.json') {
@@ -12213,7 +12228,8 @@ function renderOpsPanelHtml_() {
         '</div>' +
         '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
           '<button class="btn btn-sm btn-amber" data-act="opsRotateSec">🔄 Đổi Mã Mới</button>' +
-          '<button class="btn btn-sm" data-act="opsCopyDiag">🩺 Copy Diagnostic Log</button>' +
+          '<button class="btn btn-sm btn-purple" data-act="opsAuditProps">🩺 Soi Bộ Nhớ GAS (500KB)</button>' +
+          '<button class="btn btn-sm" data-act="opsCopyDiag">📋 Copy Diagnostic Log</button>' +
         '</div></div></div>';
 }
 
@@ -12259,6 +12275,25 @@ async function handleOpsClick(act, el) {
       'Cron tuan: ' + ((VamState.ops && VamState.ops.cronEnabled) ? 'ON' : 'OFF')
     ].join('\n');
     copyPlainText(diag, 'Đã copy Diagnostic Log gửi AI!'); return true;
+  }
+  if (act === 'opsAuditProps') {
+    VamBusy.start('🩺 Đang kiểm toán dung lượng 56 khóa ScriptProperties (giới hạn 500 KB)...', 4);
+    try {
+      var rAp = await VamApi.get('ops', { cmd: 'auditProperties' }, 25000);
+      if (rAp && rAp.status === 'ok') {
+        VamBusy.done(rAp.message);
+        var rowsAp = (rAp.topItems || []).map(function (it) {
+          var bdg = it.status === 'CRIT' ? 'b-err' : (it.status === 'WARN' ? 'b-warn' : 'b-ok');
+          return '<tr><td><code>' + escapeHtml(it.key) + '</code>' + (it.isSecret ? ' 🔒' : '') + '</td><td style="text-align:right;font-weight:800;">' + it.kb + ' KB</td><td><span class="badge ' + bdg + '">' + it.status + '</span></td></tr>';
+        }).join('');
+        var bodyAp = '<div style="font-size:12.5px;margin-bottom:8px;"><b>' + escapeHtml(rAp.message) + '</b></div>' +
+          '<div class="ng-prog-track" style="margin-bottom:8px;"><div class="ng-prog-fill" style="width:' + Math.max(3, rAp.usedPct || 1) + '%;background:' + (rAp.usedPct > 75 ? '#dc2626' : '#16a34a') + ';"></div></div>' +
+          (rAp.warnKeys && rAp.warnKeys.length ? ('<div style="padding:7px 9px;border-radius:8px;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;font-size:11.5px;margin-bottom:8px;">⚠️ <b>Khóa gần trần 9 KB/khóa:</b> ' + escapeHtml(rAp.warnKeys.join(', ')) + '</div>') : '') +
+          '<div class="tbl-wrap" style="max-height:52vh;overflow-y:auto;"><table class="vam-tbl"><thead><tr><th>Tên Khóa ScriptProperties</th><th>Dung lượng</th><th>Trạng thái</th></tr></thead><tbody>' + rowsAp + '</tbody></table></div>';
+        VamUI.openModal('🩺 KIỂM TOÁN BỘ NHỚ GAS PROPERTIES', bodyAp, '<button class="btn btn-sm" data-act="closeModal">Đóng</button>');
+      } else VamBusy.fail((rAp && rAp.message) || 'Cần cập nhật 00_Vam_Core & 07_Vam_Ops_Sync_Backlog!');
+    } catch (eAp) { VamBusy.fail(eAp.message); }
+    return true;
   }
   if (act === 'opsSnapNow') {
     VamState.opsRunning = true; renderApp();
@@ -13752,15 +13787,34 @@ function downloadWindowsShortcutBat_() {
 }
 
 var VAM_BRIDGE_TARGET_VER_ = '11.3.3';
-var VAM_BRIDGE_PS1_CODE_ = "# VAM CLOUD PRO v11.3.3 - UNICODE SILENT PC SHORTCUT BRIDGE (127.0.0.1:47891)\n$ErrorActionPreference = 'Continue'\n$BridgeDir = Join-Path $env:LOCALAPPDATA 'VAM_Shortcut_Bridge'\n$LogPath = Join-Path $BridgeDir 'bridge_err.log'\n$SelfPs1 = Join-Path $BridgeDir 'vam_lnk_bridge.ps1'\n\ntry {\n  Add-Type -AssemblyName System.Windows.Forms\n  $ws = New-Object -ComObject WScript.Shell\n  $shApp = New-Object -ComObject Shell.Application\n  $tokens = @{}\n  $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 47891)\n  $listener.Start()\n} catch {\n  try { [IO.File]::WriteAllText($LogPath, (\"STARTUP ERR: \" + $_.Exception.Message), (New-Object System.Text.UTF8Encoding($false))) } catch {}\n  exit 1\n}\n\nfunction Send-HttpBytes([System.Net.Sockets.NetworkStream]$st, [string]$status, [string]$ctype, [byte[]]$body, [string]$origin, [string]$reqHdrs) {\n  $allowOrig = if ($origin) { $origin } else { '*' }\n  $allowHdrs = if ($reqHdrs) { $reqHdrs } else { 'Content-Type, X-Vam-Name, Access-Control-Request-Private-Network' }\n  $len = if ($body) { $body.Length } else { 0 }\n  $hdr = \"HTTP/1.1 $status`r`n\" +\n    \"Access-Control-Allow-Origin: $allowOrig`r`n\" +\n    \"Access-Control-Allow-Methods: GET, POST, OPTIONS`r`n\" +\n    \"Access-Control-Allow-Headers: $allowHdrs`r`n\" +\n    \"Access-Control-Allow-Private-Network: true`r`n\" +\n    \"Vary: Origin`r`n\" +\n    \"Cache-Control: no-store`r`n\" +\n    \"Content-Type: $ctype`r`n\" +\n    \"Content-Length: $len`r`n\" +\n    \"Connection: close`r`n`r`n\"\n  $hb = [Text.Encoding]::ASCII.GetBytes($hdr)\n  $st.Write($hb, 0, $hb.Length)\n  if ($len -gt 0) { $st.Write($body, 0, $len) }\n  $st.Flush()\n}\n\nfunction Send-Json([System.Net.Sockets.NetworkStream]$st, [string]$status, $obj, [string]$origin, [string]$reqHdrs) {\n  $j = ($obj | ConvertTo-Json -Depth 5 -Compress)\n  Send-HttpBytes $st $status 'application/json; charset=utf-8' ([Text.Encoding]::UTF8.GetBytes($j)) $origin $reqHdrs\n}\n\nfunction Read-Exact([System.Net.Sockets.NetworkStream]$st, [int]$count) {\n  $buf = New-Object byte[] $count\n  $off = 0\n  while ($off -lt $count) {\n    $r = $st.Read($buf, $off, $count - $off)\n    if ($r -le 0) { break }\n    $off += $r\n  }\n  if ($off -lt $count) { [Array]::Resize([ref]$buf, $off) }\n  return ,$buf\n}\n\nfunction Test-RealPdf([string]$fp) {\n  try {\n    if (-not $fp -or -not (Test-Path -LiteralPath $fp -PathType Leaf)) { return $false }\n    $fi = Get-Item -LiteralPath $fp\n    if ($fi.Length -lt 64) { return $false }\n    $fs = [IO.File]::Open($fp, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)\n    try {\n      $nRead = [Math]::Min(1024, [int]$fi.Length)\n      $b = New-Object byte[] $nRead\n      $got = $fs.Read($b, 0, $nRead)\n      $head = [Text.Encoding]::ASCII.GetString($b, 0, $got)\n      return ($head.IndexOf('%PDF-') -ge 0)\n    } finally { $fs.Close() }\n  } catch { return $false }\n}\n\nfunction Repair-CorruptedPath([string]$badPath) {\n  if (-not $badPath) { return '' }\n  if (Test-Path -LiteralPath $badPath) { return $badPath }\n  try {\n    $m = [regex]::Match($badPath, '^([A-Za-z]:)[\\\\/](.+)$')\n    if (-not $m.Success) { return '' }\n    $cur = $m.Groups[1].Value + '\\'\n    if (-not (Test-Path -LiteralPath $cur)) { return '' }\n    $segs = $m.Groups[2].Value -split '[\\\\/]' | Where-Object { $_ -ne '' }\n    for ($si = 0; $si -lt $segs.Length; $si++) {\n      $seg = $segs[$si]\n      $cand = Join-Path $cur $seg\n      if (Test-Path -LiteralPath $cand) { $cur = $cand; continue }\n      $isLast = ($si -eq ($segs.Length - 1))\n      $kids = if ($isLast) { Get-ChildItem -LiteralPath $cur -ErrorAction SilentlyContinue } else { Get-ChildItem -LiteralPath $cur -Directory -ErrorAction SilentlyContinue }\n      if (-not $kids) { return '' }\n      $rxSb = New-Object System.Text.StringBuilder\n      [void]$rxSb.Append('^')\n      foreach ($ch in $seg.ToCharArray()) {\n        $code = [int]$ch\n        if ($ch -eq '?' -or $code -gt 126 -or $code -lt 32) { [void]$rxSb.Append('.{1,3}') }\n        else { [void]$rxSb.Append([regex]::Escape([string]$ch)) }\n      }\n      [void]$rxSb.Append('$')\n      $rx = $rxSb.ToString()\n      $hit = $kids | Where-Object { $_.Name -imatch $rx } | Select-Object -First 1\n      if (-not $hit -and $seg.Contains('?')) {\n        $rx2 = '^' + (([regex]::Replace($seg, '[^A-Za-z0-9._-]+', '.*')).Trim('.')) + '$'\n        $hit = $kids | Where-Object { $_.Name -imatch $rx2 } | Select-Object -First 1\n      }\n      if (-not $hit) { return '' }\n      $cur = $hit.FullName\n    }\n    if (Test-Path -LiteralPath $cur) { return $cur }\n  } catch {}\n  return ''\n}\n\nfunction Extract-LnkBinaryCandidates([string]$lnkPath) {\n  $cands = New-Object System.Collections.ArrayList\n  try {\n    $raw = [IO.File]::ReadAllBytes($lnkPath)\n    for ($i = 2; ($i + 4) -lt $raw.Length; $i++) {\n      if ($raw[$i] -eq 0x3A -and $raw[$i + 1] -eq 0x00 -and $raw[$i + 2] -eq 0x5C -and $raw[$i + 3] -eq 0x00 -and $raw[$i - 1] -eq 0x00) {\n        $drv = $raw[$i - 2]\n        if (($drv -ge 65 -and $drv -le 90) -or ($drv -ge 97 -and $drv -le 122)) {\n          $st0 = $i - 2\n          $en = $st0\n          while (($en + 1) -lt $raw.Length -and ($en - $st0) -lt 700) {\n            if ($raw[$en] -eq 0 -and $raw[$en + 1] -eq 0) { break }\n            $en += 2\n          }\n          if ($en -gt $st0 + 6) {\n            $s16 = [Text.Encoding]::Unicode.GetString($raw, $st0, $en - $st0).Trim()\n            if ($s16 -and ($cands -notcontains $s16)) { [void]$cands.Add($s16) }\n          }\n        }\n      }\n    }\n    $asc = [Text.Encoding]::GetEncoding(1252).GetString($raw)\n    foreach ($m in [regex]::Matches($asc, '[A-Za-z]:\\\\[^\\x00-\\x1F\"<>|*?]{3,280}')) {\n      $v = $m.Value.Trim()\n      if ($v -and ($cands -notcontains $v)) { [void]$cands.Add($v) }\n    }\n  } catch {}\n  return ,$cands\n}\n\nfunction Resolve-LnkTargetUnicode([string]$lnkPath) {\n  $tried = New-Object System.Collections.ArrayList\n  # Tier 1: Shell.Application COM (native IShellLinkW -> 100% Unicode Vietnamese!)\n  try {\n    $dName = [IO.Path]::GetDirectoryName($lnkPath)\n    $fName = [IO.Path]::GetFileName($lnkPath)\n    $ns = $shApp.NameSpace($dName)\n    if ($ns) {\n      $it = $ns.ParseName($fName)\n      if ($it -and $it.IsLink) {\n        $p1 = [string]$it.GetLink.Path\n        if ($p1) {\n          if (Test-Path -LiteralPath $p1) { return $p1 }\n          [void]$tried.Add($p1)\n        }\n      }\n    }\n  } catch {}\n\n  # Tier 2: Direct UTF-16LE binary path extraction from .lnk bytes\n  $binCands = Extract-LnkBinaryCandidates $lnkPath\n  foreach ($bc in $binCands) {\n    if ($bc -and (Test-Path -LiteralPath $bc)) { return $bc }\n    if ($bc) { [void]$tried.Add($bc) }\n  }\n\n  # Tier 3: Classic WScript.Shell.CreateShortcut\n  try {\n    $p3 = [string]$ws.CreateShortcut($lnkPath).TargetPath\n    if ($p3) {\n      if (Test-Path -LiteralPath $p3) { return $p3 }\n      [void]$tried.Add($p3)\n    }\n  } catch {}\n\n  # Tier 4: Automatic segment-by-segment Unicode wildcard rescue (fixes '?' ANSI-corrupted Vietnamese paths!)\n  foreach ($tc in $tried) {\n    $fixed = Repair-CorruptedPath $tc\n    if ($fixed) { return $fixed }\n  }\n  return ''\n}\n\nfunction Register-PdfPath([string]$fp, [string]$displayHint, [hashtable]$seenPaths, [System.Collections.ArrayList]$outList, [System.Collections.ArrayList]$skipList) {\n  if (-not $fp) { return }\n  $lbl = if ($displayHint) { $displayHint } else { [IO.Path]::GetFileName($fp) }\n  $ext = [IO.Path]::GetExtension($fp).ToLowerInvariant()\n  if ($ext -eq '.lnk') {\n    $tgt = Resolve-LnkTargetUnicode $fp\n    if (-not $tgt -or -not (Test-Path -LiteralPath $tgt)) {\n      [void]$skipList.Add(($lbl + ': khong tim thay file PDF goc tren o dia'))\n      return\n    }\n    if (Test-Path -LiteralPath $tgt -PathType Container) {\n      Get-ChildItem -LiteralPath $tgt -File -ErrorAction SilentlyContinue | ForEach-Object {\n        if ($_.Extension -match '^\\.(pdf|lnk)$') { Register-PdfPath $_.FullName $_.Name $seenPaths $outList $skipList }\n      }\n      return\n    }\n    $fp = $tgt\n    $ext = [IO.Path]::GetExtension($fp).ToLowerInvariant()\n  }\n  if ($ext -ne '.pdf') {\n    [void]$skipList.Add(($lbl + ': khong tro toi file .pdf (' + $ext + ')'))\n    return\n  }\n  $key = $fp.ToLowerInvariant()\n  if ($seenPaths.ContainsKey($key)) { return }\n  if (-not (Test-RealPdf $fp)) {\n    [void]$skipList.Add(([IO.Path]::GetFileName($fp) + ': khong phai file PDF hop le hoac dang bi khoa'))\n    return\n  }\n  $fi = Get-Item -LiteralPath $fp\n  $seenPaths[$key] = $true\n  $tok = [Guid]::NewGuid().ToString('N')\n  $tokens[$tok] = $fi.FullName\n  if ($tokens.Count -gt 600) { $tokens.Clear(); $tokens[$tok] = $fi.FullName }\n  [void]$outList.Add(@{ token = $tok; name = $fi.Name; path = $fi.FullName; size = $fi.Length })\n}\n\n$running = $true\n$restartSelf = $false\nwhile ($running) {\n  $cli = $null\n  try {\n    $cli = $listener.AcceptTcpClient()\n    $cli.ReceiveTimeout = 20000\n    $cli.SendTimeout = 300000\n    $st = $cli.GetStream()\n    $ms = New-Object System.IO.MemoryStream\n    $b1 = New-Object byte[] 1\n    $tail = 0\n    while ($ms.Length -lt 32768) {\n      $n = $st.Read($b1, 0, 1)\n      if ($n -le 0) { break }\n      $ms.WriteByte($b1[0])\n      $c = $b1[0]\n      if (($tail -eq 0 -and $c -eq 13) -or ($tail -eq 1 -and $c -eq 10) -or ($tail -eq 2 -and $c -eq 13) -or ($tail -eq 3 -and $c -eq 10)) { $tail++ } else { $tail = if ($c -eq 13) { 1 } else { 0 } }\n      if ($tail -eq 4) { break }\n    }\n    $headTxt = [Text.Encoding]::ASCII.GetString($ms.ToArray())\n    $lines = $headTxt -split \"`r`n\"\n    if ($lines.Length -lt 1) { $cli.Close(); continue }\n    $reqParts = $lines[0].Split(' ')\n    $method = $reqParts[0].ToUpperInvariant()\n    $path = if ($reqParts.Length -gt 1) { $reqParts[1] } else { '/' }\n    $clen = 0\n    $orig = ''\n    $reqHdrs = ''\n    $vamName = ''\n    foreach ($ln in $lines) {\n      if ($ln -match '^Content-Length:\\s*(\\d+)') { $clen = [int]$matches[1] }\n      elseif ($ln -match '^Origin:\\s*(.+)$') { $orig = $matches[1].Trim() }\n      elseif ($ln -match '^Access-Control-Request-Headers:\\s*(.+)$') { $reqHdrs = $matches[1].Trim() }\n      elseif ($ln -match '^X-Vam-Name:\\s*(.+)$') { $vamName = [Uri]::UnescapeDataString($matches[1].Trim()) }\n    }\n\n    if ($method -eq 'OPTIONS') {\n      Send-HttpBytes $st '204 No Content' 'text/plain' $null $orig $reqHdrs\n    } elseif ($method -eq 'GET' -and $path.StartsWith('/ping')) {\n      Send-Json $st '200 OK' @{ ok = $true; ver = '11.3.3'; mode = 'silent_bridge'; canPick = $true; canSelfUpdate = $true } $orig $reqHdrs\n    } elseif ($path.StartsWith('/shutdown')) {\n      Send-Json $st '200 OK' @{ ok = $true; stopped = $true } $orig $reqHdrs\n      $running = $false\n    } elseif ($method -eq 'POST' -and $path.StartsWith('/self-update')) {\n      $okOrig = (-not $orig) -or ($orig -match '^https://vam-2k7\\.vercel\\.app$' -or $orig -match '^http://localhost(:\\d+)?$' -or $orig -match '^http://127\\.0\\.0\\.1(:\\d+)?$')\n      if (-not $okOrig -or $clen -le 200 -or $clen -gt 524288) {\n        Send-Json $st '403 Forbidden' @{ ok = $false; message = 'Origin or payload rejected' } $orig $reqHdrs\n      } else {\n        $newBytes = Read-Exact $st $clen\n        $newPs = [Text.Encoding]::UTF8.GetString($newBytes)\n        if ($newPs -notmatch 'VAM CLOUD PRO' -or $newPs -notmatch '47891') {\n          Send-Json $st '400 Bad Request' @{ ok = $false; message = 'Invalid bridge payload' } $orig $reqHdrs\n        } else {\n          [IO.File]::WriteAllText($SelfPs1, $newPs, (New-Object System.Text.UTF8Encoding($false)))\n          Send-Json $st '200 OK' @{ ok = $true; restarting = $true } $orig $reqHdrs\n          $restartSelf = $true\n          $running = $false\n        }\n      }\n    } elseif ($method -eq 'POST' -and $path.StartsWith('/pick-files')) {\n      $dlg = New-Object System.Windows.Forms.OpenFileDialog\n      $dlg.Title = 'VAM Pro - Chon 1 hoac NHIEU File Shortcut (.lnk) / Sach PDF (tu moi thu muc)'\n      $dlg.Filter = 'Shortcut va Sach PDF (*.lnk;*.pdf)|*.lnk;*.pdf|Tat ca tep (*.*)|*.*'\n      $dlg.Multiselect = $true\n      $dlg.DereferenceLinks = $false\n      $owner = New-Object System.Windows.Forms.Form\n      $owner.TopMost = $true\n      $owner.StartPosition = 'CenterScreen'\n      $owner.ShowInTaskbar = $false\n      $owner.Opacity = 0\n      $owner.Width = 1; $owner.Height = 1\n      $owner.Show()\n      $owner.Activate()\n      $dr = $dlg.ShowDialog($owner)\n      $owner.Close()\n      $owner.Dispose()\n      if ($dr -ne [System.Windows.Forms.DialogResult]::OK) {\n        Send-Json $st '200 OK' @{ ok = $true; cancelled = $true; files = @(); skipped = @() } $orig $reqHdrs\n      } else {\n        $seenP = @{}\n        $outArr = New-Object System.Collections.ArrayList\n        $skipArr = New-Object System.Collections.ArrayList\n        foreach ($selF in $dlg.FileNames) { Register-PdfPath $selF '' $seenP $outArr $skipArr }\n        Send-Json $st '200 OK' @{ ok = $true; cancelled = $false; files = @($outArr); skipped = @($skipArr) } $orig $reqHdrs\n      }\n    } elseif ($method -eq 'POST' -and $path.StartsWith('/resolve-lnk')) {\n      $bodyBytes = if ($clen -gt 0 -and $clen -le 1048576) { Read-Exact $st $clen } else { New-Object byte[] 0 }\n      $tmpLnk = Join-Path $env:TEMP ('vam_lnk_' + [Guid]::NewGuid().ToString('N') + '.lnk')\n      [IO.File]::WriteAllBytes($tmpLnk, $bodyBytes)\n      $seenP = @{}\n      $outArr = New-Object System.Collections.ArrayList\n      $skipArr = New-Object System.Collections.ArrayList\n      Register-PdfPath $tmpLnk $vamName $seenP $outArr $skipArr\n      Remove-Item -LiteralPath $tmpLnk -Force -ErrorAction SilentlyContinue\n      if ($outArr.Count -gt 0) {\n        $f0 = $outArr[0]\n        Send-Json $st '200 OK' @{ ok = $true; token = $f0.token; name = $f0.name; path = $f0.path; size = $f0.size } $orig $reqHdrs\n      } else {\n        $em = if ($skipArr.Count -gt 0) { [string]$skipArr[0] } else { 'Khong tim thay file PDF goc' }\n        Send-Json $st '200 OK' @{ ok = $false; message = $em } $orig $reqHdrs\n      }\n    } elseif ($method -eq 'GET' -and $path -match '^/pdf\\?t=([a-f0-9]+)') {\n      $tk = $matches[1]\n      $fp = $tokens[$tk]\n      if (-not $fp -or -not (Test-Path -LiteralPath $fp -PathType Leaf)) {\n        Send-Json $st '404 Not Found' @{ ok = $false; message = 'Khong thay file PDF!' } $orig $reqHdrs\n      } else {\n        $fi = Get-Item -LiteralPath $fp\n        $allowOrig = if ($orig) { $orig } else { '*' }\n        $hdr = \"HTTP/1.1 200 OK`r`nAccess-Control-Allow-Origin: $allowOrig`r`nAccess-Control-Allow-Private-Network: true`r`nVary: Origin`r`nCache-Control: no-store`r`nContent-Type: application/pdf`r`nContent-Length: $($fi.Length)`r`nConnection: close`r`n`r`n\"\n        $hb = [Text.Encoding]::ASCII.GetBytes($hdr)\n        $st.Write($hb, 0, $hb.Length)\n        $fs = [IO.File]::Open($fp, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)\n        try { $fs.CopyTo($st) } finally { $fs.Close() }\n        $st.Flush()\n      }\n    } else {\n      Send-Json $st '404 Not Found' @{ ok = $false; message = 'Not found' } $orig $reqHdrs\n    }\n  } catch {} finally {\n    if ($cli) { try { $cli.Close() } catch {} }\n  }\n}\ntry { $listener.Stop() } catch {}\nif ($restartSelf) {\n  Start-Sleep -Milliseconds 350\n  Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-STA','-WindowStyle','Hidden','-File',$SelfPs1) -WindowStyle Hidden\n}\n";
-function downloadSilentBridgeInstallerBat_() {
-  var txt = "@echo off\r\nchcp 65001 >nul\r\ntitle VAM Cloud Pro v11.3.3 - CAI CAU NOI SHORTCUT UNICODE (TU CHAY CUNG WINDOWS)\r\necho =======================================================================\r\necho   VAM CLOUD PRO v11.3.3 - DANG CAI CAU NOI SHORTCUT UNICODE (1 LAN)...\r\necho =======================================================================\r\nset \"VAM_BAT_SELF=%~f0\"\r\npowershell -NoProfile -ExecutionPolicy Bypass -EncodedCommand JABFAHIAcgBvAHIAQQBjAHQAaQBvAG4AUAByAGUAZgBlAHIAZQBuAGMAZQA9ACcAUwB0AG8AcAAnADsAJABkAD0ASgBvAGkAbgAtAFAAYQB0AGgAIAAkAGUAbgB2ADoATABPAEMAQQBMAEEAUABQAEQAQQBUAEEAIAAnAFYAQQBNAF8AUwBoAG8AcgB0AGMAdQB0AF8AQgByAGkAZABnAGUAJwA7AE4AZQB3AC0ASQB0AGUAbQAgAC0ASQB0AGUAbQBUAHkAcABlACAARABpAHIAZQBjAHQAbwByAHkAIAAtAEYAbwByAGMAZQAgAC0AUABhAHQAaAAgACQAZAB8AE8AdQB0AC0ATgB1AGwAbAA7AHQAcgB5AHsAKABOAGUAdwAtAE8AYgBqAGUAYwB0ACAATgBlAHQALgBXAGUAYgBDAGwAaQBlAG4AdAApAC4ARABvAHcAbgBsAG8AYQBkAFMAdAByAGkAbgBnACgAJwBoAHQAdABwADoALwAvADEAMgA3AC4AMAAuADAALgAxADoANAA3ADgAOQAxAC8AcwBoAHUAdABkAG8AdwBuACcAKQB8AE8AdQB0AC0ATgB1AGwAbAA7AFMAdABhAHIAdAAtAFMAbABlAGUAcAAgAC0ATQBpAGwAbABpAHMAZQBjAG8AbgBkAHMAIAA0ADAAMAB9AGMAYQB0AGMAaAB7AH0AOwB0AHIAeQB7AEcAZQB0AC0AQwBpAG0ASQBuAHMAdABhAG4AYwBlACAAVwBpAG4AMwAyAF8AUAByAG8AYwBlAHMAcwAgAC0ARgBpAGwAdABlAHIAIAAiAE4AYQBtAGUAPQAnAHAAbwB3AGUAcgBzAGgAZQBsAGwALgBlAHgAZQAnACIAfAA/AHsAJABfAC4AQwBvAG0AbQBhAG4AZABMAGkAbgBlACAALQBsAGkAawBlACAAJwAqAHYAYQBtAF8AbABuAGsAXwBiAHIAaQBkAGcAZQAuAHAAcwAxACoAJwB9AHwAJQB7AFMAdABvAHAALQBQAHIAbwBjAGUAcwBzACAALQBJAGQAIAAkAF8ALgBQAHIAbwBjAGUAcwBzAEkAZAAgAC0ARgBvAHIAYwBlACAALQBFAEEAIAAwAH0AfQBjAGEAdABjAGgAewB9ADsAJABiAD0AJABlAG4AdgA6AFYAQQBNAF8AQgBBAFQAXwBTAEUATABGADsAaQBmACgALQBuAG8AdAAgACQAYgAgAC0AbwByACAALQBuAG8AdAAoAFQAZQBzAHQALQBQAGEAdABoACAALQBMAGkAdABlAHIAYQBsAFAAYQB0AGgAIAAkAGIAKQApAHsAdABoAHIAbwB3ACAAJwBUAGgAaQBlAHUAIABkAHUAbwBuAGcAIABkAGEAbgAgAGIAYQB0ACcAfQA7ACQAcgBhAHcAPQBbAEkATwAuAEYAaQBsAGUAXQA6ADoAUgBlAGEAZABBAGwAbABUAGUAeAB0ACgAJABiACwAWwBUAGUAeAB0AC4ARQBuAGMAbwBkAGkAbgBnAF0AOgA6AFUAVABGADgAKQA7ACQAbQBrAD0AJwAjAF8AXwBWAEEATQBfACcAKwAnAEIAUgBJAEQARwBFAF8AUABTADEAXwBfACcAOwAkAGkAeAA9ACQAcgBhAHcALgBJAG4AZABlAHgATwBmACgAJABtAGsAKQA7AGkAZgAoACQAaQB4ACAALQBsAHQAIAAwACkAewB0AGgAcgBvAHcAIAAnAEsAaABvAG4AZwAgAHQAaABhAHkAIABtAG8AYwAgAGMAbwBkAGUAJwB9ADsAJABwAGYAPQBKAG8AaQBuAC0AUABhAHQAaAAgACQAZAAgACcAdgBhAG0AXwBsAG4AawBfAGIAcgBpAGQAZwBlAC4AcABzADEAJwA7AFsASQBPAC4ARgBpAGwAZQBdADoAOgBXAHIAaQB0AGUAQQBsAGwAVABlAHgAdAAoACQAcABmACwAJAByAGEAdwAuAFMAdQBiAHMAdAByAGkAbgBnACgAJABpAHgAKwAkAG0AawAuAEwAZQBuAGcAdABoACkALgBUAHIAaQBtAFMAdABhAHIAdAAoACkALAAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABUAGUAeAB0AC4AVQBUAEYAOABFAG4AYwBvAGQAaQBuAGcAKAAkAGYAYQBsAHMAZQApACkAKQA7ACQAbABmAD0ASgBvAGkAbgAtAFAAYQB0AGgAIAAkAGQAIAAnAGIAcgBpAGQAZwBlAF8AZQByAHIALgBsAG8AZwAnADsAaQBmACgAVABlAHMAdAAtAFAAYQB0AGgAIAAtAEwAaQB0AGUAcgBhAGwAUABhAHQAaAAgACQAbABmACkAewBSAGUAbQBvAHYAZQAtAEkAdABlAG0AIAAtAEwAaQB0AGUAcgBhAGwAUABhAHQAaAAgACQAbABmACAALQBGAG8AcgBjAGUAIAAtAEUAQQAgADAAfQA7ACQAYQByAGcAcwBTAHQAcgA9ACcALQBOAG8AUAByAG8AZgBpAGwAZQAgAC0ARQB4AGUAYwB1AHQAaQBvAG4AUABvAGwAaQBjAHkAIABCAHkAcABhAHMAcwAgAC0AUwBUAEEAIAAtAFcAaQBuAGQAbwB3AFMAdAB5AGwAZQAgAEgAaQBkAGQAZQBuACAALQBGAGkAbABlACAAIgAnACsAJABwAGYAKwAnACIAJwA7ACQAbABrAD0ASgBvAGkAbgAtAFAAYQB0AGgAKABbAEUAbgB2AGkAcgBvAG4AbQBlAG4AdABdADoAOgBHAGUAdABGAG8AbABkAGUAcgBQAGEAdABoACgAJwBTAHQAYQByAHQAdQBwACcAKQApACAAJwBWAEEATQBfAFMAaABvAHIAdABjAHUAdABfAEIAcgBpAGQAZwBlAC4AbABuAGsAJwA7ACQAdwBzAD0ATgBlAHcALQBPAGIAagBlAGMAdAAgAC0AQwBvAG0ATwBiAGoAZQBjAHQAIABXAFMAYwByAGkAcAB0AC4AUwBoAGUAbABsADsAJABzAGMAPQAkAHcAcwAuAEMAcgBlAGEAdABlAFMAaABvAHIAdABjAHUAdAAoACQAbABrACkAOwAkAHMAYwAuAFQAYQByAGcAZQB0AFAAYQB0AGgAPQAnAHAAbwB3AGUAcgBzAGgAZQBsAGwALgBlAHgAZQAnADsAJABzAGMALgBBAHIAZwB1AG0AZQBuAHQAcwA9ACQAYQByAGcAcwBTAHQAcgA7ACQAcwBjAC4AVwBvAHIAawBpAG4AZwBEAGkAcgBlAGMAdABvAHIAeQA9ACQAZAA7ACQAcwBjAC4AVwBpAG4AZABvAHcAUwB0AHkAbABlAD0ANwA7ACQAcwBjAC4AUwBhAHYAZQAoACkAOwB0AHIAeQB7AFMAZQB0AC0ASQB0AGUAbQBQAHIAbwBwAGUAcgB0AHkAIAAtAFAAYQB0AGgAIAAnAEgASwBDAFUAOgBcAFMAbwBmAHQAdwBhAHIAZQBcAE0AaQBjAHIAbwBzAG8AZgB0AFwAVwBpAG4AZABvAHcAcwBcAEMAdQByAHIAZQBuAHQAVgBlAHIAcwBpAG8AbgBcAFIAdQBuACcAIAAtAE4AYQBtAGUAIAAnAFYAQQBNAF8AUwBoAG8AcgB0AGMAdQB0AF8AQgByAGkAZABnAGUAJwAgAC0AVgBhAGwAdQBlACAAKAAnAHAAbwB3AGUAcgBzAGgAZQBsAGwALgBlAHgAZQAgACcAKwAkAGEAcgBnAHMAUwB0AHIAKQB9AGMAYQB0AGMAaAB7AH0AOwBTAHQAYQByAHQALQBQAHIAbwBjAGUAcwBzACAALQBGAGkAbABlAFAAYQB0AGgAIAAnAHAAbwB3AGUAcgBzAGgAZQBsAGwALgBlAHgAZQAnACAALQBBAHIAZwB1AG0AZQBuAHQATABpAHMAdAAgAEAAKAAnAC0ATgBvAFAAcgBvAGYAaQBsAGUAJwAsACcALQBFAHgAZQBjAHUAdABpAG8AbgBQAG8AbABpAGMAeQAnACwAJwBCAHkAcABhAHMAcwAnACwAJwAtAFMAVABBACcALAAnAC0AVwBpAG4AZABvAHcAUwB0AHkAbABlACcALAAnAEgAaQBkAGQAZQBuACcALAAnAC0ARgBpAGwAZQAnACwAJABwAGYAKQAgAC0AVwBpAG4AZABvAHcAUwB0AHkAbABlACAASABpAGQAZABlAG4AOwAkAG8AawA9ACQAZgBhAGwAcwBlADsAJABwAHQAPQAnACcAOwBmAG8AcgAoACQAaQA9ADAAOwAkAGkAIAAtAGwAdAAgADEANgA7ACQAaQArACsAKQB7AFMAdABhAHIAdAAtAFMAbABlAGUAcAAgAC0ATQBpAGwAbABpAHMAZQBjAG8AbgBkAHMAIAA0ADAAMAA7AHQAcgB5AHsAJABwAHQAPQAoAE4AZQB3AC0ATwBiAGoAZQBjAHQAIABOAGUAdAAuAFcAZQBiAEMAbABpAGUAbgB0ACkALgBEAG8AdwBuAGwAbwBhAGQAUwB0AHIAaQBuAGcAKAAnAGgAdAB0AHAAOgAvAC8AMQAyADcALgAwAC4AMAAuADEAOgA0ADcAOAA5ADEALwBwAGkAbgBnACcAKQA7AGkAZgAoACQAcAB0ACAALQBtAGEAdABjAGgAIAAnACIAbwBrACIAXABzACoAOgBcAHMAKgB0AHIAdQBlACcAKQB7ACQAbwBrAD0AJAB0AHIAdQBlADsAYgByAGUAYQBrAH0AfQBjAGEAdABjAGgAewB9AH0AOwBpAGYAKAAtAG4AbwB0ACAAJABvAGsAKQB7ACQAZQBkAD0AaQBmACgAVABlAHMAdAAtAFAAYQB0AGgAIAAtAEwAaQB0AGUAcgBhAGwAUABhAHQAaAAgACQAbABmACkAewBbAEkATwAuAEYAaQBsAGUAXQA6ADoAUgBlAGEAZABBAGwAbABUAGUAeAB0ACgAJABsAGYAKQB9AGUAbABzAGUAewAnAEMAbwBuAGcAIAA0ADcAOAA5ADEAIABjAGgAdQBhACAAbABlAG4AJwB9ADsAdABoAHIAbwB3ACgAJwBDAGEAdQAgAG4AbwBpACAAYwBoAHUAYQAgAGMAaABhAHkAOgAgACcAKwAkAGUAZAApAH0AOwBXAHIAaQB0AGUALQBIAG8AcwB0ACgAJwBbAE8ASwBdACAAQwBBAFUAIABOAE8ASQAgAFMASABPAFIAVABDAFUAVAAgAE4ARwBBAE0AIAB2ADEAMQAuADMALgAzACAAKABVAE4ASQBDAE8ARABFACkAIABEAEEAIABPAE4ATABJAE4ARQA6ACAAJwArACQAcAB0ACkAIAAtAEYAbwByAGUAZwByAG8AdQBuAGQAQwBvAGwAbwByACAARwByAGUAZQBuADsAVwByAGkAdABlAC0ASABvAHMAdAAoACcAWwBPAEsAXQAgAEQAYQAgAGsAaQBjAGgAIABoAG8AYQB0ACAAVABVACAAQwBIAEEAWQAgAEMAVQBOAEcAIABXAEkATgBEAE8AVwBTACAAKABTAHQAYQByAHQAdQBwACAAKwAgAFIAZQBnAGkAcwB0AHIAeQApACAALQAgAEsAaABvAG4AZwAgAGIAYQBvACAAZwBpAG8AIABwAGgAYQBpACAAYwBoAGEAeQAgAHQAYQB5ACAAbABhAGkAIQAnACkAIAAtAEYAbwByAGUAZwByAG8AdQBuAGQAQwBvAGwAbwByACAAQwB5AGEAbgA7AA==\r\nif errorlevel 1 (\r\n  echo.\r\n  echo [LOI] Khong bat duoc Cau Noi Ngam! Hay chup man hinh nay gui minh.\r\n  pause\r\n  exit /b 1\r\n)\r\necho.\r\necho   HOAN TAT! Da gan tu dong khoi dong cung Windows (0 can chay tay nua).\r\necho   Quay lai Web App VAM: chon 10-200 Shortcut co dau tieng Viet la TU CHAY!\r\necho =======================================================================\r\ntimeout /t 4 >nul\r\nexit /b 0\r\n#__VAM_BRIDGE_PS1__\r\n# VAM CLOUD PRO v11.3.3 - UNICODE SILENT PC SHORTCUT BRIDGE (127.0.0.1:47891)\r\n$ErrorActionPreference = 'Continue'\r\n$BridgeDir = Join-Path $env:LOCALAPPDATA 'VAM_Shortcut_Bridge'\r\n$LogPath = Join-Path $BridgeDir 'bridge_err.log'\r\n$SelfPs1 = Join-Path $BridgeDir 'vam_lnk_bridge.ps1'\r\n\r\ntry {\r\n  Add-Type -AssemblyName System.Windows.Forms\r\n  $ws = New-Object -ComObject WScript.Shell\r\n  $shApp = New-Object -ComObject Shell.Application\r\n  $tokens = @{}\r\n  $listener = New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Loopback, 47891)\r\n  $listener.Start()\r\n} catch {\r\n  try { [IO.File]::WriteAllText($LogPath, (\"STARTUP ERR: \" + $_.Exception.Message), (New-Object System.Text.UTF8Encoding($false))) } catch {}\r\n  exit 1\r\n}\r\n\r\nfunction Send-HttpBytes([System.Net.Sockets.NetworkStream]$st, [string]$status, [string]$ctype, [byte[]]$body, [string]$origin, [string]$reqHdrs) {\r\n  $allowOrig = if ($origin) { $origin } else { '*' }\r\n  $allowHdrs = if ($reqHdrs) { $reqHdrs } else { 'Content-Type, X-Vam-Name, Access-Control-Request-Private-Network' }\r\n  $len = if ($body) { $body.Length } else { 0 }\r\n  $hdr = \"HTTP/1.1 $status`r`n\" +\r\n    \"Access-Control-Allow-Origin: $allowOrig`r`n\" +\r\n    \"Access-Control-Allow-Methods: GET, POST, OPTIONS`r`n\" +\r\n    \"Access-Control-Allow-Headers: $allowHdrs`r`n\" +\r\n    \"Access-Control-Allow-Private-Network: true`r`n\" +\r\n    \"Vary: Origin`r`n\" +\r\n    \"Cache-Control: no-store`r`n\" +\r\n    \"Content-Type: $ctype`r`n\" +\r\n    \"Content-Length: $len`r`n\" +\r\n    \"Connection: close`r`n`r`n\"\r\n  $hb = [Text.Encoding]::ASCII.GetBytes($hdr)\r\n  $st.Write($hb, 0, $hb.Length)\r\n  if ($len -gt 0) { $st.Write($body, 0, $len) }\r\n  $st.Flush()\r\n}\r\n\r\nfunction Send-Json([System.Net.Sockets.NetworkStream]$st, [string]$status, $obj, [string]$origin, [string]$reqHdrs) {\r\n  $j = ($obj | ConvertTo-Json -Depth 5 -Compress)\r\n  Send-HttpBytes $st $status 'application/json; charset=utf-8' ([Text.Encoding]::UTF8.GetBytes($j)) $origin $reqHdrs\r\n}\r\n\r\nfunction Read-Exact([System.Net.Sockets.NetworkStream]$st, [int]$count) {\r\n  $buf = New-Object byte[] $count\r\n  $off = 0\r\n  while ($off -lt $count) {\r\n    $r = $st.Read($buf, $off, $count - $off)\r\n    if ($r -le 0) { break }\r\n    $off += $r\r\n  }\r\n  if ($off -lt $count) { [Array]::Resize([ref]$buf, $off) }\r\n  return ,$buf\r\n}\r\n\r\nfunction Test-RealPdf([string]$fp) {\r\n  try {\r\n    if (-not $fp -or -not (Test-Path -LiteralPath $fp -PathType Leaf)) { return $false }\r\n    $fi = Get-Item -LiteralPath $fp\r\n    if ($fi.Length -lt 64) { return $false }\r\n    $fs = [IO.File]::Open($fp, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)\r\n    try {\r\n      $nRead = [Math]::Min(1024, [int]$fi.Length)\r\n      $b = New-Object byte[] $nRead\r\n      $got = $fs.Read($b, 0, $nRead)\r\n      $head = [Text.Encoding]::ASCII.GetString($b, 0, $got)\r\n      return ($head.IndexOf('%PDF-') -ge 0)\r\n    } finally { $fs.Close() }\r\n  } catch { return $false }\r\n}\r\n\r\nfunction Repair-CorruptedPath([string]$badPath) {\r\n  if (-not $badPath) { return '' }\r\n  if (Test-Path -LiteralPath $badPath) { return $badPath }\r\n  try {\r\n    $m = [regex]::Match($badPath, '^([A-Za-z]:)[\\\\/](.+)$')\r\n    if (-not $m.Success) { return '' }\r\n    $cur = $m.Groups[1].Value + '\\'\r\n    if (-not (Test-Path -LiteralPath $cur)) { return '' }\r\n    $segs = $m.Groups[2].Value -split '[\\\\/]' | Where-Object { $_ -ne '' }\r\n    for ($si = 0; $si -lt $segs.Length; $si++) {\r\n      $seg = $segs[$si]\r\n      $cand = Join-Path $cur $seg\r\n      if (Test-Path -LiteralPath $cand) { $cur = $cand; continue }\r\n      $isLast = ($si -eq ($segs.Length - 1))\r\n      $kids = if ($isLast) { Get-ChildItem -LiteralPath $cur -ErrorAction SilentlyContinue } else { Get-ChildItem -LiteralPath $cur -Directory -ErrorAction SilentlyContinue }\r\n      if (-not $kids) { return '' }\r\n      $rxSb = New-Object System.Text.StringBuilder\r\n      [void]$rxSb.Append('^')\r\n      foreach ($ch in $seg.ToCharArray()) {\r\n        $code = [int]$ch\r\n        if ($ch -eq '?' -or $code -gt 126 -or $code -lt 32) { [void]$rxSb.Append('.{1,3}') }\r\n        else { [void]$rxSb.Append([regex]::Escape([string]$ch)) }\r\n      }\r\n      [void]$rxSb.Append('$')\r\n      $rx = $rxSb.ToString()\r\n      $hit = $kids | Where-Object { $_.Name -imatch $rx } | Select-Object -First 1\r\n      if (-not $hit -and $seg.Contains('?')) {\r\n        $rx2 = '^' + (([regex]::Replace($seg, '[^A-Za-z0-9._-]+', '.*')).Trim('.')) + '$'\r\n        $hit = $kids | Where-Object { $_.Name -imatch $rx2 } | Select-Object -First 1\r\n      }\r\n      if (-not $hit) { return '' }\r\n      $cur = $hit.FullName\r\n    }\r\n    if (Test-Path -LiteralPath $cur) { return $cur }\r\n  } catch {}\r\n  return ''\r\n}\r\n\r\nfunction Extract-LnkBinaryCandidates([string]$lnkPath) {\r\n  $cands = New-Object System.Collections.ArrayList\r\n  try {\r\n    $raw = [IO.File]::ReadAllBytes($lnkPath)\r\n    for ($i = 2; ($i + 4) -lt $raw.Length; $i++) {\r\n      if ($raw[$i] -eq 0x3A -and $raw[$i + 1] -eq 0x00 -and $raw[$i + 2] -eq 0x5C -and $raw[$i + 3] -eq 0x00 -and $raw[$i - 1] -eq 0x00) {\r\n        $drv = $raw[$i - 2]\r\n        if (($drv -ge 65 -and $drv -le 90) -or ($drv -ge 97 -and $drv -le 122)) {\r\n          $st0 = $i - 2\r\n          $en = $st0\r\n          while (($en + 1) -lt $raw.Length -and ($en - $st0) -lt 700) {\r\n            if ($raw[$en] -eq 0 -and $raw[$en + 1] -eq 0) { break }\r\n            $en += 2\r\n          }\r\n          if ($en -gt $st0 + 6) {\r\n            $s16 = [Text.Encoding]::Unicode.GetString($raw, $st0, $en - $st0).Trim()\r\n            if ($s16 -and ($cands -notcontains $s16)) { [void]$cands.Add($s16) }\r\n          }\r\n        }\r\n      }\r\n    }\r\n    $asc = [Text.Encoding]::GetEncoding(1252).GetString($raw)\r\n    foreach ($m in [regex]::Matches($asc, '[A-Za-z]:\\\\[^\\x00-\\x1F\"<>|*?]{3,280}')) {\r\n      $v = $m.Value.Trim()\r\n      if ($v -and ($cands -notcontains $v)) { [void]$cands.Add($v) }\r\n    }\r\n  } catch {}\r\n  return ,$cands\r\n}\r\n\r\nfunction Resolve-LnkTargetUnicode([string]$lnkPath) {\r\n  $tried = New-Object System.Collections.ArrayList\r\n  # Tier 1: Shell.Application COM (native IShellLinkW -> 100% Unicode Vietnamese!)\r\n  try {\r\n    $dName = [IO.Path]::GetDirectoryName($lnkPath)\r\n    $fName = [IO.Path]::GetFileName($lnkPath)\r\n    $ns = $shApp.NameSpace($dName)\r\n    if ($ns) {\r\n      $it = $ns.ParseName($fName)\r\n      if ($it -and $it.IsLink) {\r\n        $p1 = [string]$it.GetLink.Path\r\n        if ($p1) {\r\n          if (Test-Path -LiteralPath $p1) { return $p1 }\r\n          [void]$tried.Add($p1)\r\n        }\r\n      }\r\n    }\r\n  } catch {}\r\n\r\n  # Tier 2: Direct UTF-16LE binary path extraction from .lnk bytes\r\n  $binCands = Extract-LnkBinaryCandidates $lnkPath\r\n  foreach ($bc in $binCands) {\r\n    if ($bc -and (Test-Path -LiteralPath $bc)) { return $bc }\r\n    if ($bc) { [void]$tried.Add($bc) }\r\n  }\r\n\r\n  # Tier 3: Classic WScript.Shell.CreateShortcut\r\n  try {\r\n    $p3 = [string]$ws.CreateShortcut($lnkPath).TargetPath\r\n    if ($p3) {\r\n      if (Test-Path -LiteralPath $p3) { return $p3 }\r\n      [void]$tried.Add($p3)\r\n    }\r\n  } catch {}\r\n\r\n  # Tier 4: Automatic segment-by-segment Unicode wildcard rescue (fixes '?' ANSI-corrupted Vietnamese paths!)\r\n  foreach ($tc in $tried) {\r\n    $fixed = Repair-CorruptedPath $tc\r\n    if ($fixed) { return $fixed }\r\n  }\r\n  return ''\r\n}\r\n\r\nfunction Register-PdfPath([string]$fp, [string]$displayHint, [hashtable]$seenPaths, [System.Collections.ArrayList]$outList, [System.Collections.ArrayList]$skipList) {\r\n  if (-not $fp) { return }\r\n  $lbl = if ($displayHint) { $displayHint } else { [IO.Path]::GetFileName($fp) }\r\n  $ext = [IO.Path]::GetExtension($fp).ToLowerInvariant()\r\n  if ($ext -eq '.lnk') {\r\n    $tgt = Resolve-LnkTargetUnicode $fp\r\n    if (-not $tgt -or -not (Test-Path -LiteralPath $tgt)) {\r\n      [void]$skipList.Add(($lbl + ': khong tim thay file PDF goc tren o dia'))\r\n      return\r\n    }\r\n    if (Test-Path -LiteralPath $tgt -PathType Container) {\r\n      Get-ChildItem -LiteralPath $tgt -File -ErrorAction SilentlyContinue | ForEach-Object {\r\n        if ($_.Extension -match '^\\.(pdf|lnk)$') { Register-PdfPath $_.FullName $_.Name $seenPaths $outList $skipList }\r\n      }\r\n      return\r\n    }\r\n    $fp = $tgt\r\n    $ext = [IO.Path]::GetExtension($fp).ToLowerInvariant()\r\n  }\r\n  if ($ext -ne '.pdf') {\r\n    [void]$skipList.Add(($lbl + ': khong tro toi file .pdf (' + $ext + ')'))\r\n    return\r\n  }\r\n  $key = $fp.ToLowerInvariant()\r\n  if ($seenPaths.ContainsKey($key)) { return }\r\n  if (-not (Test-RealPdf $fp)) {\r\n    [void]$skipList.Add(([IO.Path]::GetFileName($fp) + ': khong phai file PDF hop le hoac dang bi khoa'))\r\n    return\r\n  }\r\n  $fi = Get-Item -LiteralPath $fp\r\n  $seenPaths[$key] = $true\r\n  $tok = [Guid]::NewGuid().ToString('N')\r\n  $tokens[$tok] = $fi.FullName\r\n  if ($tokens.Count -gt 600) { $tokens.Clear(); $tokens[$tok] = $fi.FullName }\r\n  [void]$outList.Add(@{ token = $tok; name = $fi.Name; path = $fi.FullName; size = $fi.Length })\r\n}\r\n\r\n$running = $true\r\n$restartSelf = $false\r\nwhile ($running) {\r\n  $cli = $null\r\n  try {\r\n    $cli = $listener.AcceptTcpClient()\r\n    $cli.ReceiveTimeout = 20000\r\n    $cli.SendTimeout = 300000\r\n    $st = $cli.GetStream()\r\n    $ms = New-Object System.IO.MemoryStream\r\n    $b1 = New-Object byte[] 1\r\n    $tail = 0\r\n    while ($ms.Length -lt 32768) {\r\n      $n = $st.Read($b1, 0, 1)\r\n      if ($n -le 0) { break }\r\n      $ms.WriteByte($b1[0])\r\n      $c = $b1[0]\r\n      if (($tail -eq 0 -and $c -eq 13) -or ($tail -eq 1 -and $c -eq 10) -or ($tail -eq 2 -and $c -eq 13) -or ($tail -eq 3 -and $c -eq 10)) { $tail++ } else { $tail = if ($c -eq 13) { 1 } else { 0 } }\r\n      if ($tail -eq 4) { break }\r\n    }\r\n    $headTxt = [Text.Encoding]::ASCII.GetString($ms.ToArray())\r\n    $lines = $headTxt -split \"`r`n\"\r\n    if ($lines.Length -lt 1) { $cli.Close(); continue }\r\n    $reqParts = $lines[0].Split(' ')\r\n    $method = $reqParts[0].ToUpperInvariant()\r\n    $path = if ($reqParts.Length -gt 1) { $reqParts[1] } else { '/' }\r\n    $clen = 0\r\n    $orig = ''\r\n    $reqHdrs = ''\r\n    $vamName = ''\r\n    foreach ($ln in $lines) {\r\n      if ($ln -match '^Content-Length:\\s*(\\d+)') { $clen = [int]$matches[1] }\r\n      elseif ($ln -match '^Origin:\\s*(.+)$') { $orig = $matches[1].Trim() }\r\n      elseif ($ln -match '^Access-Control-Request-Headers:\\s*(.+)$') { $reqHdrs = $matches[1].Trim() }\r\n      elseif ($ln -match '^X-Vam-Name:\\s*(.+)$') { $vamName = [Uri]::UnescapeDataString($matches[1].Trim()) }\r\n    }\r\n\r\n    if ($method -eq 'OPTIONS') {\r\n      Send-HttpBytes $st '204 No Content' 'text/plain' $null $orig $reqHdrs\r\n    } elseif ($method -eq 'GET' -and $path.StartsWith('/ping')) {\r\n      Send-Json $st '200 OK' @{ ok = $true; ver = '11.3.3'; mode = 'silent_bridge'; canPick = $true; canSelfUpdate = $true } $orig $reqHdrs\r\n    } elseif ($path.StartsWith('/shutdown')) {\r\n      Send-Json $st '200 OK' @{ ok = $true; stopped = $true } $orig $reqHdrs\r\n      $running = $false\r\n    } elseif ($method -eq 'POST' -and $path.StartsWith('/self-update')) {\r\n      $okOrig = (-not $orig) -or ($orig -match '^https://vam-2k7\\.vercel\\.app$' -or $orig -match '^http://localhost(:\\d+)?$' -or $orig -match '^http://127\\.0\\.0\\.1(:\\d+)?$')\r\n      if (-not $okOrig -or $clen -le 200 -or $clen -gt 524288) {\r\n        Send-Json $st '403 Forbidden' @{ ok = $false; message = 'Origin or payload rejected' } $orig $reqHdrs\r\n      } else {\r\n        $newBytes = Read-Exact $st $clen\r\n        $newPs = [Text.Encoding]::UTF8.GetString($newBytes)\r\n        if ($newPs -notmatch 'VAM CLOUD PRO' -or $newPs -notmatch '47891') {\r\n          Send-Json $st '400 Bad Request' @{ ok = $false; message = 'Invalid bridge payload' } $orig $reqHdrs\r\n        } else {\r\n          [IO.File]::WriteAllText($SelfPs1, $newPs, (New-Object System.Text.UTF8Encoding($false)))\r\n          Send-Json $st '200 OK' @{ ok = $true; restarting = $true } $orig $reqHdrs\r\n          $restartSelf = $true\r\n          $running = $false\r\n        }\r\n      }\r\n    } elseif ($method -eq 'POST' -and $path.StartsWith('/pick-files')) {\r\n      $dlg = New-Object System.Windows.Forms.OpenFileDialog\r\n      $dlg.Title = 'VAM Pro - Chon 1 hoac NHIEU File Shortcut (.lnk) / Sach PDF (tu moi thu muc)'\r\n      $dlg.Filter = 'Shortcut va Sach PDF (*.lnk;*.pdf)|*.lnk;*.pdf|Tat ca tep (*.*)|*.*'\r\n      $dlg.Multiselect = $true\r\n      $dlg.DereferenceLinks = $false\r\n      $owner = New-Object System.Windows.Forms.Form\r\n      $owner.TopMost = $true\r\n      $owner.StartPosition = 'CenterScreen'\r\n      $owner.ShowInTaskbar = $false\r\n      $owner.Opacity = 0\r\n      $owner.Width = 1; $owner.Height = 1\r\n      $owner.Show()\r\n      $owner.Activate()\r\n      $dr = $dlg.ShowDialog($owner)\r\n      $owner.Close()\r\n      $owner.Dispose()\r\n      if ($dr -ne [System.Windows.Forms.DialogResult]::OK) {\r\n        Send-Json $st '200 OK' @{ ok = $true; cancelled = $true; files = @(); skipped = @() } $orig $reqHdrs\r\n      } else {\r\n        $seenP = @{}\r\n        $outArr = New-Object System.Collections.ArrayList\r\n        $skipArr = New-Object System.Collections.ArrayList\r\n        foreach ($selF in $dlg.FileNames) { Register-PdfPath $selF '' $seenP $outArr $skipArr }\r\n        Send-Json $st '200 OK' @{ ok = $true; cancelled = $false; files = @($outArr); skipped = @($skipArr) } $orig $reqHdrs\r\n      }\r\n    } elseif ($method -eq 'POST' -and $path.StartsWith('/resolve-lnk')) {\r\n      $bodyBytes = if ($clen -gt 0 -and $clen -le 1048576) { Read-Exact $st $clen } else { New-Object byte[] 0 }\r\n      $tmpLnk = Join-Path $env:TEMP ('vam_lnk_' + [Guid]::NewGuid().ToString('N') + '.lnk')\r\n      [IO.File]::WriteAllBytes($tmpLnk, $bodyBytes)\r\n      $seenP = @{}\r\n      $outArr = New-Object System.Collections.ArrayList\r\n      $skipArr = New-Object System.Collections.ArrayList\r\n      Register-PdfPath $tmpLnk $vamName $seenP $outArr $skipArr\r\n      Remove-Item -LiteralPath $tmpLnk -Force -ErrorAction SilentlyContinue\r\n      if ($outArr.Count -gt 0) {\r\n        $f0 = $outArr[0]\r\n        Send-Json $st '200 OK' @{ ok = $true; token = $f0.token; name = $f0.name; path = $f0.path; size = $f0.size } $orig $reqHdrs\r\n      } else {\r\n        $em = if ($skipArr.Count -gt 0) { [string]$skipArr[0] } else { 'Khong tim thay file PDF goc' }\r\n        Send-Json $st '200 OK' @{ ok = $false; message = $em } $orig $reqHdrs\r\n      }\r\n    } elseif ($method -eq 'GET' -and $path -match '^/pdf\\?t=([a-f0-9]+)') {\r\n      $tk = $matches[1]\r\n      $fp = $tokens[$tk]\r\n      if (-not $fp -or -not (Test-Path -LiteralPath $fp -PathType Leaf)) {\r\n        Send-Json $st '404 Not Found' @{ ok = $false; message = 'Khong thay file PDF!' } $orig $reqHdrs\r\n      } else {\r\n        $fi = Get-Item -LiteralPath $fp\r\n        $allowOrig = if ($orig) { $orig } else { '*' }\r\n        $hdr = \"HTTP/1.1 200 OK`r`nAccess-Control-Allow-Origin: $allowOrig`r`nAccess-Control-Allow-Private-Network: true`r`nVary: Origin`r`nCache-Control: no-store`r`nContent-Type: application/pdf`r`nContent-Length: $($fi.Length)`r`nConnection: close`r`n`r`n\"\r\n        $hb = [Text.Encoding]::ASCII.GetBytes($hdr)\r\n        $st.Write($hb, 0, $hb.Length)\r\n        $fs = [IO.File]::Open($fp, [IO.FileMode]::Open, [IO.FileAccess]::Read, [IO.FileShare]::ReadWrite)\r\n        try { $fs.CopyTo($st) } finally { $fs.Close() }\r\n        $st.Flush()\r\n      }\r\n    } else {\r\n      Send-Json $st '404 Not Found' @{ ok = $false; message = 'Not found' } $orig $reqHdrs\r\n    }\r\n  } catch {} finally {\r\n    if ($cli) { try { $cli.Close() } catch {} }\r\n  }\r\n}\r\ntry { $listener.Stop() } catch {}\r\nif ($restartSelf) {\r\n  Start-Sleep -Milliseconds 350\r\n  Start-Process -FilePath 'powershell.exe' -ArgumentList @('-NoProfile','-ExecutionPolicy','Bypass','-STA','-WindowStyle','Hidden','-File',$SelfPs1) -WindowStyle Hidden\r\n}\r\n";
-  var blob = new Blob([txt], { type: 'application/octet-stream' });
-  var url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = 'VAM_CAI_CAU_NOI_SHORTCUT_NGAM_v11_3_3.bat';
-  a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
-  VamUI.toast('⚡ Đã tải VAM_CAI_CAU_NOI_SHORTCUT_NGAM_v11_3_3.bat! Chạy 1 lần cuối (tự chạy cùng Windows + tự cập nhật ngầm về sau)!');
-  if (typeof startBridgeAutoDetectPoll_ === 'function') startBridgeAutoDetectPoll_();
+var VAM_BRIDGE_BAT_STATIC_URL_ = './pc_bridge/CAI_CAU_NOI_SHORTCUT_NGAM_1_LAN.bat';
+var _vamCachedBridgePs1_ = '';
+
+async function fetchBridgePs1CodeLazy_() {
+  if (_vamCachedBridgePs1_) return _vamCachedBridgePs1_;
+  try {
+    var r = await fetch(VAM_BRIDGE_BAT_STATIC_URL_ + '?v=' + encodeURIComponent(VAM_BRIDGE_TARGET_VER_), { cache: 'no-store' });
+    if (!r.ok) return '';
+    var txt = await r.text(), mk = '#__VAM_' + 'BRIDGE_PS1__', ix = txt.indexOf(mk);
+    if (ix > -1) _vamCachedBridgePs1_ = txt.substring(ix + mk.length).trim();
+  } catch (e) {}
+  return _vamCachedBridgePs1_;
+}
+
+async function downloadSilentBridgeInstallerBat_() {
+  try {
+    var r = await fetch(VAM_BRIDGE_BAT_STATIC_URL_ + '?v=' + encodeURIComponent(VAM_BRIDGE_TARGET_VER_), { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var txt = await r.text();
+    var blob = new Blob([txt], { type: 'application/octet-stream' });
+    var url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = 'VAM_CAI_CAU_NOI_SHORTCUT_NGAM_v11_3_3.bat';
+    a.click(); setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+    VamUI.toast('⚡ Đã tải VAM_CAI_CAU_NOI_SHORTCUT_NGAM_v11_3_3.bat! Chạy 1 lần duy nhất (tự chạy cùng Windows + tự cập nhật ngầm)!');
+    if (typeof startBridgeAutoDetectPoll_ === 'function') startBridgeAutoDetectPoll_();
+  } catch (e) {
+    VamUI.toast('⚠️ Không tải được tệp .bat tĩnh (' + (e.message || e) + ') — hãy mở trực tiếp pc_bridge/CAI_CAU_NOI_SHORTCUT_NGAM_1_LAN.bat trong gói ZIP!', true);
+  }
 }
 
 var _vamBridgePollTid = null;
@@ -13868,8 +13922,8 @@ async function checkLocalShortcutBridge_(silent) {
       var j = await r.json();
       _vamWebLnk.bridgeOnline = !!(j && j.ok);
       _vamWebLnk.bridgeVer = (j && j.ver) ? String(j.ver) : '';
-      if (j && j.ok && j.canSelfUpdate && typeof VAM_BRIDGE_TARGET_VER_ !== 'undefined' && _vamWebLnk.bridgeVer !== VAM_BRIDGE_TARGET_VER_ && typeof VAM_BRIDGE_PS1_CODE_ === 'string') {
-        try { await fetch(VAM_LOCAL_BRIDGE_URL + '/self-update', { method: 'POST', mode: 'cors', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: VAM_BRIDGE_PS1_CODE_ }); } catch (eSu) {}
+      if (j && j.ok && j.canSelfUpdate && typeof VAM_BRIDGE_TARGET_VER_ !== 'undefined' && _vamWebLnk.bridgeVer !== VAM_BRIDGE_TARGET_VER_ && typeof fetchBridgePs1CodeLazy_ === 'function') {
+        try { var psUp = await fetchBridgePs1CodeLazy_(); if (psUp) await fetch(VAM_LOCAL_BRIDGE_URL + '/self-update', { method: 'POST', mode: 'cors', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: psUp }); } catch (eSu) {}
       }
     } else { _vamWebLnk.bridgeOnline = false; _vamWebLnk.bridgeVer = ''; }
   } catch (e) { _vamWebLnk.bridgeOnline = false; }
@@ -17398,6 +17452,185 @@ async function handleRadarSyncClick(act, el) {
 
 
 // =========================================================================
+// FILE: vam_fb_collections_pro.js | VAM CLOUD PRO v13.1.0
+// MO TA: Quan ly FB Saved Collections + 2 Moc Ngay Doc Lap + 7 Kieu Sap Xep
+//        Thong Minh (0 trung lap) + Khien Don Spam Ads 1-Click:
+//        - `postDate` (Ngay tac gia viet bai tren FB) vs `savedAt` (Ngay luu vao VAM)
+//        - Huy hieu Do Tuoi: 🟢 Moi viet (<=14n) | 🕰️ >6 thang | ⚠️ >1 nam (nguy co loi thoi)
+//        - 7 kieu sap xep tach bach muc dich ro rang
+// =========================================================================
+
+var FB_SMART_SORTS_ = [
+  { k: 'SAVED_DESC',   lbl: '📥 Mới lưu vào App (NEW đỉnh)',   desc: 'Xem ngay bài Bot mới hút về gần nhất' },
+  { k: 'POST_DESC',    lbl: '✍️ Ngày viết FB: Mới → Cũ',       desc: 'Đọc bài tác giả mới đăng gần đây (tránh lỗi thời)' },
+  { k: 'POST_ASC',     lbl: '🕰️ Ngày viết FB: Cũ → Mới',       desc: 'Soi các bài cũ nhất để lọc bài lỗi thời' },
+  { k: 'RATING_DESC',  lbl: '⭐ Chất lượng cao nhất (10→1)',   desc: 'Ưu tiên bài tinh hoa điểm 9–10/10' },
+  { k: 'ASSETS_FIRST', lbl: '🛠️ Giàu tài nguyên (Drive/GH)',   desc: 'Đẩy bài có sẵn link Drive, GitHub, App lên đầu' },
+  { k: 'UNREAD_FIRST', lbl: '🎯 Chưa đọc & Chưa xử lý trước',  desc: 'Chế độ Inbox Zero: dọn dẹp bài chưa xem' },
+  { k: 'TITLE_AZ',     lbl: '🔤 Tiêu đề A → Z',                desc: 'Tra cứu nhanh theo bảng chữ cái' }
+];
+
+var _FB_MON_MAP_ = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+
+function parseFbDateFromText_(txt) {
+  var s = String(txt || ''); if (!s) return { str: '', ms: 0 };
+  var mVn = s.match(/(\d{1,2})\s+th[aá]ng\s+(\d{1,2}),?\s+(20\d{2})(?:\s+l[uú]c\s+(\d{1,2}):(\d{2}))?/i);
+  if (mVn) {
+    var d1 = parseInt(mVn[1], 10), mo1 = parseInt(mVn[2], 10), y1 = parseInt(mVn[3], 10);
+    var hh1 = parseInt(mVn[4] || '0', 10), mi1 = parseInt(mVn[5] || '0', 10);
+    var ms1 = new Date(y1, mo1 - 1, d1, hh1, mi1).getTime();
+    return { str: ('0' + d1).slice(-2) + '/' + ('0' + mo1).slice(-2) + '/' + y1 + (mVn[4] ? (' ' + ('0' + hh1).slice(-2) + ':' + ('0' + mi1).slice(-2)) : ''), ms: ms1 };
+  }
+  var mEn1 = s.match(/\b(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*,?\s+(20\d{2})(?:\s+at\s+(\d{1,2}):(\d{2}))?/i);
+  if (mEn1) {
+    var d2 = parseInt(mEn1[1], 10), mo2 = _FB_MON_MAP_[mEn1[2].substring(0, 3).toLowerCase()] || 1, y2 = parseInt(mEn1[3], 10);
+    var hh2 = parseInt(mEn1[4] || '0', 10), mi2 = parseInt(mEn1[5] || '0', 10);
+    var ms2 = new Date(y2, mo2 - 1, d2, hh2, mi2).getTime();
+    return { str: ('0' + d2).slice(-2) + '/' + ('0' + mo2).slice(-2) + '/' + y2 + (mEn1[4] ? (' ' + ('0' + hh2).slice(-2) + ':' + ('0' + mi2).slice(-2)) : ''), ms: ms2 };
+  }
+  var mEn2 = s.match(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(20\d{2})/i);
+  if (mEn2) {
+    var mo3 = _FB_MON_MAP_[mEn2[1].substring(0, 3).toLowerCase()] || 1, d3 = parseInt(mEn2[2], 10), y3 = parseInt(mEn2[3], 10);
+    return { str: ('0' + d3).slice(-2) + '/' + ('0' + mo3).slice(-2) + '/' + y3, ms: new Date(y3, mo3 - 1, d3).getTime() };
+  }
+  return { str: '', ms: 0 };
+}
+
+function getRecDualDates_(r) {
+  if (!r) return { postDateStr: '', postDateMs: 0, savedStr: '', savedMs: 0, ageDays: -1, freshKind: '', freshLbl: '' };
+  var m = (r.meta && typeof r.meta === 'object') ? r.meta : {};
+  var pMs = (typeof VamSeen !== 'undefined') ? VamSeen.parseDateMs : function () { return 0; };
+  var fmtD = (typeof formatVnDate_ === 'function') ? formatVnDate_ : function (v) { return String(v || ''); };
+
+  var savedRaw = m.savedAt || r.updatedAt || r.createdAt || '';
+  var savedStr = fmtD(savedRaw, false);
+  var savedMs = Math.max(pMs(m.savedAt), pMs(r.updatedAt), pMs(r.createdAt));
+
+  var postDateStr = m.postDate ? fmtD(m.postDate, false) : '';
+  var postDateMs = postDateStr ? pMs(postDateStr) : 0;
+  if (!postDateMs && r.srcType === 'FACEBOOK') {
+    var inf = parseFbDateFromText_((r.title || '') + ' ' + (r.summary || ''));
+    if (inf.ms > 0) { postDateStr = inf.str; postDateMs = inf.ms; }
+    else if (r.createdAt && r.updatedAt && pMs(r.createdAt) > 0 && (pMs(r.updatedAt) - pMs(r.createdAt)) > 3600000) {
+      postDateStr = fmtD(r.createdAt, true); postDateMs = pMs(r.createdAt);
+    }
+  }
+  var ageDays = postDateMs > 0 ? Math.floor((Date.now() - postDateMs) / 86400000) : -1;
+  var freshKind = '', freshLbl = '';
+  if (ageDays >= 365) { freshKind = 'old1y'; freshLbl = '⚠️ >1 năm'; }
+  else if (ageDays >= 180) { freshKind = 'old6m'; freshLbl = '🕰️ >6 tháng'; }
+  else if (ageDays >= 0 && ageDays <= 14) { freshKind = 'fresh'; freshLbl = '🟢 Mới viết'; }
+  return { postDateStr: postDateStr, postDateMs: postDateMs, savedStr: savedStr, savedMs: savedMs, ageDays: ageDays, freshKind: freshKind, freshLbl: freshLbl };
+}
+
+function renderDualDateBadgesHtml_(r) {
+  var dd = getRecDualDates_(r);
+  var parts = [];
+  if (dd.postDateStr) {
+    parts.push('<span class="fb-dt-pill is-post" title="Ngày tác giả viết bài trên Facebook">✍️ Viết: <b>' + escapeHtml(dd.postDateStr.substring(0, 10)) + '</b></span>');
+  }
+  if (dd.savedStr) {
+    parts.push('<span class="fb-dt-pill is-save" title="Ngày bạn lưu / hút bài về VAM">💾 Lưu: ' + escapeHtml(dd.savedStr.substring(0, 16)) + '</span>');
+  }
+  if (dd.freshLbl) {
+    parts.push('<span class="fb-dt-pill is-' + dd.freshKind + '">' + dd.freshLbl + '</span>');
+  }
+  return '<div class="fb-dt-wrap">' + parts.join('') + '</div>';
+}
+
+function scoreFbAssets_(r) {
+  var lks = (typeof getPostCleanLinks_ === 'function') ? getPostCleanLinks_(r) : [];
+  var sc = 0;
+  lks.forEach(function (u) {
+    var k = (typeof classifyLinkChip_ === 'function') ? classifyLinkChip_(u).kind : '';
+    if (k === 'DRIVE') sc += 3;
+    else if (k === 'GITHUB') sc += 2;
+    else if (k === 'APP' || k === 'VIDEO') sc += 1;
+  });
+  return sc;
+}
+
+function sortFbRecordsSmart_(list, mode) {
+  var m = mode || VamState.radFbSort || 'SAVED_DESC';
+  var isN = function (r) { return (typeof VamSeen !== 'undefined' && VamSeen.isNew(r)) ? 1 : 0; };
+  return (list || []).slice().sort(function (a, b) {
+    var da = getRecDualDates_(a), db = getRecDualDates_(b);
+    if (m === 'POST_DESC') {
+      var pa = da.postDateMs || 0, pb = db.postDateMs || 0;
+      if ((pb > 0) !== (pa > 0)) return pb > 0 ? 1 : -1;
+      return (pb - pa) || (db.savedMs - da.savedMs);
+    }
+    if (m === 'POST_ASC') {
+      var pa2 = da.postDateMs || 9e15, pb2 = db.postDateMs || 9e15;
+      return (pa2 - pb2) || (da.savedMs - db.savedMs);
+    }
+    if (m === 'RATING_DESC') return ((b.rating || 7) - (a.rating || 7)) || (scoreFbAssets_(b) - scoreFbAssets_(a)) || (db.savedMs - da.savedMs);
+    if (m === 'ASSETS_FIRST') return (scoreFbAssets_(b) - scoreFbAssets_(a)) || ((b.rating || 7) - (a.rating || 7)) || (db.savedMs - da.savedMs);
+    if (m === 'UNREAD_FIRST') {
+      var ua = (isN(a) || !(VamState.studyMap && VamState.studyMap[a.id])) ? 1 : 0;
+      var ub = (isN(b) || !(VamState.studyMap && VamState.studyMap[b.id])) ? 1 : 0;
+      return (ub - ua) || (isN(b) - isN(a)) || (db.savedMs - da.savedMs);
+    }
+    if (m === 'TITLE_AZ') return String(a.title || '').localeCompare(String(b.title || ''), 'vi');
+    // Default SAVED_DESC: NEW first -> newest saved into VAM!
+    return (isN(b) - isN(a)) || (db.savedMs - da.savedMs);
+  });
+}
+
+function renderFbSmartSortSelectHtml_() {
+  var cur = VamState.radFbSort || 'SAVED_DESC';
+  return '<select class="inp" style="width:auto;min-height:30px;padding:2px 7px;font-size:11.5px;font-weight:800;" data-chg="radFbSort" title="Chọn tiêu chí sắp xếp thông minh">' +
+    FB_SMART_SORTS_.map(function (s) { return '<option value="' + s.k + '"' + (cur === s.k ? ' selected' : '') + '>' + escapeHtml(s.lbl) + '</option>'; }).join('') +
+  '</select>';
+}
+
+async function handleFbCollectionsProClick(act, el) {
+  if (act === 'radPurgeSpam') {
+    VamBusy.start('🧹 Đang quét & dọn sạch các bài Spam Ads (Dailymotion / Fanpage rỗng)...', 5);
+    try {
+      var rP = await VamApi.post({ mode: 'radarBridge', cmd: 'purgeFbSpam' }, 35000);
+      if (rP && rP.status === 'ok') {
+        VamBusy.done(rP.message); VamUI.toast(rP.message);
+        if (typeof deltaRefreshVault_ === 'function') await deltaRefreshVault_(false, true);
+        else await refreshAllData(false);
+      } else VamBusy.fail((rP && rP.message) || 'Cần cập nhật 09_Vam_Radar_Bridge & 11_Vam_SmartRules!');
+    } catch (eP) { VamBusy.fail(eP.message); }
+    return true;
+  }
+  if (act === 'radRepairCols') {
+    VamBusy.start('🏷️ Đang đối chiếu Sheet Radar để phục hồi đúng tên Collection & ngày viết gốc FB...', 8);
+    try {
+      var rC = await VamApi.post({ mode: 'radarBridge', cmd: 'repairSavedCollections' }, 55000);
+      if (rC && rC.status === 'ok') {
+        VamBusy.done(rC.message); VamUI.toast(rC.message);
+        if (typeof deltaRefreshVault_ === 'function') await deltaRefreshVault_(false, true);
+        else await refreshAllData(false);
+      } else VamBusy.fail((rC && rC.message) || 'Cần cập nhật 09_Vam_Radar_Bridge & 11_Vam_SmartRules!');
+    } catch (eC) { VamBusy.fail(eC.message); }
+    return true;
+  }
+  if (act === 'radMarkAllSeen') {
+    if (typeof VamSeen !== 'undefined') VamSeen.markAllSeen();
+    VamUI.toast('✅ Đã đánh dấu đã xem toàn bộ bài NEW!');
+    renderApp();
+    return true;
+  }
+  return false;
+}
+
+function handleFbCollectionsProChange(target) {
+  var k = target && target.getAttribute('data-chg');
+  if (k === 'radFbSort') {
+    VamState.radFbSort = target.value || 'SAVED_DESC';
+    try { localStorage.setItem('vam_fb_sort_v131', VamState.radFbSort); } catch (e) {}
+    VamState.radFbLimit = 20; renderApp(); return true;
+  }
+  return false;
+}
+try { var _sFb = localStorage.getItem('vam_fb_sort_v131'); if (_sFb && typeof VamState !== 'undefined') VamState.radFbSort = _sFb; } catch (e) {}
+
+
+// =========================================================================
 // FILE: vam_radar_ui.js | VAM CLOUD PRO v4.6 (BLD-20261216-VAM-V4.6)
 // MO TA: 1. Social Radar FB kieu Master-Detail Khoa Hoc (y nhu VAM cu + gon dep):
 //           - Cot Trai: 5 Nhom Nguon (Group FB | Fanpage | Profile | FB Saved | Threads)
@@ -17460,19 +17693,14 @@ function classifyFbSource_(rec) {
   // Loai bo ten tac gia trong ngoac "(Ten Tac Gia)"
   var name = rawName.replace(/\s*\([^()]{1,70}\)\s*$/, '').trim();
   var nl = stripVN(name), tagsL = stripVN(rec.tags || '');
-  // 1. Uu tien tuyet doi FB SAVED (3 bo suu tap: repo, vibecode, ai app) — khong bao gio day nham sang Group FB!
-  if (kind === 'FB_SAVED' || /^fb\s*saved\s*:/i.test(name) || nl === 'repo' || nl === 'vibecode' || nl === 'ai app' || nl === 'ai_app' || tagsL.indexOf('fb saved:') > -1) {
+  // 1. Uu tien tuyet doi FB SAVED — GIU NGUYEN 100% ten Collection that (ai repo must, tai lieu lam APP, vibecode...)!
+  if (kind === 'FB_SAVED' || /^fb\s*saved\s*:/i.test(name) || nl === 'repo' || nl === 'vibecode' || nl === 'ai app' || nl === 'ai_app' || nl === 'ai repo must' || nl === 'tai lieu lam app' || tagsL.indexOf('fb saved:') > -1) {
     kind = 'FB_SAVED';
     var col = name.replace(/^fb\s*saved\s*:\s*/i, '').trim();
-    var cl = stripVN(col);
-    if (!cl || cl === 'fb saved') {
-      if (tagsL.indexOf('ai app') > -1) col = 'ai app';
-      else if (tagsL.indexOf('vibecode') > -1) col = 'vibecode';
-      else if (tagsL.indexOf('repo') > -1) col = 'repo';
-      else col = 'Mục Đã Lưu';
-    } else if (cl.indexOf('ai') > -1 && cl.indexOf('app') > -1) col = 'ai app';
-    else if (cl.indexOf('vibe') > -1) col = 'vibecode';
-    else if (cl.indexOf('repo') > -1) col = 'repo';
+    var cl = stripVN(col).replace(/\s+/g, ' ');
+    if (!cl || cl === 'fb saved') col = 'Mục Đã Lưu';
+    else if (cl === 'ai_app') col = 'ai app';
+    else if (cl === 'vibe_code' || cl === 'vibe code') col = 'vibecode';
     name = col;
   } else if (nl.indexOf('code web') > -1 || nl.indexOf('codewebkhongkho') > -1 || tagsL.indexOf('code web') > -1) {
     kind = 'FANPAGE'; name = 'Code Web Không Khó';
@@ -17506,9 +17734,9 @@ function buildFbSourceDirectory_(fbRecs) {
   });
   fbRecs.forEach(function (r) {
     var s = classifyFbSource_(r);
-    if (!byKey[s.key]) byKey[s.key] = { key: s.key, kind: s.kind, name: s.name, url: '', total: 0, hay: 0, tool: 0, vid: 0, drv: 0, low: 0 };
+    if (!byKey[s.key]) byKey[s.key] = { key: s.key, kind: s.kind, name: s.name, url: '', total: 0, newCnt: 0, hay: 0, tool: 0, vid: 0, drv: 0, low: 0 };
     var box = byKey[s.key];
-    box.total++;
+    box.total++; if (typeof VamSeen !== 'undefined' && VamSeen.isNew(r)) box.newCnt++;
     if ((r.rating || 7) >= 8) box.hay++;
     if ((r.rating || 7) <= 5) box.low++;
     var lks = getPostCleanLinks_(r);
@@ -17516,7 +17744,7 @@ function buildFbSourceDirectory_(fbRecs) {
     if (lks.some(function (u) { return classifyLinkChip_(u).kind === 'DRIVE'; })) box.drv++;
     if (lks.some(function (u) { return classifyLinkChip_(u).kind === 'VIDEO'; })) box.vid++;
   });
-  var list = Object.keys(byKey).map(function (k) { return byKey[k]; }).sort(function (a, b) { return (b.total - a.total) || String(a.name || '').localeCompare(String(b.name || '')); });
+  var list = Object.keys(byKey).map(function (k) { return byKey[k]; }).sort(function (a, b) { return ((b.newCnt > 0 ? 1 : 0) - (a.newCnt > 0 ? 1 : 0)) || (b.newCnt - a.newCnt) || (b.total - a.total) || String(a.name || '').localeCompare(String(b.name || ''), 'vi'); });
   list.forEach(function (s) { if (s.kind !== 'OTHER') kindCounts.ALL++; if (kindCounts[s.kind] !== undefined) kindCounts[s.kind]++; });
   return { list: list, kindCounts: kindCounts, byKey: byKey };
 }
@@ -17544,7 +17772,7 @@ function renderSocialRadarView_() {
   // Cot Trai: 1. Nguon Theo Doi (nhom theo 5 loai: Group FB, Fanpage, Profile, FB Saved, Threads)
   var visSources = dir.list.filter(function (s) { return selKind === 'ALL' || s.kind === selKind; });
   var groupedHtml = '';
-  var grpOrder = selKind === 'OTHER' ? ['OTHER'] : ['FANPAGE', 'FB_SAVED', 'GROUP_FB', 'PROFILE', 'THREADS'];
+  var grpOrder = selKind === 'OTHER' ? ['OTHER'] : ['FB_SAVED', 'FANPAGE', 'GROUP_FB', 'PROFILE', 'THREADS'];
   grpOrder.forEach(function (gk) {
     var sub = visSources.filter(function (s) { return s.kind === gk; });
     if (!sub.length) return;
@@ -17553,7 +17781,7 @@ function renderSocialRadarView_() {
       sub.map(function (s) {
         var act = selSrc === s.key ? 'active' : '';
         return '<button class="src-card ' + act + '" data-act="radPickSrc" data-src="' + escapeHtml(s.key) + '">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b style="font-size:13px;">' + escapeHtml(s.name) + '</b><span class="badge b-info">' + s.total + '</span></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><b style="font-size:13px;">' + (s.newCnt ? ('<span class="new-badge-live">+' + s.newCnt + '</span> ') : '') + escapeHtml(s.name) + '</b><span class="badge b-info">' + s.total + '</span></div>' +
           '<div style="font-size:11px;color:var(--muted);margin-top:3px;font-weight:700;">⭐ ' + s.hay + ' hay · 🛠️ ' + s.tool + ' tool · 🎬 ' + s.vid + ' vid' + (s.drv ? (' · <span style="color:#059669;font-weight:900;">☁️ ' + s.drv + '</span>') : '') + '</div></button>';
       }).join('');
   });
@@ -17596,6 +17824,8 @@ function renderSocialRadarView_() {
     else { if (selKind !== 'ALL' && s.kind !== selKind) return false; if (selSrc !== 'ALL' && s.key !== selSrc) return false; }
     var lks = getPostCleanLinks_(r);
     var kinds = lks.map(function (u) { return classifyLinkChip_(u).kind; });
+    if (fMode === 'NEW_ONLY' && !(typeof VamSeen !== 'undefined' && VamSeen.isNew(r))) return false;
+    if (fMode === 'OLD_6M' && !(typeof getRecDualDates_ === 'function' && getRecDualDates_(r).ageDays >= 180)) return false;
     if (fMode === 'HAY' && (r.rating || 0) < 8) return false;
     if (fMode === 'TOOL' && kinds.indexOf('GITHUB') === -1 && kinds.indexOf('APP') === -1 && kinds.indexOf('DRIVE') === -1) return false;
     if (fMode === 'GITHUB' && kinds.indexOf('GITHUB') === -1) return false;
@@ -17606,6 +17836,8 @@ function renderSocialRadarView_() {
     if (fMode === 'CMT_FULL' && typeof getFbCmtInfo_ === 'function' && getFbCmtInfo_(r).st !== 'FULL') return false;
     return !q || (typeof matchRecordFast_ === 'function' ? matchRecordFast_(r, q) : (stripVN(r.title).indexOf(q) > -1 || stripVN(r.summary).indexOf(q) > -1 || stripVN(r.tags).indexOf(q) > -1));
   });
+  if (typeof sortFbRecordsSmart_ === 'function') filtered = sortFbRecordsSmart_(filtered, VamState.radFbSort);
+  var newFbCnt = fbAll.filter(function (x) { return typeof VamSeen !== 'undefined' && VamSeen.isNew(x); }).length;
   // Neu dang mo Chi Tiet 1 Bai FB -> hien thi ngay Khung Doc Chi Tiet + nut Quay Lai!
   if (VamState.radDetailRec) {
     var detPanel = '<div class="md-right">' +
@@ -17639,9 +17871,9 @@ function renderSocialRadarView_() {
     var isRadCk = (VamState.radSelIds || []).indexOf(r.id) > -1;
     var radCkHtml = VamState.radSelMode ? '<input type="checkbox" data-chg="radTickPost" data-id="' + escapeHtml(r.id) + '" ' + (isRadCk ? 'checked' : '') + ' style="width:19px;height:19px;flex-shrink:0;">' : '';
     return '<div class="card card-b1" style="padding:12px;' + (isRadCk ? 'background:var(--c-b1-soft);border-color:var(--c-b1);' : '') + '">' +
-      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;">' +
-        '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' + radCkHtml + '<span class="src-origin-pill">' + s.icon + ' ' + escapeHtml(s.kindLabel + ': ' + s.name) + '</span><span class="badge b-ok">⭐ ' + (r.rating || 7) + '/10</span>' + statusBadgeHtml_(getEffectiveRecStatus(r)) + (typeof renderFbCmtStatusBadge_ === 'function' ? renderFbCmtStatusBadge_(r) : '') + '</div>' +
-        '<span style="font-size:11px;color:var(--muted);font-weight:700;">' + escapeHtml(typeof formatVnDate_ === 'function' ? formatVnDate_(r.updatedAt || r.createdAt, false) : r.updatedAt.substring(0, 10)) + '</span></div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;">' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' + radCkHtml + ((typeof VamSeen !== 'undefined' && VamSeen.isNew(r)) ? '<span class="new-badge-live">NEW</span>' : '') + '<span class="src-origin-pill">' + s.icon + ' ' + escapeHtml(s.kindLabel + ': ' + s.name) + '</span><span class="badge b-ok">⭐ ' + (r.rating || 7) + '/10</span>' + statusBadgeHtml_(getEffectiveRecStatus(r)) + (typeof renderFbCmtStatusBadge_ === 'function' ? renderFbCmtStatusBadge_(r) : '') + '</div>' +
+        (typeof renderDualDateBadgesHtml_ === 'function' ? renderDualDateBadgesHtml_(r) : ('<span style="font-size:11px;color:var(--muted);font-weight:700;">' + escapeHtml(r.updatedAt || '') + '</span>')) + '</div>' +
       '<div style="font-weight:900;font-size:14.5px;margin-top:6px;cursor:pointer;color:var(--ink);" data-act="radOpenDetail" data-id="' + escapeHtml(r.id) + '">' + escapeHtml(r.title) + '</div>' +
       ((typeof renderFbDriveBadgeHtml_ === 'function') ? renderFbDriveBadgeHtml_(r, lks, drvLookup) : '') +
       '<div class="summary-callout">' + escapeHtml(r.summary || 'Bấm "Đọc Chi Tiết" để xem toàn bộ nội dung bài viết từ Google Drive.') + '</div>' +
@@ -17656,15 +17888,17 @@ function renderSocialRadarView_() {
   var moreBtn = filtered.length > lim ? '<button class="btn btn-green" style="width:100%;margin-bottom:10px;" data-act="radFbMore">+ Xem thêm 20 bài (' + lim + '/' + filtered.length + ')</button>' : '';
   var rightCol = '<div class="md-right">' + (typeof renderFbCmtDashboardHtml_ === 'function' ? renderFbCmtDashboardHtml_(fbAll, curSrcObj) : '') + '<div class="card card-b1" style="padding:11px;">' +
       '<div class="card-title"><span>📰 2. ' + escapeHtml(scopeTitle) + '</span>' +
-        '<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">' +
+        '<div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">' +
+          (typeof renderFbSmartSortSelectHtml_ === 'function' ? renderFbSmartSortSelectHtml_() : '') +
           (typeof renderB1ViewToggleHtml_ === 'function' ? renderB1ViewToggleHtml_('fb') : '') +
-          '<button class="btn btn-sm ' + (VamState.radSelMode ? 'btn-green' : '') + '" data-act="radToggleSel">☑️ Chọn Lô Clone</button>' +
-          '<button class="btn btn-sm btn-purple" data-act="goB2Sub" data-sub="github" data-view="pending">🐙 Chờ GH</button>' +
-          '<button class="btn btn-sm btn-primary" data-act="goB2Sub" data-sub="apps" data-view="pending">📱 Chờ App</button>' +
+          '<button class="btn btn-sm ' + (VamState.radSelMode ? 'btn-green' : '') + '" data-act="radToggleSel">☑️ Lô Clone</button>' +
+          '<button class="btn btn-sm btn-amber" data-act="radRepairCols" title="Khôi phục đúng tên Collection (ai repo must, tai lieu lam APP) & ngày viết gốc FB từ Sheet Radar">🏷️ Vá Collection</button>' +
+          '<button class="btn btn-sm btn-red" data-act="radPurgeSpam" title="Dọn 1 chạm các bài quảng cáo spam Dailymotion / Fanpage rỗng">🧹 Dọn Spam</button>' +
+          (newFbCnt ? '<button class="btn btn-sm" data-act="radMarkAllSeen" title="Tắt toàn bộ huy hiệu NEW">✓ Đã xem</button>' : '') +
         '</div></div>' +
-      '<input class="inp" data-in="radFbSearch" value="' + escapeHtml(VamState.radFbSearch || '') + '" style="margin-bottom:8px;min-height:38px;padding:7px 11px;font-size:13px;" placeholder="Tìm nhanh trong nguồn này (github, vercel, prompt, tên công cụ)...">' +
+      '<input class="inp" data-in="radFbSearch" value="' + escapeHtml(VamState.radFbSearch || '') + '" style="margin-bottom:8px;min-height:36px;padding:6px 10px;font-size:13px;" placeholder="Tìm nhanh trong nguồn này (github, vercel, prompt, tên công cụ)...">' +
       '<div class="pill-bar" style="margin:0;">' +
-        [['ALL', 'Tất cả (' + filtered.length + ')'], ['HAY', '⭐ Bài hay'], ['TOOL', '🛠️ Công cụ'], ['DRIVE', '☁️ Drive'], ['GITHUB', '🐙 GitHub'], ['VIDEO', '🎬 Video/Reel'], ['CMT_MISSING', '⚠️ Thiếu CMT'], ['CMT_FULL', '✅ Full CMT'], ['RAC', '🗑️ Tin rác']].map(function (p) {
+        [['ALL', 'Tất cả (' + filtered.length + ')'], ['NEW_ONLY', '🔴 Mới về (' + newFbCnt + ')'], ['HAY', '⭐ Hay'], ['TOOL', '🛠️ Công cụ'], ['DRIVE', '☁️ Drive'], ['GITHUB', '🐙 GitHub'], ['VIDEO', '🎬 Video'], ['OLD_6M', '🕰️ Cũ >6t'], ['CMT_MISSING', '⚠️ Thiếu CMT'], ['CMT_FULL', '✅ Full CMT'], ['RAC', '🗑️ Rác']].map(function (p) {
           return '<button class="pill ' + (fMode === p[0] ? 'active' : '') + '" data-act="radFbFilt" data-val="' + p[0] + '">' + p[1] + '</button>';
         }).join('') + '</div>' +
       (VamState.radSelMode ? ('<div class="sel-batch-bar" style="margin-top:8px;">' +
@@ -17761,7 +17995,7 @@ async function handleRadarClick(act, el) {
     VamUI.toast('Đã chuyển link sang đúng tab ' + (ck === 'VIDEO' ? '🎬 Video & Kênh' : (ck === 'GITHUB' ? '🐙 GitHub Repo' : '📱 AI App')) + ' ở Bước 2!'); return true;
   }
   if (act === 'radOpenDetail') {
-    var rid = el.getAttribute('data-id'), wantTab = el.getAttribute('data-rtab') || 'overview';
+    var rid = el.getAttribute('data-id'), wantTab = el.getAttribute('data-rtab') || 'overview'; if (rid && typeof VamSeen !== 'undefined') VamSeen.markSeen(rid);
     var cached = await VamIDB.get('vam_rec_' + rid);
     if (cached) {
       VamState.activeRecord = cached; VamState.readTab = wantTab; trackRecentRecord(rid); if (typeof openFullPostPopup_ === 'function') openFullPostPopup_(cached); else { VamState.radDetailRec = cached; renderApp(); }
@@ -19980,7 +20214,7 @@ document.addEventListener('click', async function (ev) {
   if (el.closest('[data-stop]')) ev.stopPropagation();
   var act = el.getAttribute('data-act');
   try {
-    if ((typeof handleV12UxClick === 'function' && (await handleV12UxClick(act, el))) || (typeof handleV12ReaderClick === 'function' && (await handleV12ReaderClick(act, el))) || (typeof handleBookDigestClick === 'function' && (await handleBookDigestClick(act, el))) || (typeof handleBookReaderClick === 'function' && (await handleBookReaderClick(act, el))) || (typeof handleBookClick === 'function' && (await handleBookClick(act, el))) || (typeof handleCloneClick === 'function' && (await handleCloneClick(act, el)))) return;
+    if ((typeof handleFbCollectionsProClick === 'function' && (await handleFbCollectionsProClick(act, el))) || (typeof handleV12UxClick === 'function' && (await handleV12UxClick(act, el))) || (typeof handleV12ReaderClick === 'function' && (await handleV12ReaderClick(act, el))) || (typeof handleBookDigestClick === 'function' && (await handleBookDigestClick(act, el))) || (typeof handleBookReaderClick === 'function' && (await handleBookReaderClick(act, el))) || (typeof handleBookClick === 'function' && (await handleBookClick(act, el))) || (typeof handleCloneClick === 'function' && (await handleCloneClick(act, el)))) return;
     if (typeof handleRadarSyncClick === 'function' && (await handleRadarSyncClick(act, el))) return;
     if (typeof handleLabsClick === 'function' && (await handleLabsClick(act, el))) return;
     if (typeof handleRadarClick === 'function' && (await handleRadarClick(act, el))) return;
@@ -20162,7 +20396,7 @@ document.addEventListener('input', function (ev) {
 });
 document.addEventListener('change', async function (ev) {
   if ((typeof handleBookDigestChange === 'function' && handleBookDigestChange(ev.target)) || (typeof handleBookReaderChange === 'function' && handleBookReaderChange(ev.target)) || (typeof handleBookChange === 'function' && (await handleBookChange(ev.target))) || (typeof handlePhaseCChange === 'function' && (await handlePhaseCChange(ev.target)))) return;
-  if ((typeof handleChannelCabinetChange === 'function' && handleChannelCabinetChange(ev.target)) || (typeof handleFactoryChange === 'function' && handleFactoryChange(ev.target))) return;
+  if ((typeof handleFbCollectionsProChange === 'function' && handleFbCollectionsProChange(ev.target)) || (typeof handleChannelCabinetChange === 'function' && handleChannelCabinetChange(ev.target)) || (typeof handleFactoryChange === 'function' && handleFactoryChange(ev.target))) return;
   var k = ev.target && ev.target.getAttribute('data-chg'); if (!k) return;
   if (k === 'clnTickOne' || k === 'radTickPost' || k === 'b2TickOne') { var arrK = k === 'clnTickOne' ? 'cloneSelIds' : (k === 'b2TickOne' ? 'b2SelIds' : 'radSelIds'), tid = ev.target.getAttribute('data-id'), arr = (VamState[arrK] || []).filter(function (x) { return x !== tid; }); if (ev.target.checked) arr.push(tid); VamState[arrK] = arr; renderApp(); return; }
   if (k === 'b1Drawer') { VamState.b1Drawer = ev.target.value; return; }

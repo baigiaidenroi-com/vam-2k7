@@ -1,6 +1,6 @@
 {
-  "version": "v12.1.4",
-  "buildId": "BLD-20261223-VAM-V12.1.4",
+  "version": "v13.1.0",
+  "buildId": "BLD-20261223-VAM-V13.1.0",
   "releasedAt": "23/12/2026",
-  "title": "v12.1.4 FB RADAR INSTANT SYNC FIX — Vá Lỗi Quên bumpRev() Khiến Delta Sync Trả NOOP Ẩn Bài FB Mới + Nới 20s Quét Đủ Tab Sheet Radar"
+  "title": "v13.1.0 FB SAVED COLLECTIONS + ANTI-SPAM + DUAL-DATE + 7-WAY SMART SORT (GỘP FULL v13.0.0) — Hiện Đủ ai repo must & tai lieu lam APP + Dọn Spam Dailymotion + ✍️ Viết FB / 💾 Lưu VAM + 9 Living Docs & QA 9 Cổng"
 }
