@@ -1,6 +1,6 @@
 {
-  "version": "v12.1.3",
-  "buildId": "BLD-20261222-VAM-V12.1.3",
-  "releasedAt": "22/12/2026",
-  "title": "v12.1.3 ZERO-LOCK + LANE QUOTA CIRCUIT BREAKER + 3-FORMAT CAPTION RELAY — Diệt Sạch 100% Lỗi Khóa Ghi Dữ Liệu + Chặn Bão Ngủ Quota 50p + Lấy Phụ Đề 3 Định Dạng Chạy 8 Key Groq"
+  "version": "v12.1.4",
+  "buildId": "BLD-20261223-VAM-V12.1.4",
+  "releasedAt": "23/12/2026",
+  "title": "v12.1.4 FB RADAR INSTANT SYNC FIX — Vá Lỗi Quên bumpRev() Khiến Delta Sync Trả NOOP Ẩn Bài FB Mới + Nới 20s Quét Đủ Tab Sheet Radar"
 }
